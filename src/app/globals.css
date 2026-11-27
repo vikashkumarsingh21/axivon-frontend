@@ -1,0 +1,852 @@
+@import "tailwindcss";
+
+/* ============================================================
+   AXIVON TECHNOLOGIES — PREMIUM DARK DESIGN SYSTEM
+   Blue-tinted dark base · Emerald accent · Champagne gold
+   ============================================================ */
+
+:root {
+  /* ── Backgrounds — Premium blue-tinted dark ───────────────── */
+  --bg-base:        #0B0D10;   /* Page base */
+  --bg-surface:     #101318;   /* Secondary / alt section */
+  --bg-panel:       #151A21;   /* Card / panel surface */
+  --bg-panel-2:     #1B222B;   /* Elevated panel / popover */
+  --bg-panel-hover: #202833;   /* Panel hover state */
+  --bg-sidebar:     #0E1116;   /* Sidebar surface */
+  --bg-input:       #10151B;   /* Input field background */
+
+  /* Light contrast sections (public website only) */
+  --bg-light:       #ffffff;
+  --bg-light-alt:   #f9f9f8;
+  --bg-light-soft:  #f3f3f1;
+
+  /* ── Brand Accent — Warm Amber (public website) ──────────── */
+  --accent:         #e8a064;
+  --accent-hover:   #f0b07a;
+  --accent-dark:    #c47a3a;
+  --accent-soft:    rgba(232, 160, 100, 0.12);
+  --accent-softer:  rgba(232, 160, 100, 0.07);
+  --accent-border:  rgba(232, 160, 100, 0.25);
+  --accent-bg:      #2a1f14;   /* Very dark amber bg for badges */
+
+  /* ── Portal Accent — Emerald ─────────────────────────────── */
+  --portal-accent:       #10B981;
+  --portal-accent-hover: #059669;
+  --portal-accent-fg:    #04130E;
+  --portal-accent-soft:  rgba(16, 185, 129, 0.10);
+  --portal-accent-border:rgba(16, 185, 129, 0.25);
+
+  /* ── Employee Portal Tokens (Option A: Warm Neutral Graphite + Emerald-Sage #4F9D83) ── */
+  --ep-accent:          #4F9D83;
+  --ep-accent-hover:    #5BB094;
+  --ep-accent-pressed:  #418671;
+  --ep-accent-dark:     #418671;
+  --ep-accent-soft:     rgba(79, 157, 131, 0.12);
+  --ep-accent-border:   rgba(79, 157, 131, 0.28);
+  --ep-accent-bg:       #15201C;
+  --ep-accent-btn-text: #0F1A16;
+  --ep-accent-ring:     rgba(79, 157, 131, 0.35);
+  --ep-accent-glow:     0 0 24px rgba(79, 157, 131, 0.20);
+  
+  /* ── Employee Portal Surfaces (Warm Graphite Base) ── */
+  --ep-bg-page:         #121212;
+  --ep-bg-sidebar:      #0E0E0F;
+  --ep-bg-card:         #1A1A1B;
+  --ep-bg-raised:       #232324;
+  --ep-bg-hover:        #28282A;
+  
+  --ep-border:          #2E2E30;
+  --ep-border-strong:   #3A3A3D;
+  
+  /* ── Employee Portal Typography Tokens ── */
+  --ep-text-primary:    #EDEBE6;
+  --ep-text-secondary:  #B3AFA6;
+  --ep-text-muted:      #8A867E;
+  --ep-text-placeholder:#7C786F;
+  
+  /* ── Employee Portal Status Indicators ── */
+  --ep-status-success:  #5FAE7E;
+  --ep-status-warning:  #C9A15B;
+  --ep-status-danger:   #C46A62;
+  --ep-status-info:     #8E9AAF;
+
+  /* Backwards compatibility aliases */
+  --ep-bg:              #121212;
+  --ep-card:            #1A1A1B;
+  --ep-card-hover:      #232324;
+  --ep-raised:          #232324;
+  --ep-border-2:        #3A3A3D;
+  --ep-text-1:          #EDEBE6;
+  --ep-text-2:          #B3AFA6;
+  --ep-text-3:          #8A867E;
+
+  /* ── Broker / Business Partner Portal (Option 1: Warm Sand / Brass Gold) ── */
+  --bp-accent:        #C2A878;
+  --bp-accent-hover:  #D4BE92;
+  --bp-accent-dark:   #A88E5E;
+  --bp-accent-soft:   rgba(194, 168, 120, 0.12);
+  --bp-accent-border: rgba(194, 168, 120, 0.28);
+  --bp-accent-bg:     #1E1A14;
+  
+  --bp-bg-page:       #0A0B0D;
+  --bp-bg-card:       #111317;
+  --bp-bg-raised:     #171A1F;
+  --bp-bg-inset:      #0E1013;
+  
+  --bp-border:        #22262D;
+  --bp-border-2:      #2C313A;
+
+  --bp-text-1:        #E6E8EB;
+  --bp-text-2:        #8B94A1;
+  --bp-text-3:        #566171;
+
+  /* ── Secondary — Champagne Gold ──────────────────────────── */
+  --gold:           #D6B779;
+  --gold-soft:      rgba(214, 183, 121, 0.10);
+  --gold-border:    rgba(214, 183, 121, 0.25);
+
+  /* ── Text ────────────────────────────────────────────────── */
+  --text-1:   #F3F5F7;    /* Primary — on dark bg */
+  --text-2:   #A7B0BC;    /* Secondary */
+  --text-3:   #7E8997;    /* Muted */
+  --text-4:   #566171;    /* Disabled / placeholder */
+
+  /* Text on light sections */
+  --text-dark-1:  #111111;
+  --text-dark-2:  #404040;
+  --text-dark-3:  #737373;
+
+  /* ── Borders ─────────────────────────────────────────────── */
+  --border-1:  #1E2530;
+  --border-2:  #29313B;
+  --border-3:  #364152;
+
+  /* Light section borders */
+  --border-light-1: #e5e5e3;
+  --border-light-2: #d4d4d2;
+
+  /* ── Shadows ─────────────────────────────────────────────── */
+  --shadow-sm:  0 2px 8px rgba(0,0,0,0.40);
+  --shadow-md:  0 8px 24px rgba(0,0,0,0.45);
+  --shadow-lg:  0 20px 48px rgba(0,0,0,0.55);
+  --shadow-accent: 0 8px 24px rgba(16,185,129,0.12);
+
+  /* ── Status ──────────────────────────────────────────────── */
+  --success: #34D399;
+  --error:   #F87171;
+  --warning: #FBBF24;
+  --info:    #67C5D8;
+
+  /* ── Spacing scale ───────────────────────────────────────── */
+  --section-y:     6rem;
+  --section-y-lg:  7rem;
+  --section-y-xl:  8rem;
+  --container-px:  1.5rem;
+  --container-max: 80rem;
+}
+
+/* ── Tailwind v4 theme bridge — generates bg-*, text-*, border-*, font-* utilities ── */
+@theme inline {
+  --color-background: #0B0D10;
+  --color-foreground: #F3F5F7;
+  --color-surface: #101318;
+  --color-card: #151A21;
+  --color-elevated: #1B222B;
+  --color-inset: #10151B;
+  --color-dim: #202833;
+  --color-edge: #29313B;
+  --color-subtle: #1E2530;
+  --color-secondary: #A7B0BC;
+  --color-muted: #7E8997;
+  --color-gold: #D6B779;
+  --color-ep-accent: #6366F1;
+  --color-ep-card: #0F172A;
+  --color-ep-raised: #1E293B;
+  --color-ep-border: #1E293B;
+  --color-bp-accent: #C2A878;
+  --color-bp-accent-hover: #D4BE92;
+  --color-bp-accent-dark: #A88E5E;
+  --color-bp-bg-page: #0A0B0D;
+  --color-bp-bg-card: #111317;
+  --color-bp-bg-raised: #171A1F;
+  --color-bp-bg-inset: #0E1013;
+  --color-bp-border: #22262D;
+  --color-bp-border-2: #2C313A;
+  --color-bp-text-1: #E6E8EB;
+  --color-bp-text-2: #8B94A1;
+  --color-bp-text-3: #566171;
+  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-manrope), var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ── Base Typography & Global Styles ────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  width: 100%;
+  max-width: 100vw;
+  /* Subtle ambient glow — restrained emerald tint */
+  background-image: radial-gradient(
+    ellipse 80% 40% at 15% 0%,
+    rgba(16, 185, 129, 0.04),
+    transparent 70%
+  );
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+p, li, blockquote {
+  text-wrap: pretty;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ── Selection ───────────────────────────────────────────────── */
+::selection {
+  background: rgba(232, 160, 100, 0.22);
+  color: #fff;
+}
+
+/* ── Focus ring ──────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-dark);
+}
+
+/* ── Light section utility class ────────────────────────────── */
+.section-light {
+  background-color: var(--bg-light);
+  color: var(--text-dark-1);
+}
+.section-light-alt {
+  background-color: var(--bg-light-alt);
+  color: var(--text-dark-1);
+}
+
+/* ── Container utility ───────────────────────────────────────── */
+.container-axivon {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-px);
+}
+@media (min-width: 640px) {
+  .container-axivon { padding-inline: 1.5rem; }
+}
+@media (min-width: 1024px) {
+  .container-axivon { padding-inline: 2.5rem; }
+}
+
+/* ── Overline / label utility ────────────────────────────────── */
+.overline {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ── Gradient text utility ───────────────────────────────────── */
+.text-gradient-amber {
+  background: linear-gradient(135deg, #f0b07a 0%, #e8a064 50%, #c47a3a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Central Typography System Tokens & Fluid Classes ────────── */
+.text-display {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.text-h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.text-h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.625rem, 3vw, 2.375rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.text-h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.text-h4 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.text-lead {
+  font-size: clamp(1.0625rem, 1.8vw, 1.25rem);
+  line-height: 1.65;
+  color: var(--text-2);
+  font-weight: 350;
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+
+.text-body-lg {
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.text-body-base {
+  font-size: 1rem;
+  line-height: 1.625;
+}
+
+.text-body-sm {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.text-caption {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+
+.eyebrow-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border-radius: 9999px;
+  line-height: 1;
+}
+
+.prose-readable {
+  max-width: 68ch;
+  line-height: 1.72;
+}
+
+/* ── Browser Autofill Dark Mode Styling ──────────────────────── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #10151B inset !important;
+  -webkit-text-fill-color: #F3F5F7 !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #F3F5F7 !important;
+}
+
+/* ── Login Architectural Matte Light Surface Autofill Override ─ */
+.login-light-surface {
+  color-scheme: light;
+}
+.login-light-surface input:-webkit-autofill,
+.login-light-surface input:-webkit-autofill:hover,
+.login-light-surface input:-webkit-autofill:focus,
+.login-light-surface input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+  -webkit-text-fill-color: #0A0A0A !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #0A0A0A !important;
+}
+
+/* ── Login Architectural Matte Light Surface Isolation ─────────── */
+.login-matte-light {
+  color-scheme: light;
+}
+.login-matte-light input:-webkit-autofill,
+.login-matte-light input:-webkit-autofill:hover,
+.login-matte-light input:-webkit-autofill:focus,
+.login-matte-light input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #FAFAFA inset !important;
+  -webkit-text-fill-color: #0A0A0A !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #0A0A0A !important;
+}
+
+/* ── Login Dark Matte 3D Console Autofill Isolation ──────────── */
+.login-matte-dark {
+  color-scheme: dark;
+}
+.login-matte-dark input:-webkit-autofill,
+.login-matte-dark input:-webkit-autofill:hover,
+.login-matte-dark input:-webkit-autofill:focus,
+.login-matte-dark input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0B0C0F inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #FFFFFF !important;
+}
+
+/* ── Admin Portal: Architectural Matte Obsidian System ───────── */
+.admin-matte-theme {
+  --admin-bg-canvas: #09090B;
+  --admin-bg-surface: #111215;
+  --admin-bg-elevated: #18191D;
+  --admin-bg-recessed: #0B0C0E;
+  --admin-border: rgba(255, 255, 255, 0.07);
+  --admin-text-primary: #F4F4F5;
+  --admin-text-muted: #A1A1AA;
+  --admin-text-subtle: #71717A;
+  --admin-status-pending: #D97706;
+  --admin-status-active: #34D399;
+  color-scheme: dark;
+  background-color: #09090B;
+  color: #F4F4F5;
+}
+.admin-matte-theme ::-webkit-scrollbar-track {
+  background: #09090B;
+}
+.admin-matte-theme ::-webkit-scrollbar-thumb {
+  background: #27272A;
+  border-radius: 9999px;
+}
+.admin-matte-theme ::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* ── Demo project light-theme isolation ──────────────────────── */
+/* Applied to the wrapper div of light-themed demo project pages.
+   Overrides the global dark color-scheme so native form controls,
+   scrollbars, autofill backgrounds, and other browser-chrome render
+   correctly in light mode without affecting the main Axivon site. */
+.demo-light-theme {
+  color-scheme: light;
+  background-image: none;
+}
+.demo-light-theme ::placeholder {
+  color: rgba(39, 35, 42, 0.4);
+}
+.demo-light-theme ::-webkit-scrollbar-track {
+  background: #f0ebe3;
+}
+.demo-light-theme ::-webkit-scrollbar-thumb {
+  background: #c8c0b8;
+}
+.demo-light-theme ::-webkit-scrollbar-thumb:hover {
+  background: #a8a098;
+}
+
+/* ── EduSmart (Aurevia Academy) Demo Theme Isolation ─────────── */
+.edusmart-theme {
+  --edusmart-background: #F7F3EB;
+  --edusmart-text: #27232A;
+  --edusmart-text-secondary: #5A5260;
+  --edusmart-text-muted: #8E8694;
+  --edusmart-primary: #3B2A43;
+  --edusmart-accent: #C4964C;
+  --edusmart-surface: #EDE8E0;
+  --edusmart-surface-soft: #F5F0E8;
+  --edusmart-border: #D6CDBF;
+  --edusmart-highlight: #E8DDD0;
+  color-scheme: light;
+  background-color: #F7F3EB;
+  color: #27232A;
+  background-image: none;
+}
+.edusmart-theme ::selection {
+  background: #3B2A43;
+  color: #F7F3EB;
+}
+.edusmart-theme ::placeholder {
+  color: #8E8694;
+}
+.edusmart-theme ::-webkit-scrollbar-track {
+  background: #EDE8E0;
+}
+.edusmart-theme ::-webkit-scrollbar-thumb {
+  background: #D6CDBF;
+  border-radius: 9999px;
+}
+.edusmart-theme ::-webkit-scrollbar-thumb:hover {
+  background: #C4964C;
+}
+
+/* ── NovaCart E-Commerce Demo Theme Isolation ────────────────── */
+.novacart-theme {
+  --novacart-background: #F7F7F2;
+  --novacart-text: #1C1D1A;
+  --novacart-accent: #D8F16A;
+  --novacart-accent-hover: #c9e355;
+  --novacart-surface: #FFFFFF;
+  --novacart-secondary: #E8EBE3;
+  --novacart-muted: #696D66;
+  --novacart-border: #DCDDD5;
+  color-scheme: light;
+  background-color: var(--novacart-background);
+  color: var(--novacart-text);
+}
+.novacart-theme ::selection {
+  background: #D8F16A;
+  color: #1C1D1A;
+}
+.novacart-theme ::placeholder {
+  color: #696D66;
+}
+.novacart-theme ::-webkit-scrollbar-track {
+  background: #F7F7F2;
+}
+.novacart-theme ::-webkit-scrollbar-thumb {
+  background: #DCDDD5;
+  border-radius: 9999px;
+}
+.novacart-theme ::-webkit-scrollbar-thumb:hover {
+  background: #696D66;
+}
+
+/* ── LeadPilot CRM & SaaS Demo Theme Isolation ──────────────── */
+.leadpilot-theme {
+  --leadpilot-graphite: #252925;
+  --leadpilot-porcelain: #F6F7F4;
+  --leadpilot-white: #FFFFFF;
+  --leadpilot-jade: #2F806A;
+  --leadpilot-jade-hover: #266b58;
+  --leadpilot-sage: #E5F0EB;
+  --leadpilot-amber: #DDA34B;
+  --leadpilot-muted: #747A75;
+  --leadpilot-border: #E3E6E1;
+  color-scheme: light;
+  background-color: var(--leadpilot-porcelain);
+  color: var(--leadpilot-graphite);
+}
+.leadpilot-theme ::selection {
+  background: #E5F0EB;
+  color: #2F806A;
+}
+.leadpilot-theme ::placeholder {
+  color: #747A75;
+}
+.leadpilot-theme ::-webkit-scrollbar-track {
+  background: #F6F7F4;
+}
+.leadpilot-theme ::-webkit-scrollbar-thumb {
+  background: #E3E6E1;
+  border-radius: 9999px;
+}
+.leadpilot-theme ::-webkit-scrollbar-thumb:hover {
+  background: #747A75;
+}
+
+
+/* ============================================================
+   EMPLOYEE PORTAL — SCOPED THEME ISOLATION
+   Warm Neutral Graphite · Emerald-Sage Accent (#4F9D83)
+   ============================================================ */
+.employee-theme {
+  --ep-accent:          #4F9D83;
+  --ep-accent-hover:    #5BB094;
+  --ep-accent-pressed:  #418671;
+  --ep-accent-dark:     #418671;
+  --ep-accent-soft:     rgba(79, 157, 131, 0.12);
+  --ep-accent-border:   rgba(79, 157, 131, 0.28);
+  --ep-accent-bg:       #15201C;
+  --ep-accent-btn-text: #0F1A16;
+  --ep-accent-ring:     rgba(79, 157, 131, 0.35);
+
+  --ep-bg-page:         #121212;
+  --ep-bg-sidebar:      #0E0E0F;
+  --ep-bg-card:         #1A1A1B;
+  --ep-bg-raised:       #232324;
+  --ep-bg-hover:        #28282A;
+
+  --ep-border:          #2E2E30;
+  --ep-border-strong:   #3A3A3D;
+
+  --ep-text-primary:    #EDEBE6;
+  --ep-text-secondary:  #B3AFA6;
+  --ep-text-muted:      #8A867E;
+  --ep-text-placeholder:#7C786F;
+
+  --ep-status-success:  #5FAE7E;
+  --ep-status-warning:  #C9A15B;
+  --ep-status-danger:   #C46A62;
+  --ep-status-info:     #8E9AAF;
+
+  color-scheme: dark;
+  background-color: var(--ep-bg-page);
+  color: var(--ep-text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.employee-theme ::selection {
+  background: rgba(79, 157, 131, 0.25);
+  color: #EDEBE6;
+}
+
+.employee-theme ::placeholder {
+  color: #7C786F !important;
+  font-size: 13px !important;
+}
+
+.employee-theme ::-webkit-scrollbar-track {
+  background: #0E0E0F;
+}
+
+.employee-theme ::-webkit-scrollbar-thumb {
+  background: #3A3A3D;
+  border-radius: 9999px;
+}
+
+.employee-theme ::-webkit-scrollbar-thumb:hover {
+  background: #8A867E;
+}
+
+/* Scoped Employee Portal Component Utilities */
+.employee-theme .ep-card {
+  background-color: #1A1A1B;
+  border: 1px solid #2E2E30;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.employee-theme .ep-card-raised {
+  background-color: #232324;
+  border: 1px solid #2E2E30;
+  border-radius: 12px;
+}
+
+.employee-theme .ep-input {
+  background-color: #232324;
+  border: 1px solid #2E2E30;
+  border-radius: 8px;
+  color: #EDEBE6;
+  font-size: 14px;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.employee-theme .ep-input:focus {
+  outline: none;
+  border-color: #4F9D83;
+  box-shadow: 0 0 0 2px rgba(79, 157, 131, 0.35);
+}
+
+.employee-theme .ep-btn-primary {
+  background-color: #4F9D83;
+  color: #0F1A16;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px 16px;
+  transition: all 150ms ease-out;
+  cursor: pointer;
+}
+
+.employee-theme .ep-btn-primary:hover {
+  background-color: #5BB094;
+}
+
+.employee-theme .ep-btn-primary:active {
+  background-color: #418671;
+}
+
+.employee-theme .ep-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.employee-theme .ep-btn-secondary {
+  background-color: transparent;
+  border: 1px solid #2E2E30;
+  color: #EDEBE6;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  padding: 8px 16px;
+  transition: all 150ms ease-out;
+  cursor: pointer;
+}
+
+.employee-theme .ep-btn-secondary:hover {
+  background-color: #232324;
+  border-color: #3A3A3D;
+}
+
+/* ============================================================
+   HYBRID 80/20 SCROLL ANIMATION ARCHITECTURE — NATIVE CSS PRIMITIVES
+   ============================================================ */
+
+/* ── 1. Native CSS Scroll Progress Bar (2px top progress bar) ── */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes nav-scroll-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #e8a064 0%, #a855f7 50%, #3b82f6 100%);
+      transform-origin: 0% 50%;
+      transform: scaleX(0);
+      animation: nav-scroll-progress auto linear;
+      animation-timeline: scroll();
+      pointer-events: none;
+      z-index: 100;
+    }
+  }
+}
+
+/* ── 2. Native CSS view() Reveal Primitives (Once-Only 250ms ease-out) ── */
+/* 100% visible fallback on unsupported browsers & reduced motion */
+.reveal-on-scroll {
+  opacity: 1;
+  transform: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes view-reveal-in {
+      from {
+        opacity: 0.15;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-on-scroll {
+      animation: view-reveal-in 250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
+}
+
+/* ── 3. Ambient Background Gradient Mesh (Zero-JS Compositor Drifts) ── */
+@keyframes ambient-orb-1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(50px, -40px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-40px, 30px, 0) scale(0.94);
+  }
+}
+
+@keyframes ambient-orb-2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-45px, 40px, 0) scale(0.92);
+  }
+  100% {
+    transform: translate3d(40px, -30px, 0) scale(1.06);
+  }
+}
+
+@keyframes ambient-orb-3 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  50% {
+    transform: translate3d(30px, 45px, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(-35px, -35px, 0) scale(1);
+  }
+}
+
+.ambient-orb-1 {
+  animation: ambient-orb-1 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.ambient-orb-2 {
+  animation: ambient-orb-2 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.ambient-orb-3 {
+  animation: ambient-orb-3 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb-1,
+  .ambient-orb-2,
+  .ambient-orb-3 {
+    animation: none !important;
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

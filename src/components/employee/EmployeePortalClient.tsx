@@ -1,0 +1,176 @@
+"use client";
+
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { usePathname } from "next/navigation";
+import { EmployeeSidebar } from "./EmployeeSidebar";
+import { PortalHeader, type BreadcrumbItem } from "@/components/portal/PortalHeader";
+import { PortalAIAssistant } from "@/components/ai/PortalAIAssistant";
+import { MobileShell } from "@/components/mobile/MobileShell";
+import { useAppMode } from "@/features/app-mode/useAppMode";
+import { useSharedPoller } from "@/features/app-mode";
+
+interface EmployeePortalClientProps {
+  children: React.ReactNode;
+}
+
+const EMPLOYEE_ROUTE_LABELS: Record<string, string> = {
+  dashboard: "Dashboard",
+  chat: "Team Chat",
+  attendance: "Attendance",
+  tasks: "Tasks",
+  "work-reports": "Work Reports",
+  projects: "Projects",
+  "project-library": "Project Library",
+  calendar: "Calendar",
+  leave: "Leave Management",
+  announcements: "Announcements",
+  documents: "Documents",
+  certificates: "Certificates",
+  notifications: "Notifications",
+  profile: "Profile",
+  onboarding: "Onboarding",
+  support: "Help & Support",
+  settings: "Settings",
+};
+
+export function EmployeePortalClient({ children }: EmployeePortalClientProps) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { isAppMode } = useAppMode();
+  const [userName, setUserName] = useState("Employee");
+  const [userEmail, setUserEmail] = useState("");
+  const [unread, setUnread] = useState(0);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    fetch("/api/v1/employee/me", { credentials: "include" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.user?.name) setUserName(data.user.name);
+        if (data?.user?.email) setUserEmail(data.user.email);
+      })
+      .catch(() => {});
+  }, []);
+
+  const fetchMobileUnread = useCallback(async () => {
+    try {
+      const res = await fetch("/api/v1/employee/notifications?unreadOnly=true", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.total !== undefined) setUnread(data.total);
+      }
+    } catch {}
+  }, []);
+
+  // Shared Poller on focus + mount
+  useSharedPoller({
+    onPoll: fetchMobileUnread,
+    baseIntervalMs: 60000,
+  });
+
+  // Breadcrumbs calculation
+  const breadcrumbs = useMemo<BreadcrumbItem[]>(() => {
+    if (!pathname || pathname === "/employee" || pathname === "/employee/dashboard") {
+      return [{ label: "Dashboard" }];
+    }
+    const rawSegments = pathname
+      .replace(/^\/employee\/?/, "")
+      .split("/")
+      .filter(Boolean);
+
+    const visibleCrumbs = rawSegments.map((seg, idx) => ({
+      label: EMPLOYEE_ROUTE_LABELS[seg] || (seg ? seg[0].toUpperCase() + seg.slice(1).replace(/-/g, " ") : ""),
+      fullHref: `/employee/${rawSegments.slice(0, idx + 1).join("/")}`,
+    }));
+
+    if (visibleCrumbs.length === 0) {
+      return [{ label: "Dashboard" }];
+    }
+    return visibleCrumbs.map((item, idx) => ({
+      label: item.label,
+      href: idx < visibleCrumbs.length - 1 ? item.fullHref : undefined,
+    }));
+  }, [pathname]);
+
+  // Close sidebar on resize to desktop
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // App-Mode dedicated Mobile Shell
+  if (isAppMode) {
+    return (
+      <div className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
+        <MobileShell
+          role="EMPLOYEE"
+          userName={userName}
+          userEmail={userEmail}
+          unreadCount={unread}
+        >
+          {children}
+        </MobileShell>
+        <PortalAIAssistant portalRole="EMPLOYEE" />
+      </div>
+    );
+  }
+
+  // Desktop / Standard Browser layout: Architectural Matte Obsidian
+  return (
+    <div className="flex h-screen overflow-hidden bg-[#09090B] text-[#F4F4F5] antialiased">
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <EmployeeSidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
+
+      {/* Main Content Area */}
+      <div className="flex flex-col flex-1 overflow-hidden min-w-0">
+        <PortalHeader
+          portalName="Axivon"
+          roleName="Employee"
+          portalHomeHref="/employee/dashboard"
+          userName={userName}
+          userEmail={userEmail}
+          notificationHref="/employee/notifications"
+          unreadNotificationsCount={unread}
+          profileHref="/employee/profile"
+          onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+          searchPlaceholder="Search tasks, documents, projects..."
+          breadcrumbs={breadcrumbs}
+          variant="matte"
+        />
+        <main
+          className={`flex-1 bg-[#09090B] min-w-0 ${
+            pathname?.includes("/chat")
+              ? "overflow-hidden px-4 sm:px-6 lg:px-8 py-3 flex flex-col"
+              : "overflow-y-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24"
+          }`}
+        >
+          <div
+            className={`max-w-7xl mx-auto min-w-0 w-full ${
+              pathname?.includes("/chat")
+                ? "flex-1 flex flex-col min-h-0"
+                : "space-y-6 sm:space-y-8"
+            }`}
+          >
+            {children}
+          </div>
+        </main>
+      </div>
+      <PortalAIAssistant portalRole="EMPLOYEE" />
+    </div>
+  );
+}
