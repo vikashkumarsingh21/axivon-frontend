@@ -280,10 +280,11 @@ export default function LoginPage() {
           return;
         }
 
-        // Case 6: 500+ Internal Server Error
+        // Case 6: 500+ Internal Server Error (server WAS reached, returned 5xx)
         if (parsed.status >= 500) {
           setError(
-            "Could not reach the server. Check your connection and try again."
+            parsed.errorMessage ||
+              "A server error occurred while signing in. Please try again shortly."
           );
           return;
         }

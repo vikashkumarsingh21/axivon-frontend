@@ -28,7 +28,7 @@ export const STATUS_ERROR_MESSAGES: Record<number, string> = {
   413: "File size exceeds the allowable limit. Please upload a smaller file.",
   422: "Validation error. Please verify the submitted information.",
   429: "Too many attempts. Please try again later.",
-  500: "Could not reach the server. Check your connection and try again.",
+  500: "A server error occurred. Please try again shortly.",
   502: "Server is temporarily unavailable. Please try again shortly.",
   503: "Service is temporarily unavailable. Please try again shortly.",
   504: "The server took too long to respond. Please try again.",
@@ -48,7 +48,7 @@ export const CODE_ERROR_MESSAGES: Record<string, string> = {
   CAPTCHA_REQUIRED: "Please confirm you are not a robot.",
   MISSING_TOKEN: "Please confirm you are not a robot.",
   CAPTCHA_FAILED: "Security verification failed. Please try again.",
-  INTERNAL_SERVER_ERROR: "Could not reach the server. Check your connection and try again.",
+  INTERNAL_SERVER_ERROR: "A server error occurred. Please try again shortly.",
   NETWORK_ERROR: "Could not reach the server. Check your connection and try again.",
   TIMEOUT: "The request timed out. Please try again.",
 };
@@ -74,7 +74,7 @@ export function getErrorMessage(input: unknown, status?: number): string {
     }
     // HTML 500 error page detection
     if (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html") || (trimmed.startsWith("<") && trimmed.includes("</html>"))) {
-      return (status && STATUS_ERROR_MESSAGES[status]) || "Could not reach the server. Check your connection and try again.";
+      return (status && STATUS_ERROR_MESSAGES[status]) || "A server error occurred. Please try again shortly.";
     }
     // Strip "Error: " prefix if present from Error.prototype.toString()
     if (trimmed.startsWith("Error: ")) {

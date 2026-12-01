@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import { ShieldAlert } from "lucide-react";
 import { getBackendBaseUrl } from "@/lib/api-url";
+import { env } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Executive & Founder Portal — Axivon Technologies",
@@ -18,7 +19,9 @@ export const metadata: Metadata = {
   },
 };
 
-const secretKey = new TextEncoder().encode(process.env.SESSION_SECRET || "");
+function getSecretKey() {
+  return new TextEncoder().encode(process.env.SESSION_SECRET || env.SESSION_SECRET);
+}
 
 export default async function ExecutiveLayout({
   children,
@@ -55,7 +58,7 @@ export default async function ExecutiveLayout({
           }
         }
       } else {
-        const { payload } = await jwtVerify(sessionCookie, secretKey, {
+        const { payload } = await jwtVerify(sessionCookie, getSecretKey(), {
           algorithms: ["HS256"],
         }).catch(() => ({ payload: {} as any }));
         if (payload.role) userRole = payload.role;

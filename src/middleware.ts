@@ -8,7 +8,9 @@ import {
 } from "./lib/auth/roles";
 import { isAllowedAppRoute } from "./features/app-mode/routing";
 
-const secretKey = new TextEncoder().encode(env.SESSION_SECRET);
+function getSessionSecretKey(): Uint8Array {
+  return new TextEncoder().encode(process.env.SESSION_SECRET || env.SESSION_SECRET);
+}
 
 export async function middleware(req: any) {
   const pathname = req.nextUrl.pathname;
@@ -173,7 +175,7 @@ export async function middleware(req: any) {
       }
 
       try {
-        const { payload } = await jwtVerify(sessionCookie, secretKey, {
+        const { payload } = await jwtVerify(sessionCookie, getSessionSecretKey(), {
           algorithms: ["HS256"],
         });
         const role = normalizeRole(payload.role as string);
@@ -201,7 +203,7 @@ export async function middleware(req: any) {
       const sessionCookie = req.cookies.get("axivon_session")?.value;
       if (sessionCookie) {
         try {
-          const { payload } = await jwtVerify(sessionCookie, secretKey, {
+          const { payload } = await jwtVerify(sessionCookie, getSessionSecretKey(), {
             algorithms: ["HS256"],
           });
           const role = normalizeRole(payload.role as string);
@@ -230,7 +232,7 @@ export async function middleware(req: any) {
 
     try {
       // Verify token
-      const { payload } = await jwtVerify(sessionCookie, secretKey, {
+      const { payload } = await jwtVerify(sessionCookie, getSessionSecretKey(), {
         algorithms: ["HS256"],
       });
 
