@@ -42,7 +42,11 @@ const DEFAULT_SETTINGS = {
 };
 
 function getApiUrl(): string {
-  return process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  return (
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://api.axivontech.in"
+  );
 }
 
 /**

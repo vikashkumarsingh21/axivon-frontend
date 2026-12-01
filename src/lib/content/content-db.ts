@@ -530,7 +530,10 @@ export async function getSeoSettings(): Promise<SeoSettings> {
  */
 export async function getPublishedFaqs(category?: string, page?: string): Promise<FaqItem[]> {
   try {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const backendUrl =
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "https://api.axivontech.in";
     const res = await fetch(`${backendUrl}/api/v1/public/content/faqs${category ? `?category=${encodeURIComponent(category)}` : ""}`, {
       next: { revalidate: 60 },
     });

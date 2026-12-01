@@ -70,7 +70,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic Blog Pages from Database API with safe fallback
   let blogPages: MetadataRoute.Sitemap = [];
   try {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const backendUrl =
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "https://api.axivontech.in";
     const res = await fetch(`${backendUrl}/api/v1/public/blog/sitemap-slugs`, {
       next: { revalidate: 300 },
     }).catch(() => null);

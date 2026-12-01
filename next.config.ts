@@ -2,7 +2,10 @@ import type { NextConfig } from "next";
 import path from "path";
 import fs from "fs";
 
-const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const backendUrl =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://api.axivontech.in";
 
 const projectDir = __dirname;
 const hasLocalNodeModules = fs.existsSync(path.resolve(projectDir, "node_modules"));

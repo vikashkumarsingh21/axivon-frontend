@@ -34,7 +34,10 @@ export default async function AdminLayout({
 
   if (sessionCookie) {
     try {
-      const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const backendUrl =
+        process.env.NEXT_PUBLIC_API_BASE_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "https://api.axivontech.in";
       const res = await fetch(`${backendUrl}/api/v1/auth/session`, { credentials: "include",
         headers: {
           Cookie: `axivon_session=${sessionCookie}`,

@@ -109,7 +109,10 @@ export default async function ResourcesPage() {
   let affiliates: AffiliateToolItem[] = [];
 
   try {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const backendUrl =
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "https://api.axivontech.in";
     const res = await fetch(`${backendUrl}/api/v1/public/affiliates`, {
       next: { revalidate: 60 },
     }).catch(() => null);

@@ -6,8 +6,26 @@ const envSchema = z.object({
     .string()
     .min(32, "SESSION_SECRET must be at least 32 characters long")
     .default(process.env.SESSION_SECRET || "axivon_frontend_session_secret_fallback_key_32_characters"),
-  NEXT_PUBLIC_API_URL: z.string().url().default("http://localhost:5000"),
-  NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
+  NEXT_PUBLIC_API_BASE_URL: z
+    .string()
+    .url()
+    .default(
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "https://api.axivontech.in"
+    ),
+  NEXT_PUBLIC_API_URL: z
+    .string()
+    .url()
+    .default(
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "https://api.axivontech.in"
+    ),
+  NEXT_PUBLIC_SITE_URL: z
+    .string()
+    .url()
+    .default(process.env.NEXT_PUBLIC_SITE_URL || "https://axivontech.in"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

@@ -49,7 +49,10 @@ class MobileApiClient {
   constructor() {
     // 1. Resolve base URL: In WebView/browser, relative URL "" automatically hits host origin
     // In external or standalone test environments, NEXT_PUBLIC_API_BASE_URL can override.
-    const configuredBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "";
+    const configuredBase =
+      process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||
+      process.env.NEXT_PUBLIC_API_URL?.trim() ||
+      "https://api.axivontech.in";
     
     // In production, ensure HTTPS if an absolute URL is specified
     if (configuredBase.startsWith("http://") && process.env.NODE_ENV === "production") {

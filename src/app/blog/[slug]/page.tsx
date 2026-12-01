@@ -49,7 +49,10 @@ interface ArticleData {
 }
 
 async function getArticle(slug: string): Promise<ArticleData | null> {
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  const backendUrl =
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://api.axivontech.in";
 
   // 1. Try Backend Database
   try {
@@ -125,7 +128,10 @@ async function getArticle(slug: string): Promise<ArticleData | null> {
 }
 
 export async function generateStaticParams() {
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  const backendUrl =
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://api.axivontech.in";
   try {
     const res = await fetch(`${backendUrl}/api/v1/public/blog/sitemap-slugs`, {
       next: { revalidate: 300 },
