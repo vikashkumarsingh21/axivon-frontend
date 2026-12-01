@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ResourcesClientView, { AffiliateToolItem } from "@/components/resources/ResourcesClientView";
+import { getBackendBaseUrl } from "@/lib/api-url";
 
 export const metadata: Metadata = {
   title: "Tools & Infrastructure We Use | Axivon Technologies",
@@ -109,10 +110,7 @@ export default async function ResourcesPage() {
   let affiliates: AffiliateToolItem[] = [];
 
   try {
-    const backendUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://api.axivontech.in";
+    const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/affiliates`, {
       next: { revalidate: 60 },
     }).catch(() => null);

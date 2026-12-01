@@ -1,4 +1,5 @@
 import { HIRING_PROCESS_STAGES, CANDIDATE_FAQS, WHY_WORK_PILLARS, CAREERS_PAGE_STATS } from "@/data/careers";
+import { getBackendBaseUrl } from "@/lib/api-url";
 
 const DEFAULT_SETTINGS = {
   id: "default",
@@ -42,11 +43,7 @@ const DEFAULT_SETTINGS = {
 };
 
 function getApiUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "https://api.axivontech.in"
-  );
+  return getBackendBaseUrl();
 }
 
 /**

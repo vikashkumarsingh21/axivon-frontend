@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PublicBlogIndexClient, { PublicArticleSummary } from "@/components/blog/PublicBlogIndexClient";
 import { BLOG_POSTS } from "@/data/blog-posts";
+import { getBackendBaseUrl } from "@/lib/api-url";
 
 export const metadata: Metadata = {
   title: "Blog & Engineering Insights | Axivon Technologies",
@@ -41,10 +42,7 @@ export default async function BlogPage() {
   let posts: PublicArticleSummary[] = [];
 
   try {
-    const backendUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://api.axivontech.in";
+    const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/blog?limit=50`, {
       next: { revalidate: 60 },
     }).catch(() => null);

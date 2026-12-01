@@ -3,6 +3,7 @@ import { EmployeePortalClient } from "@/components/employee/EmployeePortalClient
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import { env } from "@/lib/env";
+import { getBackendBaseUrl } from "@/lib/api-url";
 
 export const metadata: Metadata = {
   title: "Employee Portal",
@@ -32,10 +33,7 @@ export default async function EmployeeLayout({
 
     if (sessionCookie) {
       try {
-        const backendUrl =
-          process.env.NEXT_PUBLIC_API_BASE_URL ||
-          process.env.NEXT_PUBLIC_API_URL ||
-          "https://api.axivontech.in";
+        const backendUrl = getBackendBaseUrl();
         const res = await fetch(`${backendUrl}/api/v1/auth/session`, { credentials: "include",
           headers: {
             Cookie: `axivon_session=${sessionCookie}`,

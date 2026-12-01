@@ -1,6 +1,7 @@
 export type { LegalPolicyItem, PolicyCategoryMeta } from "./types";
 export { LEGAL_CATEGORIES } from "./types";
 import type { LegalPolicyItem } from "./types";
+import { getBackendBaseUrl } from "@/lib/api-url";
 
 export const DEFAULT_LEGAL_POLICIES: LegalPolicyItem[] = [
   {
@@ -765,10 +766,7 @@ export async function getPublishedPolicyBySlug(slug: string): Promise<LegalPolic
   if (lookupSlug === "ai-privacy" || lookupSlug === "ai-privacy-notice") lookupSlug = "ai-usage";
 
   try {
-    const backendUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://api.axivontech.in";
+    const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/legal/policies/${lookupSlug}`, {
       next: { revalidate: 3600 },
     }).catch(() => null);
@@ -788,10 +786,7 @@ export async function getPublishedPolicyBySlug(slug: string): Promise<LegalPolic
 
 export async function getAllPublishedPolicies(): Promise<LegalPolicyItem[]> {
   try {
-    const backendUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://api.axivontech.in";
+    const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/legal/policies`, {
       next: { revalidate: 3600 },
     }).catch(() => null);
@@ -811,10 +806,7 @@ export async function getAllPublishedPolicies(): Promise<LegalPolicyItem[]> {
 
 export async function getAllAdminPolicies(): Promise<LegalPolicyItem[]> {
   try {
-    const backendUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://api.axivontech.in";
+    const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/legal/policies`, {
       next: { revalidate: 3600 },
     }).catch(() => null);

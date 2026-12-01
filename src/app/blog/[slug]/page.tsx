@@ -13,6 +13,7 @@ import {
 import DirectShareBar from "@/components/blog/DirectShareBar";
 import ArticleMarkdownRenderer from "@/components/blog/ArticleMarkdownRenderer";
 import { BLOG_POSTS } from "@/data/blog-posts";
+import { getBackendBaseUrl } from "@/lib/api-url";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -49,10 +50,7 @@ interface ArticleData {
 }
 
 async function getArticle(slug: string): Promise<ArticleData | null> {
-  const backendUrl =
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "https://api.axivontech.in";
+  const backendUrl = getBackendBaseUrl();
 
   // 1. Try Backend Database
   try {
@@ -128,10 +126,7 @@ async function getArticle(slug: string): Promise<ArticleData | null> {
 }
 
 export async function generateStaticParams() {
-  const backendUrl =
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "https://api.axivontech.in";
+  const backendUrl = getBackendBaseUrl();
   try {
     const res = await fetch(`${backendUrl}/api/v1/public/blog/sitemap-slugs`, {
       next: { revalidate: 300 },

@@ -3,6 +3,7 @@ import { portfolioProjects } from "@/data/portfolio";
 import { DEMO_PROJECTS, getDemoProjectSlug } from "@/data/demo-projects";
 import { isCareersPageEnabled, getPublishedJobs } from "@/lib/careers/careers-db";
 import { getPublishedArticles, getPublishedServices, getSeoSettings } from "@/lib/content/content-db";
+import { getBackendBaseUrl } from "@/lib/api-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const seo = await getSeoSettings();
@@ -70,10 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic Blog Pages from Database API with safe fallback
   let blogPages: MetadataRoute.Sitemap = [];
   try {
-    const backendUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://api.axivontech.in";
+    const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/blog/sitemap-slugs`, {
       next: { revalidate: 300 },
     }).catch(() => null);

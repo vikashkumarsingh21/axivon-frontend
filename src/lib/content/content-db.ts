@@ -11,6 +11,7 @@ import {
   type DemoProject,
 } from "@/data/demo-projects";
 import { normalizeExternalUrl } from "@/lib/utils/url";
+import { getBackendBaseUrl } from "@/lib/api-url";
 import { Building2 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────
@@ -530,10 +531,7 @@ export async function getSeoSettings(): Promise<SeoSettings> {
  */
 export async function getPublishedFaqs(category?: string, page?: string): Promise<FaqItem[]> {
   try {
-    const backendUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://api.axivontech.in";
+    const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/content/faqs${category ? `?category=${encodeURIComponent(category)}` : ""}`, {
       next: { revalidate: 60 },
     });
