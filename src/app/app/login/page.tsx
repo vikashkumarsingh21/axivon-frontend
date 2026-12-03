@@ -91,7 +91,7 @@ export default function AppLoginPage() {
               const target = data.mustChangePassword
                 ? "/auth/change-password"
                 : resolveRoleDashboardUrl(data.user.role);
-              router.replace(target);
+              window.location.replace(target);
             }
           })
           .catch(() => {});

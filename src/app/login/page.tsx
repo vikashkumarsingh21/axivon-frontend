@@ -80,7 +80,7 @@ export default function LoginPage() {
           })
           .then((data) => {
             if (data?.authenticated && data?.dashboardUrl) {
-              router.replace(data.dashboardUrl);
+              window.location.replace(data.dashboardUrl);
             }
           })
           .catch(() => {
@@ -317,7 +317,10 @@ export default function LoginPage() {
       // Use window.location.href to guarantee the Set-Cookie axivon_session header
       // is fully recognized by browser document cookies and Next.js middleware before navigation
       window.location.href = targetUrl;
-    } catch {
+    } catch (err) {
+      if (process.env.NODE_ENV !== "production") {
+        console.error("[Login] Request failed:", err);
+      }
       // Network failure / server offline
       setEmail(activeEmail);
       setPassword("");

@@ -1,12 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 import { env } from "./lib/env";
+import { getBackendBaseUrl } from "./lib/api-url";
 import {
   normalizeRole,
   canAccessPartnerPortal,
   resolveRoleDashboardUrl,
 } from "./lib/auth/roles";
 import { isAllowedAppRoute } from "./features/app-mode/routing";
+
+interface VerifiedSessionPayload {
+  userId: string;
+  role: string;
+  mustChangePassword?: boolean;
+}
 
 function getSessionSecretKey(): Uint8Array | null {
   const configured = process.env.SESSION_SECRET?.trim() || "";
@@ -21,6 +28,69 @@ function getSessionSecretKey(): Uint8Array | null {
       ? env.SESSION_SECRET
       : "development_session_secret_at_least_32_chars_long_placeholder";
   return new TextEncoder().encode(devSecret);
+}
+
+async function verifySessionToken(
+  sessionCookie: string
+): Promise<VerifiedSessionPayload | null> {
+  const key = getSessionSecretKey();
+  if (key) {
+    try {
+      const { payload } = await jwtVerify(sessionCookie, key, {
+        algorithms: ["HS256"],
+      });
+      if (payload?.userId) {
+        return {
+          userId: String(payload.userId),
+          role: String(payload.role || "EMPLOYEE"),
+          mustChangePassword: Boolean(payload.mustChangePassword),
+        };
+      }
+    } catch {
+      // Fall through to backend verification in case frontend/backend SESSION_SECRET drifted
+    }
+  }
+
+  try {
+    const backendUrl = getBackendBaseUrl();
+    const res = await fetch(`${backendUrl}/api/v1/auth/session`, {
+      method: "GET",
+      headers: {
+        Cookie: `axivon_session=${sessionCookie}`,
+        Authorization: `Bearer ${sessionCookie}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      return null;
+    }
+
+    const data = (await res.json()) as {
+      authenticated?: boolean;
+      mustChangePassword?: boolean;
+      user?: {
+        id?: string;
+        role?: string;
+        mustChangePassword?: boolean;
+      };
+    };
+
+    if (!data?.authenticated || !data?.user?.id) {
+      return null;
+    }
+
+    return {
+      userId: String(data.user.id),
+      role: String(data.user.role || "EMPLOYEE"),
+      mustChangePassword: Boolean(
+        data.mustChangePassword || data.user.mustChangePassword
+      ),
+    };
+  } catch {
+    return null;
+  }
 }
 
 const SCANNER_DOTFILE_RE =
@@ -46,6 +116,9 @@ function clearSessionCookie(res: NextResponse, req: NextRequest) {
       res.cookies.set("axivon_session", "", {
         path: "/",
         domain: ".axivontech.in",
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
         maxAge: 0,
       });
     }
@@ -236,22 +309,17 @@ export async function middleware(req: any) {
         return NextResponse.redirect(new URL("/app/login", req.url));
       }
 
-      try {
-        const key = getSessionSecretKey();
-        if (!key) throw new Error("Missing SESSION_SECRET");
-        const { payload } = await jwtVerify(sessionCookie, key, {
-          algorithms: ["HS256"],
-        });
-        const role = normalizeRole(payload.role as string);
-        const targetUrl = payload.mustChangePassword
-          ? "/auth/change-password"
-          : resolveRoleDashboardUrl(role);
-        return NextResponse.redirect(new URL(targetUrl, req.url));
-      } catch {
+      const payload = await verifySessionToken(sessionCookie);
+      if (!payload) {
         const res = NextResponse.redirect(new URL("/app/login", req.url));
         clearSessionCookie(res, req);
         return res;
       }
+      const role = normalizeRole(payload.role);
+      const targetUrl = payload.mustChangePassword
+        ? "/auth/change-password"
+        : resolveRoleDashboardUrl(role);
+      return NextResponse.redirect(new URL(targetUrl, req.url));
     }
   }
 
@@ -261,27 +329,23 @@ export async function middleware(req: any) {
       req.nextUrl.searchParams.get("logged_out") === "1" ||
       req.nextUrl.searchParams.get("logout") === "true" ||
       req.nextUrl.searchParams.get("expired") === "1" ||
+      req.nextUrl.searchParams.get("session_expired") === "true" ||
       req.nextUrl.searchParams.get("error") === "account_suspended";
 
     if (!hasLogoutParam) {
       const sessionCookie = req.cookies.get("axivon_session")?.value;
       if (sessionCookie) {
-        try {
-          const key = getSessionSecretKey();
-          if (!key) throw new Error("Missing SESSION_SECRET");
-          const { payload } = await jwtVerify(sessionCookie, key, {
-            algorithms: ["HS256"],
-          });
-          const role = normalizeRole(payload.role as string);
-          const targetUrl = payload.mustChangePassword
-            ? "/auth/change-password"
-            : resolveRoleDashboardUrl(role);
-          return NextResponse.redirect(new URL(targetUrl, req.url));
-        } catch {
+        const payload = await verifySessionToken(sessionCookie);
+        if (!payload) {
           const res = NextResponse.next({ request: { headers: requestHeaders } });
           clearSessionCookie(res, req);
           return res;
         }
+        const role = normalizeRole(payload.role);
+        const targetUrl = payload.mustChangePassword
+          ? "/auth/change-password"
+          : resolveRoleDashboardUrl(role);
+        return NextResponse.redirect(new URL(targetUrl, req.url));
       }
     }
   }
@@ -297,15 +361,13 @@ export async function middleware(req: any) {
     }
 
     try {
-      // Verify token (fails closed if SESSION_SECRET is unconfigured in production)
-      const key = getSessionSecretKey();
-      if (!key) throw new Error("Missing SESSION_SECRET");
-      const { payload } = await jwtVerify(sessionCookie, key, {
-        algorithms: ["HS256"],
-      });
+      const payload = await verifySessionToken(sessionCookie);
+      if (!payload) {
+        throw new Error("Invalid or expired session");
+      }
 
       // Role based checks with canonical role normalization
-      const role = normalizeRole(payload.role as string);
+      const role = normalizeRole(payload.role);
       const mustChangePassword = !!payload.mustChangePassword;
 
       // ── Forced First-Login Password Change Gate ──

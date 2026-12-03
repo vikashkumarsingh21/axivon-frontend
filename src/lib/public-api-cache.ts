@@ -11,15 +11,14 @@ const inFlightRequests = new Map<string, Promise<unknown>>();
 const DIRECT_BACKEND_HOSTS = new Set([
   "axivontech.in",
   "www.axivontech.in",
-  "localhost",
-  "127.0.0.1",
 ]);
 
 /**
  * Resolves the API URL for client-side fetches:
- * - On axivontech.in / www.axivontech.in / localhost / 127.0.0.1, targets the backend origin
- *   directly (e.g. https://api.axivontech.in/api/v1/...) so requests bypass the frontend Worker.
- * - On other preview hosts (e.g. *.workers.dev), uses relative paths so Next.js rewrites proxy them.
+ * - On axivontech.in / www.axivontech.in, targets the backend origin directly
+ *   (https://api.axivontech.in/api/v1/...) so requests bypass the frontend Worker.
+ * - On localhost / 127.0.0.1 and preview hosts (*.workers.dev), uses relative paths
+ *   so Next.js rewrites proxy them same-origin (preserving cookies and avoiding CORS issues).
  */
 export function getClientApiUrl(path: string): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;

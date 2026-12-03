@@ -13,9 +13,14 @@ export function normalizeBackendOrigin(url?: string | null): string {
  * Resolves the backend API origin from environment variables with production fallback.
  */
 export function getBackendBaseUrl(): string {
+  const defaultOrigin =
+    process.env.NODE_ENV === "development"
+      ? "http://127.0.0.1:8787"
+      : "https://api.axivontech.in";
+
   return normalizeBackendOrigin(
     process.env.NEXT_PUBLIC_API_BASE_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
-      "https://api.axivontech.in"
+      defaultOrigin
   );
 }

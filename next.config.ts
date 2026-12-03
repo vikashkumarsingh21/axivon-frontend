@@ -5,7 +5,9 @@ import fs from "fs";
 const rawBackendUrl =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://api.axivontech.in";
+  (process.env.NODE_ENV === "development"
+    ? "http://127.0.0.1:8787"
+    : "https://api.axivontech.in");
 const backendUrl = rawBackendUrl.replace(/\/api\/v1\/?$/i, "").replace(/\/+$/, "");
 
 const mediaUrl = (
@@ -61,6 +63,18 @@ const nextConfig: NextConfig = {
       },
       ...(process.env.NODE_ENV !== "production"
         ? [
+            {
+              protocol: "http" as const,
+              hostname: "127.0.0.1",
+              port: "8787",
+              pathname: "/**",
+            },
+            {
+              protocol: "http" as const,
+              hostname: "localhost",
+              port: "8787",
+              pathname: "/**",
+            },
             {
               protocol: "http" as const,
               hostname: "localhost",
@@ -192,6 +206,19 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/api/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+          },
+          {
+            key: "Pragma",
+            value: "no-cache",
+          },
+        ],
+      },
+      {
+        source: "/sw.js",
         headers: [
           {
             key: "Cache-Control",
