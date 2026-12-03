@@ -769,6 +769,7 @@ export async function getPublishedPolicyBySlug(slug: string): Promise<LegalPolic
     const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/legal/policies/${lookupSlug}`, {
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(2500),
     }).catch(() => null);
 
     if (res && res.ok) {
@@ -789,6 +790,7 @@ export async function getAllPublishedPolicies(): Promise<LegalPolicyItem[]> {
     const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/legal/policies`, {
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(2500),
     }).catch(() => null);
 
     if (res && res.ok) {
@@ -809,6 +811,7 @@ export async function getAllAdminPolicies(): Promise<LegalPolicyItem[]> {
     const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/legal/policies`, {
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(2500),
     }).catch(() => null);
 
     if (res && res.ok) {

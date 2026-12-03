@@ -16,6 +16,7 @@ import {
 import { Message } from "./types";
 import { LeadCapture } from "./LeadCapture";
 import { ChatActionCards } from "@/components/ai/ChatActionCards";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 /**
  * Safe markdown parser for assistant text formatting:
@@ -208,7 +209,7 @@ export function ChatMessage({
     if (feedbackGiven || !conversationId) return;
     setFeedbackGiven(rating);
     try {
-      await fetch("/api/chat/feedback", {
+      await fetch(getClientApiUrl("/api/v1/ai/feedback"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Bell, CheckCheck, RotateCw } from "lucide-react";
 import { useSharedPoller } from "@/features/app-mode";
+import { fetchCachedJson, getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 
 export function NotificationCenter() {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,16 +14,18 @@ export function NotificationCenter() {
 
   const fetchUnread = useCallback(async () => {
     try {
-      const res = await fetch("/api/v1/notifications/unread-count", { credentials: "include" });
-      const d = await res.json();
-      if (res.ok) setUnreadCount(d.unreadCount || 0);
+      const d = await fetchCachedJson<any>("/api/v1/notifications/unread-count", {
+        ttlMs: 30_000,
+        credentials: "include",
+      });
+      setUnreadCount(d?.unreadCount ?? d?.data?.unreadCount ?? 0);
     } catch (e) {}
   }, []);
 
   const fetchNotifications = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/notifications", { credentials: "include" });
+      const res = await fetch(getClientApiUrl("/api/v1/notifications"), { credentials: "include" });
       const d = await res.json();
       if (res.ok) setNotifications(d.data || []);
     } catch (e) {}
@@ -37,6 +40,7 @@ export function NotificationCenter() {
 
   const handleManualRefresh = async () => {
     setRefreshing(true);
+    invalidateApiCache("/api/v1/notifications");
     try {
       await Promise.all([fetchNotifications(), refetchUnread()]);
     } finally {
@@ -50,13 +54,15 @@ export function NotificationCenter() {
   };
 
   const markAsRead = async (id: string) => {
-    await fetch("/api/v1/notifications/" + id + "/read", { method: "PATCH", credentials: "include" });
+    await fetch(getClientApiUrl("/api/v1/notifications/" + id + "/read"), { method: "PATCH", credentials: "include" });
+    invalidateApiCache("/api/v1/notifications");
     fetchNotifications();
     fetchUnread();
   };
 
   const markAllAsRead = async () => {
-    await fetch("/api/v1/notifications/read-all", { method: "POST", credentials: "include" });
+    await fetch(getClientApiUrl("/api/v1/notifications/read-all"), { method: "POST", credentials: "include" });
+    invalidateApiCache("/api/v1/notifications");
     fetchNotifications();
     fetchUnread();
   };

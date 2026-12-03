@@ -7,6 +7,7 @@ import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { TurnstileWidget, TurnstileWidgetRef } from "@/components/ui/TurnstileWidget";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
 import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface LeadCaptureProps {
   onComplete: (name: string) => void;
@@ -60,7 +61,7 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
     setError(null);
 
     try {
-      const res = await fetch("/api/v1/public/leads", {
+      const res = await fetch(getClientApiUrl("/api/v1/public/leads"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -77,8 +78,8 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
         }),
       });
 
-      const data = await res.json();
-      if (res.ok) {
+      const parsed = await parseApiResponse(res);
+      if (parsed.ok) {
         setSuccess(true);
         setTimeout(() => {
           onComplete(cleanName);
@@ -87,7 +88,7 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
         turnstileRef.current?.reset();
         setCaptchaToken("");
         setRecaptchaResetCount((prev) => prev + 1);
-        setError(getErrorMessage(data) || "Failed to submit request. Please try again.");
+        setError(parsed.errorMessage || "Failed to submit request. Please try again.");
       }
     } catch {
       turnstileRef.current?.reset();

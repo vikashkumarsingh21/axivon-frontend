@@ -26,6 +26,7 @@ import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicy
 import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface ApplicationFormData {
   fullName: string;
@@ -61,7 +62,7 @@ export default function CareerApplication({
   const defaultPosition =
     preselectedJobTitle ||
     (initialJobs && initialJobs[0]?.title) ||
-    "Other / Speculative Application";
+    "General Engineering Speculative";
 
   const [form, setForm] = useState<ApplicationFormData>({
     fullName: "",
@@ -111,10 +112,10 @@ export default function CareerApplication({
     if (!initialJobs || initialJobs.length === 0) {
       async function loadActiveJobs() {
         try {
-          const res = await fetch("/api/v1/public/careers/jobs");
+          const res = await fetch(getClientApiUrl("/api/v1/public/careers/jobs"));
           if (res.ok) {
             const data = await res.json();
-            if (data.jobs && data.jobs.length > 0) {
+            if (Array.isArray(data.jobs) && data.jobs.length > 0) {
               setAvailableJobs(data.jobs.map((j: any) => ({ id: j.id, title: j.title })));
             }
           }
@@ -169,16 +170,17 @@ export default function CareerApplication({
     }
 
     try {
-      const res = await fetch("/api/v1/public/careers/upload-resume", {
+      const res = await fetch(getClientApiUrl("/api/v1/public/careers/upload-resume"), {
         method: "POST",
         body: formData,
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(getErrorMessage(data) || "File upload failed.");
+      const parsed = await parseApiResponse(res);
+      if (!parsed.ok) {
+        throw new Error(parsed.errorMessage || "File upload failed.");
       }
 
+      const data = parsed.data || parsed.raw;
       setForm((prev) => ({
         ...prev,
         resumeUrl: data.url,
@@ -255,7 +257,7 @@ export default function CareerApplication({
     setLoading(true);
 
     try {
-      const response = await fetch("/api/careers", {
+      const response = await fetch(getClientApiUrl("/api/v1/public/careers"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -432,6 +434,7 @@ export default function CareerApplication({
                 <div className="relative">
                   <Briefcase className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <select
+                    id="position-select"
                     value={form.position}
                     onChange={handlePositionChange}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border border-[#29313B] text-xs text-[#F3F5F7] focus:outline-none focus:border-[#10B981] transition-colors"

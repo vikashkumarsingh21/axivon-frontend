@@ -986,7 +986,7 @@ export function getDemoProjectImage(project: DemoProject): string {
     "Restaurants & Food": "/images/demo-projects/foodiehub/hero-dish.jpg",
     "Education": "/images/demo-projects/edusmart/hero-campus.jpg",
     "E-commerce": "/images/demo-projects/novacart/hero-lifestyle.jpg",
-    "Real Estate": "/images/demo-projects/estatevista/estatevista-hero.jpg",
+    "Real Estate": "/images/demo-projects/estatevista/hero-villa.jpg",
     "Fitness & Wellness": "/assets/images/services/web-engineering.jpg",
     "Dashboards & Portals": "/assets/images/services/custom-software-development.jpg",
     "SaaS & Software": "/assets/images/services/custom-software-development.jpg",

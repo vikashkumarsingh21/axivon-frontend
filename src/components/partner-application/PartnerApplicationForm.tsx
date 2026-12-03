@@ -9,6 +9,7 @@ import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicy
 import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export default function PartnerApplicationForm() {
   const [step, setStep] = useState(1);
@@ -154,7 +155,7 @@ export default function PartnerApplicationForm() {
         captchaToken: captchaToken || undefined,
       };
 
-      const res = await fetch("/api/v1/public/business-partner/applications", {
+      const res = await fetch(getClientApiUrl("/api/v1/public/business-partner/applications"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -171,10 +172,13 @@ export default function PartnerApplicationForm() {
       }
 
       const data = parsed.data || parsed.raw;
-      const createdApp = data.application || data.data;
-      if (createdApp?.applicationId) {
-        setSubmittedAppId(createdApp.applicationId);
-        setStatusAppId(createdApp.applicationId);
+      const resolvedAppId =
+        data?.applicationId ||
+        data?.application?.applicationId ||
+        data?.data?.applicationId;
+      if (resolvedAppId) {
+        setSubmittedAppId(resolvedAppId);
+        setStatusAppId(resolvedAppId);
       }
       setStatusEmail(formData.email);
       setIsSubmitted(true);
@@ -200,11 +204,12 @@ export default function PartnerApplicationForm() {
     setCheckedStatus(null);
     try {
       setStatusChecking(true);
-      const res = await fetch("/api/v1/public/business-partner/applications/status", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ applicationId: statusAppId, email: statusEmail }),
-      });
+      const params = new URLSearchParams();
+      if (statusAppId.trim()) params.set("applicationId", statusAppId.trim());
+      if (statusEmail.trim()) params.set("email", statusEmail.trim());
+      const res = await fetch(
+        getClientApiUrl(`/api/v1/public/business-partner/applications/status?${params.toString()}`)
+      );
       const parsed = await parseApiResponse(res);
       if (!parsed.ok) {
         const msg = parsed.errorMessage || "Failed to check status";

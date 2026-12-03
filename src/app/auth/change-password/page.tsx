@@ -64,8 +64,13 @@ export default function ChangePasswordPage() {
       }
 
       setSuccess(true);
+      const rawRedirect = typeof parsed.data?.redirectUrl === "string" ? parsed.data.redirectUrl.trim() : "";
+      const safeRedirect =
+        rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+          ? rawRedirect
+          : "/broker/onboarding";
       setTimeout(() => {
-        router.push(parsed.data?.redirectUrl || "/broker/onboarding");
+        router.push(safeRedirect);
       }, 1200);
     } catch (err: unknown) {
       setError(getErrorMessage(err));

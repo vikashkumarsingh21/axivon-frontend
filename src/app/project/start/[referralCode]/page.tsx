@@ -6,6 +6,8 @@ import Image from "next/image";
 import { CheckCircle2, ChevronRight, ChevronLeft, Check, FileText } from "lucide-react";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
 import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
+import { getClientApiUrl } from "@/lib/public-api-cache";
+import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 
 export default function ProjectOnboardingForm() {
   const params = useParams();
@@ -131,7 +133,7 @@ export default function ProjectOnboardingForm() {
 
     try {
       const activeToken = recaptchaToken || captchaToken;
-      const response = await fetch("/api/v1/public/project-requests", {
+      const response = await fetch(getClientApiUrl("/api/v1/public/project-requests"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -144,23 +146,24 @@ export default function ProjectOnboardingForm() {
         }),
       });
 
-      const data = await response.json();
+      const parsed = await parseApiResponse(response);
+      const data = parsed.data || parsed.raw;
 
-      if (response.ok) {
-        setProjectCode(data.projectCode || `PRJ-${Date.now().toString().slice(-8)}`);
+      if (parsed.ok) {
+        setProjectCode(data?.projectCode || data?.leadCode || `PRJ-${Date.now().toString().slice(-8)}`);
         setIsSuccess(true);
         window.scrollTo(0, 0);
       } else {
         setRecaptchaResetCount((c) => c + 1);
         setRecaptchaToken("");
         setCaptchaToken("");
-        setError(data.message || data.error || "Failed to submit request. Please try again.");
+        setError(parsed.errorMessage || "Failed to submit request. Please try again.");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setRecaptchaResetCount((c) => c + 1);
       setRecaptchaToken("");
       setCaptchaToken("");
-      setError(err?.message || "An unexpected error occurred. Please check your connection and try again.");
+      setError(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }

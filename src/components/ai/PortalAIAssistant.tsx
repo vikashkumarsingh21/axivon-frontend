@@ -16,6 +16,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { PortalAIMessage, PortalAssistantConfig, SuggestedAction } from "@/lib/portal-ai/types";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface PortalAIAssistantProps {
   portalRole?: string;
@@ -48,7 +49,7 @@ export function PortalAIAssistant({ portalRole, initialOpen = false }: PortalAIA
     let isMounted = true;
     async function loadConfig() {
       try {
-        const res = await fetch("/api/v1/portal-ai/config", { credentials: "include" });
+        const res = await fetch(getClientApiUrl("/api/v1/portal-ai/config"), { credentials: "include" });
         if (res.ok) {
           const json = await res.json();
           if (isMounted && json?.data) {
@@ -110,7 +111,7 @@ export function PortalAIAssistant({ portalRole, initialOpen = false }: PortalAIA
         content: m.content,
       }));
 
-      const res = await fetch("/api/v1/portal-ai/chat", { credentials: "include",
+      const res = await fetch(getClientApiUrl("/api/v1/portal-ai/chat"), { credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: textToSend, history }),
@@ -122,7 +123,7 @@ export function PortalAIAssistant({ portalRole, initialOpen = false }: PortalAIA
       }
 
       const json = await res.json();
-      const aiData = json.data;
+      const aiData = json?.data || json || {};
 
       const botMsg: PortalAIMessage = {
         id: generateMessageId("bot"),

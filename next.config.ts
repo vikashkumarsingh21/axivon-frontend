@@ -59,6 +59,22 @@ const nextConfig: NextConfig = {
         hostname: "axivontech.in",
         pathname: "/**",
       },
+      ...(process.env.NODE_ENV !== "production"
+        ? [
+            {
+              protocol: "http" as const,
+              hostname: "localhost",
+              port: "5000",
+              pathname: "/**",
+            },
+            {
+              protocol: "http" as const,
+              hostname: "127.0.0.1",
+              port: "5000",
+              pathname: "/**",
+            },
+          ]
+        : []),
     ],
   },
   experimental: {
@@ -74,6 +90,22 @@ const nextConfig: NextConfig = {
       {
         source: "/api/v1/:path*",
         destination: `${backendUrl}/api/v1/:path*`,
+      },
+      {
+        source: "/api/pay/:path*",
+        destination: `${backendUrl}/api/v1/public/pay/:path*`,
+      },
+      {
+        source: "/api/invoices/:path*",
+        destination: `${backendUrl}/api/v1/public/invoices/:path*`,
+      },
+      {
+        source: "/api/careers/:path*",
+        destination: `${backendUrl}/api/v1/public/careers/:path*`,
+      },
+      {
+        source: "/api/partner-portal/:path*",
+        destination: `${backendUrl}/api/v1/public/partner-portal/:path*`,
       },
       {
         source: "/api/admin/:path*",
@@ -116,7 +148,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://challenges.cloudflare.com https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; media-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; font-src 'self' data: https:; connect-src 'self' ${backendUrl} https://api.axivontech.in ${mediaUrl} https://media.axivontech.in http://localhost:5000 https://www.google.com/recaptcha/ https:; frame-src 'self' ${mediaUrl} https://media.axivontech.in https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://challenges.cloudflare.com; frame-ancestors 'none';`,
+            value: `default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://challenges.cloudflare.com https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; media-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; font-src 'self' data: https:; connect-src 'self' ${backendUrl} https://api.axivontech.in ${mediaUrl} https://media.axivontech.in http://localhost:5000 https://www.google.com/recaptcha/ https:; frame-src 'self' ${mediaUrl} https://media.axivontech.in https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://challenges.cloudflare.com; frame-ancestors 'none';`,
           },
           {
             key: "X-Content-Type-Options",

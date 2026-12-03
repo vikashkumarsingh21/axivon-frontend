@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import {
   CreditCard,
   Clock,
@@ -70,7 +71,7 @@ export default function BrandedPaymentPortalPage({
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch(`/api/pay/${token}`);
+      const res = await fetch(getClientApiUrl(`/api/v1/public/pay/${token}`));
       const json = await res.json();
 
       if (!res.ok || !json.success) {
@@ -255,7 +256,7 @@ export default function BrandedPaymentPortalPage({
             {payment.invoice && (
               <div className="text-center">
                 <a
-                  href={`/api/invoices/${payment.invoice.id}/pdf`}
+                  href={getClientApiUrl(`/api/v1/public/invoices/${payment.invoice.id}/pdf`)}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"

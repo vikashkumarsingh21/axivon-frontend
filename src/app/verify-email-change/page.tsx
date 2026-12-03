@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import React, { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,8 +15,9 @@ import {
 } from "lucide-react";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
-export default function VerifyEmailChangePage() {
+function VerifyEmailChangeContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
 
@@ -39,7 +40,7 @@ export default function VerifyEmailChangePage() {
       return;
     }
 
-    fetch(`/api/v1/auth/email-change/verify?token=${encodeURIComponent(token)}`, { credentials: "include" })
+    fetch(getClientApiUrl(`/api/v1/auth/email-change/verify?token=${encodeURIComponent(token)}`), { credentials: "include" })
       .then((res) => parseApiResponse(res))
       .then((parsed) => {
         const data = parsed.data || parsed.raw;
@@ -70,7 +71,7 @@ export default function VerifyEmailChangePage() {
     setError(null);
 
     try {
-      const res = await fetch("/api/v1/auth/email-change/verify", { credentials: "include",
+      const res = await fetch(getClientApiUrl("/api/v1/auth/email-change/verify"), { credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
@@ -235,5 +236,19 @@ export default function VerifyEmailChangePage() {
         &copy; {new Date().getFullYear()} Axivon Technologies. Protected by Axivon ONE Identity Protocol.
       </div>
     </div>
+  );
+}
+
+export default function VerifyEmailChangePage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="min-h-screen bg-[#0B0D10] flex items-center justify-center text-sm text-[#7E8997]">
+          Loading verification portal...
+        </div>
+      }
+    >
+      <VerifyEmailChangeContent />
+    </React.Suspense>
   );
 }

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Mail, AlertCircle, CheckCircle2, Loader2, KeyRound } from "lucide-react";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export default function MobileForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -22,7 +23,7 @@ export default function MobileForgotPasswordPage() {
       setLoading(true);
       setError("");
 
-      const res = await fetch("/api/v1/auth/forgot-password", { credentials: "include",
+      const res = await fetch(getClientApiUrl("/api/v1/auth/forgot-password"), { credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), isApp: true }),

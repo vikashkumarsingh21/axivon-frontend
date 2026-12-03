@@ -9,6 +9,7 @@ import { resolveRoleDashboardUrl } from "@/lib/auth/roles";
 import { parseApiResponse } from "@/lib/errors/client";
 import { isBiometricsEnrolled, authenticateWithBiometrics, getEnrolledBiometricUser } from "@/lib/mobile/biometrics";
 import { toast } from "@/lib/notifications/toast";
+import { getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -83,7 +84,7 @@ export default function AppLoginPage() {
 
       // Check if session is already active and valid
       if (!isLoggedOut && !isExpired && !isSuspended) {
-        fetch("/api/v1/auth/session", { credentials: "include" })
+        fetch(getClientApiUrl("/api/v1/auth/session"), { credentials: "include" })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
             if (data?.authenticated && data?.user?.role) {
@@ -128,7 +129,7 @@ export default function AppLoginPage() {
       setLoading(true);
       setError("");
 
-      const response = await fetch("/api/v1/auth/login", { credentials: "include",
+      const response = await fetch(getClientApiUrl("/api/v1/auth/login"), { credentials: "include",
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -157,14 +158,14 @@ export default function AppLoginPage() {
         return;
       }
 
+      invalidateApiCache("/api/v1/auth/session");
       const userRole = parsed.data?.user?.role || "EMPLOYEE";
       const mustChange = parsed.data?.user?.mustChangePassword || parsed.data?.mustChangePassword;
 
-      if (mustChange) {
-        router.push("/auth/change-password");
-      } else {
-        router.push(resolveRoleDashboardUrl(userRole));
-      }
+      const targetUrl = mustChange
+        ? "/auth/change-password"
+        : resolveRoleDashboardUrl(userRole);
+      window.location.href = targetUrl;
     } catch (err) {
       setError("Unable to connect to server. Please check your internet connection.");
     } finally {
@@ -179,7 +180,7 @@ export default function AppLoginPage() {
         const enrolledUser = getEnrolledBiometricUser();
         if (enrolledUser) {
           // Check if existing session is already active
-          const sessionRes = await fetch("/api/v1/auth/session", { credentials: "include" });
+          const sessionRes = await fetch(getClientApiUrl("/api/v1/auth/session"), { credentials: "include" });
           if (sessionRes.ok) {
             const data = await sessionRes.json();
             if (data?.authenticated && data?.user?.role) {

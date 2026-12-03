@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -49,13 +50,14 @@ interface ArticleData {
   featuredAffiliates?: AffiliateTool[];
 }
 
-async function getArticle(slug: string): Promise<ArticleData | null> {
+const getArticle = cache(async function getArticle(slug: string): Promise<ArticleData | null> {
   const backendUrl = getBackendBaseUrl();
 
   // 1. Try Backend Database
   try {
     const res = await fetch(`${backendUrl}/api/v1/public/blog/${slug}`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(2500),
     }).catch(() => null);
 
     if (res && res.ok) {
@@ -123,13 +125,14 @@ async function getArticle(slug: string): Promise<ArticleData | null> {
   }
 
   return null;
-}
+});
 
 export async function generateStaticParams() {
   const backendUrl = getBackendBaseUrl();
   try {
     const res = await fetch(`${backendUrl}/api/v1/public/blog/sitemap-slugs`, {
       next: { revalidate: 300 },
+      signal: AbortSignal.timeout(2500),
     }).catch(() => null);
 
     if (res && res.ok) {

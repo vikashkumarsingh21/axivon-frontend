@@ -19,8 +19,19 @@ export const metadata: Metadata = {
   },
 };
 
-function getSecretKey() {
-  return new TextEncoder().encode(process.env.SESSION_SECRET || env.SESSION_SECRET);
+function getSecretKey(): Uint8Array | null {
+  const configured = process.env.SESSION_SECRET?.trim() || "";
+  if (configured.length >= 32) {
+    return new TextEncoder().encode(configured);
+  }
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+  const devSecret =
+    env.SESSION_SECRET && env.SESSION_SECRET.length >= 32
+      ? env.SESSION_SECRET
+      : "development_session_secret_at_least_32_chars_long_placeholder";
+  return new TextEncoder().encode(devSecret);
 }
 
 export default async function ExecutiveLayout({
@@ -58,10 +69,13 @@ export default async function ExecutiveLayout({
           }
         }
       } else {
-        const { payload } = await jwtVerify(sessionCookie, getSecretKey(), {
-          algorithms: ["HS256"],
-        }).catch(() => ({ payload: {} as any }));
-        if (payload.role) userRole = payload.role;
+        const key = getSecretKey();
+        if (key) {
+          const { payload } = await jwtVerify(sessionCookie, key, {
+            algorithms: ["HS256"],
+          }).catch(() => ({ payload: {} as any }));
+          if (payload.role) userRole = payload.role;
+        }
       }
     } catch {
       // Ignore

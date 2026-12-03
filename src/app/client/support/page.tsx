@@ -21,6 +21,8 @@ import { Input } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
+import { normalizeClientProjects } from "@/lib/clients/normalize";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface SupportIssue {
   id: string;
@@ -66,19 +68,20 @@ export default function ClientSupportPage() {
     try {
       setLoading(true);
       const [issuesRes, projectsRes] = await Promise.all([
-        fetch("/api/v1/client/support", { credentials: "include" }),
-        fetch("/api/v1/client/projects", { credentials: "include" }),
+        fetch(getClientApiUrl("/api/v1/client/support"), { credentials: "include" }),
+        fetch(getClientApiUrl("/api/v1/client/projects"), { credentials: "include" }),
       ]);
 
       if (issuesRes.ok) {
         const json = await issuesRes.json();
-        setIssues(json.data || []);
+        setIssues(Array.isArray(json.data) ? json.data : []);
       }
       if (projectsRes.ok) {
         const json = await projectsRes.json();
-        setProjects(json.data || []);
-        if (json.data?.length > 0 && !selectedProjectId) {
-          setSelectedProjectId(json.data[0].id);
+        const normalizedProjects = normalizeClientProjects(json.data);
+        setProjects(normalizedProjects);
+        if (normalizedProjects.length > 0 && !selectedProjectId) {
+          setSelectedProjectId(normalizedProjects[0].id);
         }
       }
     } catch (err) {
@@ -101,14 +104,18 @@ export default function ClientSupportPage() {
 
     try {
       setSubmitting(true);
-      const res = await fetch("/api/v1/client/support", { credentials: "include",
+      const res = await fetch(getClientApiUrl("/api/v1/client/support"), { credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           projectId: selectedProjectId,
+          partnerProjectId: selectedProjectId,
           subject,
+          title: subject,
           message,
+          description: message,
           priority,
+          severity: priority,
         }),
       });
 

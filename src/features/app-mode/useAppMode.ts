@@ -68,10 +68,9 @@ function detectSynchronously(): { isApp: boolean; version: string | null } {
  * - Synchronously updates document.documentElement with data-app="true"
  */
 export function useAppMode(): UseAppModeResult {
-  const initial = detectSynchronously();
-  const [isAppMode, setIsAppMode] = useState<boolean>(initial.isApp);
-  const [version, setVersion] = useState<string | null>(initial.version);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isAppMode, setIsAppMode] = useState<boolean>(false);
+  const [version, setVersion] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

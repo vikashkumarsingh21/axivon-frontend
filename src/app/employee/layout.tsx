@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { EmployeePortalClient } from "@/components/employee/EmployeePortalClient";
 import { cookies } from "next/headers";
-import { jwtVerify } from "jose";
-import { env } from "@/lib/env";
 import { getBackendBaseUrl } from "@/lib/api-url";
 
 export const metadata: Metadata = {
@@ -17,8 +15,6 @@ export const metadata: Metadata = {
     },
   },
 };
-
-const secretKey = new TextEncoder().encode(env.SESSION_SECRET);
 
 export default async function EmployeeLayout({
   children,

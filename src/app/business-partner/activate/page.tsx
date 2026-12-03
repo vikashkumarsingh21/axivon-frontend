@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle, XCircle } from "lucide-react";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 function PartnerActivationContent() {
   const router = useRouter();
@@ -38,7 +39,7 @@ function PartnerActivationContent() {
       setLoading(true);
       setError("");
       
-      const res = await fetch("/api/v1/public/business-partner/activate", {
+      const res = await fetch(getClientApiUrl("/api/v1/public/business-partner/activate"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),

@@ -74,6 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/blog/sitemap-slugs`, {
       next: { revalidate: 300 },
+      signal: AbortSignal.timeout(2500),
     }).catch(() => null);
 
     if (res && res.ok) {
@@ -116,9 +117,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const publishedJobs = await getPublishedJobs();
     for (const job of publishedJobs) {
+      let jobLastMod = lastModified;
+      if (job.publishedAt) {
+        try {
+          jobLastMod = new Date(job.publishedAt).toISOString().split("T")[0];
+        } catch {
+          jobLastMod = lastModified;
+        }
+      }
       careerPages.push({
         url: `${baseUrl}/careers/${job.slug}`,
-        lastModified: job.publishedAt ? new Date(job.publishedAt).toISOString().split("T")[0] : lastModified,
+        lastModified: jobLastMod,
         changeFrequency: "weekly",
         priority: 0.7,
       });

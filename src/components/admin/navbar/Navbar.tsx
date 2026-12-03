@@ -6,6 +6,7 @@ import Link from "next/link";
 import GlobalSearchModal from "@/components/shared/GlobalSearchModal";
 import { LiveClockBadge } from "@/components/shared/LiveClockBadge";
 import { useSharedPoller } from "@/features/app-mode";
+import { fetchCachedJson } from "@/lib/public-api-cache";
 
 interface NavbarProps {
   title?: string;
@@ -17,12 +18,12 @@ export default function Navbar({ title = "Dashboard" }: NavbarProps) {
 
   const fetchUnread = useCallback(async () => {
     try {
-      const r = await fetch("/api/v1/me/notifications?unread=true&limit=1", { credentials: "include" });
-      if (r.ok) {
-        const d = await r.json();
-        if (d.meta?.unreadCount !== undefined) {
-          setUnreadCount(d.meta.unreadCount);
-        }
+      const d = await fetchCachedJson<any>("/api/v1/me/notifications?unread=true&limit=1", {
+        ttlMs: 30_000,
+        credentials: "include",
+      });
+      if (d?.meta?.unreadCount !== undefined) {
+        setUnreadCount(d.meta.unreadCount);
       }
     } catch {}
   }, []);

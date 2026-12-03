@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { DownloadPopupErrorBoundary } from "./DownloadPopupErrorBoundary";
+import { fetchCachedJson } from "@/lib/public-api-cache";
 
 // Load DailyDownloadPopup lazily without SSR
 const DailyDownloadPopup = dynamic(
@@ -39,14 +40,12 @@ export function PortalAppPromptWrapper() {
 
   useEffect(() => {
     if (!isPortal) return;
+    let isCancelled = false;
 
-    // Check version and popup toggle status from API
-    fetch("/api/v1/app/version", { cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) throw new Error("App Mode or release not active");
-        return res.json();
-      })
+    // Deduplicated & cached so navigating between portal tabs does not re-fetch app/version.
+    fetchCachedJson<any>("/api/v1/app/version", { ttlMs: 300_000 })
       .then((data) => {
+        if (isCancelled) return;
         const payload = data?.data || data;
         const apkUrl = payload?.apkUrl || data?.apkUrl || payload?.downloadUrl || data?.downloadUrl;
         const popupEnabled = payload?.popupEnabled !== false && data?.popupEnabled !== false;
@@ -59,6 +58,7 @@ export function PortalAppPromptWrapper() {
         });
       })
       .catch(() => {
+        if (isCancelled) return;
         // App mode or release info disabled/unavailable
         setAppConfig({
           enabled: false,
@@ -66,7 +66,11 @@ export function PortalAppPromptWrapper() {
           apkConfigured: false,
         });
       });
-  }, [isPortal, pathname]);
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isPortal]);
 
   if (!isPortal) return null;
   if (!appConfig.enabled || !appConfig.popupEnabled || !appConfig.apkConfigured) return null;

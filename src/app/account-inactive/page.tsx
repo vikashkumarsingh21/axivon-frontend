@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldAlert, LogOut, Mail, HelpCircle } from "lucide-react";
+import { getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 
 export default function AccountInactivePage() {
   const router = useRouter();
@@ -11,12 +12,12 @@ export default function AccountInactivePage() {
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await fetch("/api/v1/auth/logout", { credentials: "include", method: "POST" });
+      await fetch(getClientApiUrl("/api/v1/auth/logout"), { credentials: "include", method: "POST" });
     } catch (e) {
       console.error(e);
     } finally {
-      document.cookie = "axivon_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-      router.push("/login");
+      invalidateApiCache("/api/v1/auth/session");
+      router.push("/login?logged_out=1");
     }
   };
 

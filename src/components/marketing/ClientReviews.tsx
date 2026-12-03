@@ -5,6 +5,7 @@ import { m } from 'framer-motion';
 import { Star, ChevronLeft, ChevronRight, User } from 'lucide-react';
 import Link from 'next/link';
 import { SectionHeader } from '@/components/ui';
+import { fetchCachedJson } from '@/lib/public-api-cache';
 
 interface Review {
   id: string;
@@ -38,26 +39,35 @@ export default function ClientReviews() {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
+    let isCancelled = false;
     const fetchReviews = async () => {
       try {
-        const res = await fetch('/api/v1/public/reviews?limit=9');
-        if (!res.ok) throw new Error('API Error');
-        const data: any = await res.json();
+        const data: any = await fetchCachedJson('/api/v1/public/reviews?limit=9', {
+          ttlMs: 120_000,
+        });
+        if (isCancelled) return;
         if (data.success || data.reviews) {
-          setReviews(data.reviews || []);
+          setReviews(Array.isArray(data.reviews) ? data.reviews : []);
           if (data.stats) setStats(data.stats);
         } else {
           setError(true);
         }
       } catch (error) {
-        console.error('Failed to fetch reviews:', error);
-        setError(true);
+        if (!isCancelled) {
+          console.error('Failed to fetch reviews:', error);
+          setError(true);
+        }
       } finally {
-        setLoading(false);
+        if (!isCancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchReviews();
+    return () => {
+      isCancelled = true;
+    };
   }, []);
 
   const handlePrev = () => {
@@ -105,8 +115,8 @@ export default function ClientReviews() {
           {stats && stats.totalReviews >= 5 && (
             <div className="flex flex-col items-start md:items-end">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-3xl font-bold text-[#f4f4f5]">{stats.averageRating.toFixed(1)}</span>
-                {renderStars(Math.round(stats.averageRating))}
+                <span className="text-3xl font-bold text-[#f4f4f5]">{Number(stats.averageRating || 0).toFixed(1)}</span>
+                {renderStars(Math.round(Number(stats.averageRating || 0)))}
               </div>
               <p className="text-[#a1a1aa] text-sm">Based on {stats.totalReviews} reviews</p>
             </div>
@@ -215,7 +225,14 @@ function ReviewCard({ review, index }: { review: Review; index: number }) {
       <div className="mt-auto border-t border-[#262626] pt-4">
         <div className="flex items-center gap-3">
           {review.photoUrl ? (
-            <img src={review.photoUrl} alt={review.reviewerName} className="h-10 w-10 rounded-full object-cover border border-[#262626]" />
+            <img
+              src={review.photoUrl}
+              alt={review.reviewerName}
+              className="h-10 w-10 rounded-full object-cover border border-[#262626]"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = "none";
+              }}
+            />
           ) : (
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#262626] text-[#71717a]">
               <User className="h-5 w-5" />

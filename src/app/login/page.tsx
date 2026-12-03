@@ -20,6 +20,7 @@ import { Login3DShowcase } from "@/components/auth/Login3DShowcase";
 import { resolveRoleDashboardUrl } from "@/lib/auth/roles";
 import { parseApiResponse } from "@/lib/errors/client";
 import { useAppMode } from "@/features/app-mode";
+import { getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
@@ -43,6 +44,7 @@ export default function LoginPage() {
   // DOM input references for Chrome Autofill synchronization and focus management
   const emailInputRef = useRef<HTMLInputElement>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
+  const hasCheckedSessionRef = useRef(false);
   const router = useRouter();
 
   // Check URL parameters and automatically restore valid active session
@@ -69,8 +71,9 @@ export default function LoginPage() {
       }
 
       // If not explicitly logging out or handling an error, verify if session already exists
-      if (!isLoggedOut && !isExpired && !isSuspended) {
-        fetch("/api/v1/auth/session", { credentials: "include" })
+      if (!isLoggedOut && !isExpired && !isSuspended && !hasCheckedSessionRef.current) {
+        hasCheckedSessionRef.current = true;
+        fetch(getClientApiUrl("/api/v1/auth/session"), { credentials: "include" })
           .then((res) => {
             if (res.ok) return res.json();
             return null;
@@ -197,7 +200,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/v1/auth/login", { credentials: "include",
+      const res = await fetch(getClientApiUrl("/api/v1/auth/login"), { credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -308,6 +311,8 @@ export default function LoginPage() {
         responseData?.mustChangePassword || responseData?.user?.mustChangePassword
           ? "/auth/change-password"
           : resolveRoleDashboardUrl(responseData?.user?.role || "EMPLOYEE");
+
+      invalidateApiCache("/api/v1/auth/session");
 
       // Use window.location.href to guarantee the Set-Cookie axivon_session header
       // is fully recognized by browser document cookies and Next.js middleware before navigation

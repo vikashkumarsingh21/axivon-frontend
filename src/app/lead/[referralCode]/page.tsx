@@ -8,6 +8,7 @@ import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicy
 import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 type FormState = {
   name: string;
@@ -134,7 +135,7 @@ export default function LeadFormPage() {
     setError(null);
 
     try {
-      const res = await fetch("/api/v1/public/leads", {
+      const res = await fetch(getClientApiUrl("/api/v1/public/leads"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

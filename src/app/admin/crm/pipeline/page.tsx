@@ -10,8 +10,8 @@ const STAGES = [
   { key: "DISCOVERY", name: "Discovery", color: "border-amber-500/40 text-amber-400" },
   { key: "PROPOSAL", name: "Proposal", color: "border-purple-500/40 text-purple-400" },
   { key: "NEGOTIATION", name: "Negotiation", color: "border-orange-500/40 text-orange-400" },
-  { key: "WON", name: "Closed Won", color: "border-green-500/40 text-green-400" },
-  { key: "LOST", name: "Closed Lost", color: "border-red-500/40 text-red-400" },
+  { key: "CLOSED_WON", name: "Closed Won", color: "border-green-500/40 text-green-400" },
+  { key: "CLOSED_LOST", name: "Closed Lost", color: "border-red-500/40 text-red-400" },
 ];
 
 export default function PipelinePage() {

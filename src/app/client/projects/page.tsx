@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { normalizeClientProjects } from "@/lib/clients/normalize";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface ProjectItem {
   id: string;
@@ -37,11 +39,11 @@ export default function ClientProjectsPage() {
   const [statusFilter, setStatusFilter] = useState("ALL");
 
   useEffect(() => {
-    fetch("/api/v1/client/projects", { credentials: "include" })
-      .then((res) => res.json())
+    fetch(getClientApiUrl("/api/v1/client/projects"), { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : { data: [] }))
       .then((json) => {
-        if (json?.data) {
-          setProjects(json.data);
+        if (json?.data !== undefined) {
+          setProjects(normalizeClientProjects(json.data));
         }
       })
       .catch((err) => console.error("Error loading client projects:", err))

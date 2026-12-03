@@ -8,12 +8,74 @@ import {
 } from "./lib/auth/roles";
 import { isAllowedAppRoute } from "./features/app-mode/routing";
 
-function getSessionSecretKey(): Uint8Array {
-  return new TextEncoder().encode(process.env.SESSION_SECRET || env.SESSION_SECRET);
+function getSessionSecretKey(): Uint8Array | null {
+  const configured = process.env.SESSION_SECRET?.trim() || "";
+  if (configured.length >= 32) {
+    return new TextEncoder().encode(configured);
+  }
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+  const devSecret =
+    env.SESSION_SECRET && env.SESSION_SECRET.length >= 32
+      ? env.SESSION_SECRET
+      : "development_session_secret_at_least_32_chars_long_placeholder";
+  return new TextEncoder().encode(devSecret);
+}
+
+const SCANNER_DOTFILE_RE =
+  /(?:^|\/)\.(?!well-known(?:\/|$))(?:env|git|hg|svn|htaccess|htpasswd|ds_store|aws|ssh|docker|vscode|idea)(?:$|\/|\.)/i;
+const SCANNER_PATH_RE =
+  /^\/(?:wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php|phpmyadmin|pma|adminer|cgi-bin|vendor)(?:$|\/)/i;
+const SCANNER_EXT_RE =
+  /\.(?:php|asp|aspx|jsp|cgi|sql|bak|old|orig|swp|ini|log|yml|yaml|toml)$/i;
+
+function isScannerOrBlockedPath(pathname: string): boolean {
+  return (
+    SCANNER_DOTFILE_RE.test(pathname) ||
+    SCANNER_PATH_RE.test(pathname) ||
+    SCANNER_EXT_RE.test(pathname)
+  );
+}
+
+function clearSessionCookie(res: NextResponse, req: NextRequest) {
+  res.cookies.delete("axivon_session");
+  if (process.env.NODE_ENV === "production") {
+    const host = (req.nextUrl?.hostname || "").toLowerCase();
+    if (host.endsWith("axivontech.in")) {
+      res.cookies.set("axivon_session", "", {
+        path: "/",
+        domain: ".axivontech.in",
+        maxAge: 0,
+      });
+    }
+  }
 }
 
 export async function middleware(req: any) {
   const pathname = req.nextUrl.pathname;
+
+  // Fast-reject vulnerability scanners (/.env, /www/.env, /wp-admin, *.php, etc.)
+  // before running any headers/auth/SSR logic so Cloudflare Worker CPU stays near 0ms.
+  if (isScannerOrBlockedPath(pathname)) {
+    return new NextResponse(null, {
+      status: 404,
+      headers: {
+        "Cache-Control": "public, max-age=86400",
+        "X-Robots-Tag": "noindex",
+      },
+    });
+  }
+
+  // Fast-path public/auth/app API routes without allocating header clones or running JWT checks.
+  if (
+    pathname.startsWith("/api/v1/public/") ||
+    pathname.startsWith("/api/v1/auth/") ||
+    pathname.startsWith("/api/v1/app/") ||
+    pathname.startsWith("/api/chat/")
+  ) {
+    return NextResponse.next();
+  }
 
   // ─── Legacy Founder & Co-Founder Portal Route Redirects ───────────────────
   if (
@@ -175,7 +237,9 @@ export async function middleware(req: any) {
       }
 
       try {
-        const { payload } = await jwtVerify(sessionCookie, getSessionSecretKey(), {
+        const key = getSessionSecretKey();
+        if (!key) throw new Error("Missing SESSION_SECRET");
+        const { payload } = await jwtVerify(sessionCookie, key, {
           algorithms: ["HS256"],
         });
         const role = normalizeRole(payload.role as string);
@@ -185,7 +249,7 @@ export async function middleware(req: any) {
         return NextResponse.redirect(new URL(targetUrl, req.url));
       } catch {
         const res = NextResponse.redirect(new URL("/app/login", req.url));
-        res.cookies.delete("axivon_session");
+        clearSessionCookie(res, req);
         return res;
       }
     }
@@ -203,7 +267,9 @@ export async function middleware(req: any) {
       const sessionCookie = req.cookies.get("axivon_session")?.value;
       if (sessionCookie) {
         try {
-          const { payload } = await jwtVerify(sessionCookie, getSessionSecretKey(), {
+          const key = getSessionSecretKey();
+          if (!key) throw new Error("Missing SESSION_SECRET");
+          const { payload } = await jwtVerify(sessionCookie, key, {
             algorithms: ["HS256"],
           });
           const role = normalizeRole(payload.role as string);
@@ -213,7 +279,7 @@ export async function middleware(req: any) {
           return NextResponse.redirect(new URL(targetUrl, req.url));
         } catch {
           const res = NextResponse.next({ request: { headers: requestHeaders } });
-          res.cookies.delete("axivon_session");
+          clearSessionCookie(res, req);
           return res;
         }
       }
@@ -231,8 +297,10 @@ export async function middleware(req: any) {
     }
 
     try {
-      // Verify token
-      const { payload } = await jwtVerify(sessionCookie, getSessionSecretKey(), {
+      // Verify token (fails closed if SESSION_SECRET is unconfigured in production)
+      const key = getSessionSecretKey();
+      if (!key) throw new Error("Missing SESSION_SECRET");
+      const { payload } = await jwtVerify(sessionCookie, key, {
         algorithms: ["HS256"],
       });
 
@@ -346,8 +414,8 @@ export async function middleware(req: any) {
       const response = isProtectedApiRoute
         ? NextResponse.json({ error: "Unauthorized" }, { status: 401 })
         : NextResponse.redirect(new URL("/login", req.url));
-      
-      response.cookies.delete("axivon_session");
+
+      clearSessionCookie(response, req);
       return response;
     }
   }

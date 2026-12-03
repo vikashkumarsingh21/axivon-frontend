@@ -95,10 +95,14 @@ export default function LegalHubClient({ initialPolicies }: LegalHubClientProps)
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((policy) => {
             const catMeta = LEGAL_CATEGORIES.find((c) => c.key === policy.category);
+            const policyHref =
+              policy.slug === "company-information"
+                ? "/legal/company-information"
+                : `/${policy.slug}`;
             return (
               <Link
                 key={policy.id}
-                href={`/${policy.slug}`}
+                href={policyHref}
                 className="group flex flex-col justify-between bg-[#10151B] border border-[#1E2530] hover:border-emerald-500/40 rounded-2xl p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl"
               >
                 <div>
@@ -123,7 +127,7 @@ export default function LegalHubClient({ initialPolicies }: LegalHubClientProps)
                 </div>
 
                 <div className="pt-4 border-t border-[#1E2530] flex items-center justify-between text-xs text-[#7E8997]">
-                  <span>Updated: {new Date(policy.lastReviewedAt).toLocaleDateString()}</span>
+                  <span>Updated: {new Date(policy.lastReviewedAt).toLocaleDateString("en-US", { timeZone: "UTC" })}</span>
                   <span className="text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-semibold">
                     Read Document <ArrowRight className="w-3.5 h-3.5" />
                   </span>

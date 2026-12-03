@@ -21,6 +21,7 @@ export function ChatHeader({
   isOnline = true,
 }: ChatHeaderProps) {
   const [showConfirmReset, setShowConfirmReset] = useState(false);
+  const [logoError, setLogoError] = useState(false);
 
   const handleConfirmReset = () => {
     setShowConfirmReset(false);
@@ -65,17 +66,18 @@ export function ChatHeader({
       {/* Identity & Status */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#171C23] border border-[#262D37] shadow-xs">
-          <Image
-            src="/assets/logo/logo-icon.png"
-            alt="Axivon Technologies"
-            width={20}
-            height={20}
-            className="h-5 w-5 object-contain"
-            onError={(e) => {
-              (e.target as HTMLElement).style.display = "none";
-            }}
-          />
-          <Sparkles className="h-4 w-4 text-[#10B981] hidden only:block" />
+          {!logoError ? (
+            <Image
+              src="/assets/logo/logo-icon.png"
+              alt="Axivon Technologies"
+              width={20}
+              height={20}
+              className="h-5 w-5 object-contain"
+              onError={() => setLogoError(true)}
+            />
+          ) : (
+            <Sparkles className="h-4 w-4 text-[#10B981]" />
+          )}
           {isOnline && (
             <span
               className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5 rounded-full bg-[#10B981] ring-2 ring-[#11151A]"

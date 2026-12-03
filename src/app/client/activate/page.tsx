@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Lock, ShieldCheck, ArrowRight, AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 function ClientActivationContent() {
   const router = useRouter();
@@ -43,7 +44,7 @@ function ClientActivationContent() {
     setError(null);
 
     try {
-      const res = await fetch("/api/v1/client/auth/activate", { credentials: "include",
+      const res = await fetch(getClientApiUrl("/api/v1/client/auth/activate"), { credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, newPassword: password }),

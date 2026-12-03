@@ -45,6 +45,7 @@ export default async function BlogPage() {
     const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/blog?limit=50`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(2500),
     }).catch(() => null);
 
     if (res && res.ok) {

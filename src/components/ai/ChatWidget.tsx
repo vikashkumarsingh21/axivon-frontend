@@ -12,6 +12,8 @@ import { ChatMessage } from "./ChatMessage";
 import { TypingIndicator } from "./TypingIndicator";
 import { MessageInput } from "./MessageInput";
 import { AIRole } from "@/lib/ai/types";
+import { fetchCachedJson, getClientApiUrl } from "@/lib/public-api-cache";
+import { isPortalOrStandaloneRoute } from "@/lib/utils";
 
 interface ChatbotConfig {
   enabled: boolean;
@@ -29,6 +31,7 @@ export default function ChatWidget() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [draftText, setDraftText] = useState("");
   const [networkError, setNetworkError] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState(false);
 
   const [role, setRole] = useState<AIRole>("GUEST");
   const [userName, setUserName] = useState<string | undefined>(undefined);
@@ -40,18 +43,28 @@ export default function ChatWidget() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
-  // Check authenticated session on mount to detect role & user context
+  const hasCheckedSessionRef = useRef(false);
+
+  // Check authenticated session lazily when the user opens the chat widget
+  // so anonymous visitors do not trigger a /auth/session call on every public page load.
   useEffect(() => {
+    if (!isOpen || hasCheckedSessionRef.current) return;
+    hasCheckedSessionRef.current = true;
     let isMounted = true;
     async function initContext() {
       try {
-        const res = await fetch("/api/v1/auth/session", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted && data.authenticated) {
-            if (data.role) setRole(data.role as AIRole);
-            if (data.user?.name) setUserName(data.user.name);
-          }
+        const data = await fetchCachedJson<{
+          authenticated?: boolean;
+          role?: string;
+          user?: { name?: string; role?: string };
+        }>("/api/v1/auth/session", {
+          ttlMs: 60_000,
+          credentials: "include",
+        });
+        if (isMounted && data?.authenticated) {
+          const resolvedRole = data.role || data.user?.role;
+          if (resolvedRole) setRole(resolvedRole as AIRole);
+          if (data.user?.name) setUserName(data.user.name);
         }
       } catch {
         // Defaults to GUEST
@@ -61,7 +74,7 @@ export default function ChatWidget() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [isOpen]);
 
   // Auto-scroll smoothly to bottom on new messages
   const scrollToBottom = useCallback(() => {
@@ -118,7 +131,7 @@ export default function ChatWidget() {
       if (conversationId) payload.conversationId = conversationId;
 
       // Phase 1 Modern AI Worker Backend
-      const res = await fetch("/api/v1/ai/chat", { credentials: "include",
+      const res = await fetch(getClientApiUrl("/api/v1/ai/chat"), { credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -198,8 +211,8 @@ export default function ChatWidget() {
     setDraftText("");
   };
 
-  // Do not render if administratively disabled
-  if (config.enabled === false) {
+  // Do not render if administratively disabled or on portal/auth/demo standalone views
+  if (config.enabled === false || isPortalOrStandaloneRoute(pathname)) {
     return null;
   }
 
@@ -294,17 +307,18 @@ export default function ChatWidget() {
         >
           {/* Logo / Bot Icon Avatar */}
           <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] border border-white/[0.08] text-emerald-400 shadow-xs transition-transform duration-120 group-hover:scale-105">
-            <Image
-              src="/assets/logo/logo-icon.png"
-              alt="Axivon"
-              width={18}
-              height={18}
-              className="h-4 w-4 object-contain"
-              onError={(e) => {
-                (e.target as HTMLElement).style.display = "none";
-              }}
-            />
-            <Sparkles className="h-3.5 w-3.5 text-emerald-400 hidden only:block" />
+            {!logoError ? (
+              <Image
+                src="/assets/logo/logo-icon.png"
+                alt="Axivon"
+                width={18}
+                height={18}
+                className="h-4 w-4 object-contain"
+                onError={() => setLogoError(true)}
+              />
+            ) : (
+              <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+            )}
             <span
               className="absolute -bottom-0.5 -right-0.5 flex h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#111215]"
               title="Online"

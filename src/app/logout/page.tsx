@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { m } from "framer-motion";
 import { LogOut, CheckCircle2, ArrowRight } from "lucide-react";
+import { getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 
 export default function LogoutPage() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function LogoutPage() {
     // Immediately trigger backend logout API
     const performLogout = async () => {
       try {
-        await fetch("/api/v1/auth/logout", { credentials: "include",
+        await fetch(getClientApiUrl("/api/v1/auth/logout"), { credentials: "include",
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -30,6 +31,7 @@ export default function LogoutPage() {
       } catch (err) {
         console.error("Logout request error:", err);
       } finally {
+        invalidateApiCache("/api/v1/auth/session");
         // Clear client-side cookie defensively
         if (typeof document !== "undefined") {
           document.cookie =

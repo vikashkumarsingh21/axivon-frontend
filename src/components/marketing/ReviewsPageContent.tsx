@@ -6,6 +6,7 @@ import { Star, MessageSquare, Loader2, User, ChevronDown } from 'lucide-react';
 import { SectionHeader } from '@/components/ui';
 import { Badge } from '@/components/ui';
 import ReviewForm from '@/components/marketing/ReviewForm';
+import { fetchCachedJson } from '@/lib/public-api-cache';
 
 interface Review {
   id: string;
@@ -69,13 +70,12 @@ export default function ReviewsPageContent() {
         queryParams.append('service', filter);
       }
       
-      const res = await fetch(`/api/v1/public/reviews?${queryParams.toString()}`);
-      if (!res.ok) throw new Error('Failed to fetch reviews');
-      
-      const data = await res.json();
+      const data = await fetchCachedJson<any>(`/api/v1/public/reviews?${queryParams.toString()}`, {
+        ttlMs: 120_000,
+      });
       
       if (data.success || data.reviews) {
-        const reviewList = data.reviews || [];
+        const reviewList = Array.isArray(data.reviews) ? data.reviews : [];
         if (append) {
           setReviews(prev => [...prev, ...reviewList]);
         } else {
@@ -139,14 +139,14 @@ export default function ReviewsPageContent() {
             className="mt-12 flex flex-col items-center justify-center space-y-4 rounded-2xl border border-[#1E2530] bg-[#141414] p-8 text-center sm:flex-row sm:space-x-8 sm:space-y-0 sm:text-left"
           >
             <div className="flex items-center space-x-2">
-              <span className="text-4xl font-heading font-extrabold text-[#F3F5F7]">{stats.averageRating.toFixed(1)}</span>
+              <span className="text-4xl font-heading font-extrabold text-[#F3F5F7]">{Number(stats.averageRating || 0).toFixed(1)}</span>
               <div className="flex flex-col items-start justify-center">
                 <div className="flex">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
                       className={`h-5 w-5 ${
-                        star <= Math.round(stats.averageRating)
+                        star <= Math.round(Number(stats.averageRating || 0))
                           ? 'fill-[#e8a064] text-[#e8a064]'
                           : 'fill-transparent text-[#364152]'
                       }`}
@@ -220,6 +220,9 @@ export default function ReviewsPageContent() {
                           src={review.photoUrl}
                           alt={review.reviewerName}
                           className="h-10 w-10 rounded-full object-cover border border-[#1E2530]"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).style.display = "none";
+                          }}
                         />
                       ) : (
                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1B222B] text-[#A7B0BC] border border-[#1E2530]">

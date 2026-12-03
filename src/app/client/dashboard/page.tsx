@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useAppMode } from "@/features/app-mode/useAppMode";
 import { MobileClientHome } from "@/components/mobile";
+import { normalizeClientProjects, normalizeClientCommercial } from "@/lib/clients/normalize";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface ProjectItem {
   id: string;
@@ -104,15 +106,15 @@ export default function ClientDashboardPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/v1/client/projects", { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: [] })),
-      fetch("/api/v1/client/commercial", { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: { activeProjects: [], pendingPaymentRequests: [], settledInvoices: [] } })),
+      fetch(getClientApiUrl("/api/v1/client/projects"), { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: [] })),
+      fetch(getClientApiUrl("/api/v1/client/commercial"), { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: {} })),
     ])
       .then(([projJson, commJson]) => {
-        if (projJson?.data) {
-          setProjects(projJson.data);
+        if (projJson?.data !== undefined) {
+          setProjects(normalizeClientProjects(projJson.data));
         }
         if (commJson?.data) {
-          setCommercialData(commJson.data);
+          setCommercialData(normalizeClientCommercial(commJson.data));
         }
       })
       .catch((err) => console.error("Error loading client dashboard data:", err))

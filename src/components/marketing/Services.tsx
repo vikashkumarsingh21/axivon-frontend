@@ -69,7 +69,7 @@ const FLAGSHIP_SERVICES: FlagshipService[] = [
       "Offline caching & background synchronization",
     ],
     highlight: "Cross-Platform Codebase Parity",
-    image: "/assets/images/services/mobile-development.jpg",
+    image: "/assets/images/services/mobile-app-development.jpg",
   },
   {
     id: "ai-solutions",
@@ -110,7 +110,7 @@ const FLAGSHIP_SERVICES: FlagshipService[] = [
 const COMPLEMENTARY_SERVICES = [
   {
     title: "Technical SEO & Performance Audits",
-    href: "/services/seo-optimization",
+    href: "/services/seo-services",
     icon: Search,
     desc: "Speed optimization, structured data schemas, crawl budget recovery, and Google Core Web Vitals compliance.",
   },

@@ -16,6 +16,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { normalizeClientCommercial } from "@/lib/clients/normalize";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface PaymentRecord {
   id: string;
@@ -89,15 +91,16 @@ export default function ClientInvoicesPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/v1/client/invoices", { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: [] })),
-      fetch("/api/v1/client/commercial", { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: { pendingPaymentRequests: [], settledInvoices: [] } })),
+      fetch(getClientApiUrl("/api/v1/client/invoices"), { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: [] })),
+      fetch(getClientApiUrl("/api/v1/client/commercial"), { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: {} })),
     ])
       .then(([invJson, commJson]) => {
-        if (invJson?.data) setPayments(invJson.data);
+        if (invJson?.data) setPayments(Array.isArray(invJson.data) ? invJson.data : []);
         if (commJson?.data) {
+          const normalized = normalizeClientCommercial(commJson.data);
           setCommercialData({
-            pendingPaymentRequests: commJson.data.pendingPaymentRequests || [],
-            settledInvoices: commJson.data.settledInvoices || [],
+            pendingPaymentRequests: normalized.pendingPaymentRequests,
+            settledInvoices: normalized.settledInvoices,
           });
         }
       })

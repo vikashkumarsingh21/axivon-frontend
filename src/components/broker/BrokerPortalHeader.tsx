@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useSharedPoller } from "@/features/app-mode";
+import { fetchCachedJson, getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 import { 
   Bell, 
   Menu, 
@@ -67,14 +68,14 @@ export function BrokerPortalHeader({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Fetch unread count
+  // Fetch unread count (deduplicated & cached across components)
   const fetchUnreadCount = useCallback(async () => {
     try {
-      const res = await fetch("/api/v1/notifications/unread-count", { credentials: "include" });
-      if (res.ok) {
-        const json = await res.json();
-        setUnreadCount(json.data?.unreadCount || 0);
-      }
+      const json = await fetchCachedJson<any>("/api/v1/notifications/unread-count", {
+        ttlMs: 30_000,
+        credentials: "include",
+      });
+      setUnreadCount(json?.data?.unreadCount || 0);
     } catch {}
   }, []);
 
@@ -88,9 +89,10 @@ export function BrokerPortalHeader({
 
   const handleManualRefresh = async () => {
     setRefreshingNotifs(true);
+    invalidateApiCache("/api/v1/notifications");
     try {
       const [res] = await Promise.all([
-        fetch("/api/v1/notifications?limit=5", { credentials: "include" }),
+        fetch(getClientApiUrl("/api/v1/notifications?limit=5"), { credentials: "include" }),
         refetchUnreadCount(),
       ]);
       if (res && res.ok) {
@@ -110,7 +112,7 @@ export function BrokerPortalHeader({
       setUserMenuOpen(false);
       setLoadingNotifs(true);
       try {
-        const res = await fetch("/api/v1/notifications?limit=5", { credentials: "include" });
+        const res = await fetch(getClientApiUrl("/api/v1/notifications?limit=5"), { credentials: "include" });
         if (res.ok) {
           const json = await res.json();
           setNotifications(json.data?.notifications || (Array.isArray(json.data) ? json.data : []));
@@ -123,8 +125,9 @@ export function BrokerPortalHeader({
 
   const handleMarkAllRead = async () => {
     try {
-      const res = await fetch("/api/v1/notifications/read-all", { credentials: "include", method: "POST" });
+      const res = await fetch(getClientApiUrl("/api/v1/notifications/read-all"), { credentials: "include", method: "POST" });
       if (res.ok) {
+        invalidateApiCache("/api/v1/notifications");
         setUnreadCount(0);
         setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       }

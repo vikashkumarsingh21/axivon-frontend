@@ -46,21 +46,40 @@ function getApiUrl(): string {
   return getBackendBaseUrl();
 }
 
+let cachedCareersEnabled: { value: boolean; expiresAt: number } | null = null;
+let inFlightCareersCheck: Promise<boolean> | null = null;
+
 /**
  * Check whether the public careers page is enabled by administrators.
- * Returns false if disabled, unconfigured, or if backend is unreachable.
+ * Cached in-memory for 60s per Worker isolate with a short timeout to keep SSR fast.
  */
 export async function isCareersPageEnabled(): Promise<boolean> {
-  try {
-    const res = await fetch(`${getApiUrl()}/api/v1/public/careers/settings`, {
-      next: { revalidate: 60 },
-    });
-    if (!res.ok) return false;
-    const data = await res.json();
-    return Boolean(data?.setting?.careersPageEnabled);
-  } catch (error) {
-    return false;
+  const now = Date.now();
+  if (cachedCareersEnabled && cachedCareersEnabled.expiresAt > now) {
+    return cachedCareersEnabled.value;
   }
+  if (inFlightCareersCheck) {
+    return inFlightCareersCheck;
+  }
+
+  inFlightCareersCheck = (async () => {
+    try {
+      const res = await fetch(`${getApiUrl()}/api/v1/public/careers/settings`, {
+        next: { revalidate: 60 },
+        signal: AbortSignal.timeout(2000),
+      });
+      const enabled = res.ok ? Boolean((await res.json())?.setting?.careersPageEnabled) : false;
+      cachedCareersEnabled = { value: enabled, expiresAt: Date.now() + 60_000 };
+      return enabled;
+    } catch {
+      cachedCareersEnabled = { value: false, expiresAt: Date.now() + 15_000 };
+      return false;
+    } finally {
+      inFlightCareersCheck = null;
+    }
+  })();
+
+  return inFlightCareersCheck;
 }
 
 /**

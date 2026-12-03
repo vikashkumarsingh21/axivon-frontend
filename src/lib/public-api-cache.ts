@@ -1,0 +1,103 @@
+import { getBackendBaseUrl } from "@/lib/api-url";
+
+interface CacheEntry<T> {
+  data: T;
+  expiresAt: number;
+}
+
+const responseCache = new Map<string, CacheEntry<unknown>>();
+const inFlightRequests = new Map<string, Promise<unknown>>();
+
+const DIRECT_BACKEND_HOSTS = new Set([
+  "axivontech.in",
+  "www.axivontech.in",
+  "localhost",
+  "127.0.0.1",
+]);
+
+/**
+ * Resolves the API URL for client-side fetches:
+ * - On axivontech.in / www.axivontech.in / localhost / 127.0.0.1, targets the backend origin
+ *   directly (e.g. https://api.axivontech.in/api/v1/...) so requests bypass the frontend Worker.
+ * - On other preview hosts (e.g. *.workers.dev), uses relative paths so Next.js rewrites proxy them.
+ */
+export function getClientApiUrl(path: string): string {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  if (typeof window !== "undefined") {
+    const hostname = window.location.hostname.toLowerCase();
+    if (DIRECT_BACKEND_HOSTS.has(hostname)) {
+      return `${getBackendBaseUrl()}${cleanPath}`;
+    }
+    return cleanPath;
+  }
+  return `${getBackendBaseUrl()}${cleanPath}`;
+}
+
+export interface FetchCachedJsonOptions {
+  ttlMs?: number;
+  credentials?: RequestCredentials;
+  headers?: Record<string, string>;
+}
+
+/**
+ * Deduplicates concurrent in-flight GET requests and caches successful JSON responses
+ * in memory for `ttlMs` milliseconds to prevent StrictMode/re-render request storms.
+ */
+export async function fetchCachedJson<T = unknown>(
+  pathOrUrl: string,
+  options: FetchCachedJsonOptions = {}
+): Promise<T> {
+  const { ttlMs = 120_000, credentials, headers } = options;
+  const resolvedUrl = pathOrUrl.startsWith("http")
+    ? pathOrUrl
+    : getClientApiUrl(pathOrUrl);
+
+  const now = Date.now();
+  const cached = responseCache.get(resolvedUrl);
+  if (cached && cached.expiresAt > now) {
+    return cached.data as T;
+  }
+
+  const existingInFlight = inFlightRequests.get(resolvedUrl);
+  if (existingInFlight) {
+    return existingInFlight as Promise<T>;
+  }
+
+  const promise = (async () => {
+    const res = await fetch(resolvedUrl, {
+      ...(credentials ? { credentials } : {}),
+      ...(headers ? { headers } : {}),
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const data = (await res.json()) as T;
+    if (ttlMs > 0) {
+      responseCache.set(resolvedUrl, {
+        data,
+        expiresAt: Date.now() + ttlMs,
+      });
+    }
+    return data;
+  })().finally(() => {
+    inFlightRequests.delete(resolvedUrl);
+  });
+
+  inFlightRequests.set(resolvedUrl, promise);
+  return promise;
+}
+
+/**
+ * Clears cached client responses matching an optional URL/path substring.
+ */
+export function invalidateApiCache(pathOrPrefix?: string): void {
+  if (!pathOrPrefix) {
+    responseCache.clear();
+    return;
+  }
+  for (const key of responseCache.keys()) {
+    if (key.includes(pathOrPrefix)) {
+      responseCache.delete(key);
+    }
+  }
+}

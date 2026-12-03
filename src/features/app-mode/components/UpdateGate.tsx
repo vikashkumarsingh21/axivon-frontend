@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Download, AlertTriangle, Info, X } from "lucide-react";
 import { useAppMode } from "../useAppMode";
+import { fetchCachedJson } from "@/lib/public-api-cache";
 
 export interface VersionInfo {
   latestVersion: string;
@@ -38,11 +39,7 @@ export function UpdateGate() {
   useEffect(() => {
     if (!isAppMode) return;
 
-    fetch("/api/v1/app/version")
-      .then((res) => {
-        if (!res.ok) throw new Error("Could not fetch version");
-        return res.json();
-      })
+    fetchCachedJson<any>("/api/v1/app/version", { ttlMs: 300_000 })
       .then((data: any) => {
         const payload = data?.data || data;
         setVersionInfo({

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { m, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { fetchCachedJson } from "@/lib/public-api-cache";
 
 export interface Poster {
   id: string;
@@ -42,9 +43,9 @@ export const LoginPosterCarousel: React.FC = () => {
     let isMounted = true;
     async function fetchPosters() {
       try {
-        const res = await fetch("/api/v1/public/login-posters");
-        if (!res.ok) throw new Error("Failed to fetch posters");
-        const data = await res.json();
+        const data = await fetchCachedJson<any>("/api/v1/public/login-posters", {
+          ttlMs: 300_000,
+        });
         const list: Poster[] = Array.isArray(data)
           ? data
           : Array.isArray(data?.posters)

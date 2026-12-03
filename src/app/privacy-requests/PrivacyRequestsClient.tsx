@@ -20,6 +20,7 @@ import {
 import { TurnstileWidget, TurnstileWidgetHandle } from "@/components/ui/TurnstileWidget";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
 import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 const CATEGORIES = [
   {
@@ -106,14 +107,18 @@ export default function PrivacyRequestsClient() {
 
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/v1/public/privacy-requests", {
+      const res = await fetch(getClientApiUrl("/api/v1/public/privacy-requests"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          fullName: name,
+          email,
+          phone,
           requesterName: name,
           requesterEmail: email,
           requesterPhone: phone,
           category,
+          details,
           requestDetails: details,
           privacyPolicyAcknowledged: true,
           policyVersion: "1.0.0",
@@ -122,11 +127,12 @@ export default function PrivacyRequestsClient() {
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(getErrorMessage(data) || "Failed to submit privacy request.");
+      const parsed = await parseApiResponse(res);
+      if (!parsed.ok) {
+        throw new Error(parsed.errorMessage || "Failed to submit privacy request.");
       }
 
+      const data = parsed.data || parsed.raw;
       setSubmittedResult({
         referenceId: data.referenceId,
         message: data.message,
@@ -162,16 +168,19 @@ export default function PrivacyRequestsClient() {
     setIsTracking(true);
     try {
       const res = await fetch(
-        `/api/v1/public/privacy-requests?referenceId=${encodeURIComponent(
-          trackRefId.trim()
-        )}&email=${encodeURIComponent(trackEmail.trim())}`
+        getClientApiUrl(
+          `/api/v1/public/privacy-requests?referenceId=${encodeURIComponent(
+            trackRefId.trim()
+          )}&email=${encodeURIComponent(trackEmail.trim())}`
+        )
       );
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(getErrorMessage(data) || "Request not found.");
+      const parsed = await parseApiResponse(res);
+      if (!parsed.ok) {
+        throw new Error(parsed.errorMessage || "Request not found.");
       }
 
+      const data = parsed.data || parsed.raw;
       setTrackedRecord(data.request);
     } catch (err: any) {
       setTrackError(err.message || "Failed to track request.");

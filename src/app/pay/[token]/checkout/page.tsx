@@ -3,6 +3,7 @@
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard, ShieldCheck, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export default function SandboxCheckoutPage({
   params,
@@ -20,7 +21,7 @@ export default function SandboxCheckoutPage({
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch(`/api/pay/${token}`);
+        const res = await fetch(getClientApiUrl(`/api/v1/public/pay/${token}`));
         const json = await res.json();
         if (!res.ok || !json.success) throw new Error(json.error || "Failed to load payment");
         setPayment(json.data);
@@ -37,7 +38,7 @@ export default function SandboxCheckoutPage({
     try {
       setProcessing(true);
       setError(null);
-      const res = await fetch(`/api/pay/${token}/simulate-success`, {
+      const res = await fetch(getClientApiUrl(`/api/v1/public/pay/${token}/simulate-success`), {
         method: "POST",
       });
       const json = await res.json();

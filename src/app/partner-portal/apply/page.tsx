@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Handshake, AlertCircle, Loader2, Sparkles, ShieldCheck } from "lucide-react";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export default function PartnerPortalApplyPage() {
   const [formData, setFormData] = useState({
@@ -20,7 +21,7 @@ export default function PartnerPortalApplyPage() {
     setError(null);
 
     try {
-      const res = await fetch("/api/partner-portal/apply", {
+      const res = await fetch(getClientApiUrl("/api/v1/public/partner-portal/apply"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -77,7 +78,7 @@ export default function PartnerPortalApplyPage() {
 
               <div className="pt-2">
                 <Link
-                  href="/auth/team-login"
+                  href="/login"
                   className="inline-flex items-center justify-center w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-semibold transition-colors"
                 >
                   Partner Sign-In

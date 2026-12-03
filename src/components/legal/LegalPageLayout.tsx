@@ -224,7 +224,7 @@ export default function LegalPageLayout({ policy, relatedPolicies = [] }: LegalP
         <h1 className="text-2xl font-bold">Axivon Technologies</h1>
         <p className="text-sm">Official Legal Policy Document - {policy.title}</p>
         <p className="text-xs text-gray-600">
-          Version: {policy.version} | Last Reviewed: {new Date(policy.lastReviewedAt).toLocaleDateString()}
+          Version: {policy.version} | Last Reviewed: {new Date(policy.lastReviewedAt).toLocaleDateString("en-US", { timeZone: "UTC" })}
         </p>
       </div>
 
@@ -258,7 +258,7 @@ export default function LegalPageLayout({ policy, relatedPolicies = [] }: LegalP
               </span>
               <span className="text-xs text-[#7E8997] flex items-center gap-1.5 ml-auto">
                 <Calendar className="w-3.5 h-3.5 text-emerald-500" />
-                Effective: {new Date(policy.effectiveDate).toLocaleDateString()}
+                Effective: {new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}
               </span>
             </div>
 
@@ -274,7 +274,7 @@ export default function LegalPageLayout({ policy, relatedPolicies = [] }: LegalP
               <div className="flex items-center gap-4">
                 <span className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-emerald-500" />
-                  Last Reviewed: {new Date(policy.lastReviewedAt).toLocaleDateString()}
+                  Last Reviewed: {new Date(policy.lastReviewedAt).toLocaleDateString("en-US", { timeZone: "UTC" })}
                 </span>
                 {policy.reviewedBy && (
                   <span className="hidden sm:inline-block">
@@ -408,7 +408,7 @@ export default function LegalPageLayout({ policy, relatedPolicies = [] }: LegalP
                   {relatedPolicies.map((rel) => (
                     <Link
                       key={rel.slug}
-                      href={`/${rel.slug}`}
+                      href={rel.slug === "company-information" ? "/legal/company-information" : `/${rel.slug}`}
                       className="block p-2.5 rounded-xl bg-[#151A21]/50 border border-[#1E2530] hover:border-emerald-500/40 hover:bg-[#151A21] transition-colors group"
                     >
                       <p className="text-xs font-medium text-[#F3F5F7] group-hover:text-emerald-400 transition-colors">

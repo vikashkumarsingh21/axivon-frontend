@@ -33,8 +33,8 @@ export default function EcommerceShowcasePage() {
 
   const handleDownload = () => {
     setDownloading(true);
-    // Trigger download from API endpoint
-    window.location.href = "/api/v1/public/downloads/ecommerce";
+    // Trigger download directly from static bundle or API manifest
+    window.location.href = "/downloads/axivon-commerce-demo-v1.0.0.zip";
     setTimeout(() => setDownloading(false), 3000);
   };
 

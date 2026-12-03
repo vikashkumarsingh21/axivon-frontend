@@ -6,6 +6,7 @@ import { Star, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import { TurnstileWidget, TurnstileWidgetRef } from "@/components/ui/TurnstileWidget";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
 import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
+import { getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 
 interface ReviewFormProps {
   id?: string;
@@ -102,7 +103,7 @@ export default function ReviewForm({ id }: ReviewFormProps) {
     setGlobalError('');
 
     try {
-      const response = await fetch('/api/v1/public/reviews', {
+      const response = await fetch(getClientApiUrl('/api/v1/public/reviews'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -131,6 +132,7 @@ export default function ReviewForm({ id }: ReviewFormProps) {
         throw new Error('Failed to submit review');
       }
 
+      invalidateApiCache('/api/v1/public/reviews');
       setStatus('success');
     } catch (err) {
       turnstileRef.current?.reset();

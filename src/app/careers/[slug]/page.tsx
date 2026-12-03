@@ -38,6 +38,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = job.seoTitle || `${job.title} | Careers at Axivon Technologies`;
   const description = job.seoDescription || job.summary;
 
+  const skills = Array.isArray(job.skills) ? job.skills : [];
+  const publishedIso = (() => {
+    try {
+      return job.publishedAt ? new Date(job.publishedAt).toISOString() : new Date().toISOString();
+    } catch {
+      return new Date().toISOString();
+    }
+  })();
+  const deadlineIso = (() => {
+    try {
+      return job.deadline ? new Date(job.deadline).toISOString() : undefined;
+    } catch {
+      return undefined;
+    }
+  })();
+
   return {
     title,
     description,
@@ -46,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       job.department,
       "Axivon Careers",
       "Technology Careers",
-      ...job.skills,
+      ...skills,
     ],
     alternates: {
       canonical: `https://axivontech.in/careers/${job.slug}`,
@@ -74,15 +90,30 @@ export default async function JobDetailPage({ params }: Props) {
     notFound();
   }
 
+  const safePublishedIso = (() => {
+    try {
+      return job.publishedAt ? new Date(job.publishedAt).toISOString() : new Date().toISOString();
+    } catch {
+      return new Date().toISOString();
+    }
+  })();
+  const safeDeadlineIso = (() => {
+    try {
+      return job.deadline ? new Date(job.deadline).toISOString() : undefined;
+    } catch {
+      return undefined;
+    }
+  })();
+
   // Schema.org JobPosting structured data
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
     description: job.description || job.summary,
-    datePosted: job.publishedAt ? new Date(job.publishedAt).toISOString() : new Date().toISOString(),
-    validThrough: job.deadline ? new Date(job.deadline).toISOString() : undefined,
-    employmentType: job.employmentType.toUpperCase() === "INTERNSHIP" ? "INTERN" : "FULL_TIME",
+    datePosted: safePublishedIso,
+    validThrough: safeDeadlineIso,
+    employmentType: String(job.employmentType || "").toUpperCase() === "INTERNSHIP" ? "INTERN" : "FULL_TIME",
     hiringOrganization: {
       "@type": "Organization",
       name: "Axivon Technologies",

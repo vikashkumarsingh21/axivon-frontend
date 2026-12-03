@@ -1,3 +1,5 @@
+import { getClientApiUrl } from "@/lib/public-api-cache";
+
 export interface CookieConsentPreferences {
   necessary: boolean;
   preferences: boolean;
@@ -72,10 +74,14 @@ export function saveConsent(preferences: Partial<CookieConsentPreferences>): Coo
       window.dispatchEvent(new CustomEvent(CONSENT_EVENT_NAME, { detail: fullConsent }));
 
       // Send telemetry record to backend asynchronously
-      fetch("/api/v1/public/consent", {
+      fetch(getClientApiUrl("/api/v1/public/consent"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ categories: fullConsent }),
+        body: JSON.stringify({
+          consentType: "cookie_banner",
+          accepted: Boolean(fullConsent.necessary),
+          categories: fullConsent,
+        }),
       }).catch(() => {
         // Safe ignore
       });

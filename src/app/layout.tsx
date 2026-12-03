@@ -69,14 +69,21 @@ export async function generateMetadata(): Promise<Metadata> {
     verification.other = { "msvalidate.01": seo.bingSiteVerification.trim() };
   }
 
+  let safeMetadataBase: URL;
+  try {
+    safeMetadataBase = new URL(canonicalUrl);
+  } catch {
+    safeMetadataBase = new URL("https://axivontech.in");
+  }
+
   return {
-    metadataBase: new URL(canonicalUrl),
+    metadataBase: safeMetadataBase,
     icons: {
       icon: "/favicon.ico",
       shortcut: "/favicon.ico",
       apple: "/apple-touch-icon.png",
     },
-    manifest: "/manifest.json",
+    manifest: "/manifest.webmanifest",
     title: {
       default: title,
       template: seo.titleTemplate || `%s | ${SITE_NAME}`,
@@ -172,7 +179,7 @@ export default async function RootLayout({
 
           {!isAppOrPortal && <Footer careersEnabled={careersEnabled} />}
           {!isAppOrPortal && <FloatingWhatsAppButton />}
-          <ChatWidget />
+          {!isAppOrPortal && <ChatWidget />}
           {!isAppOrPortal && <CookieConsentBanner />}
           {!isAppOrPortal && <CookieSettingsButton />}
         </MotionProvider>

@@ -113,6 +113,7 @@ export default async function ResourcesPage() {
     const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/affiliates`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(2500),
     }).catch(() => null);
 
     if (res && res.ok) {

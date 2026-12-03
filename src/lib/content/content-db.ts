@@ -534,6 +534,7 @@ export async function getPublishedFaqs(category?: string, page?: string): Promis
     const backendUrl = getBackendBaseUrl();
     const res = await fetch(`${backendUrl}/api/v1/public/content/faqs${category ? `?category=${encodeURIComponent(category)}` : ""}`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(2500),
     });
     if (res.ok) {
       const data = await res.json();

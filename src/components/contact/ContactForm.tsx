@@ -30,6 +30,7 @@ import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { CONTACT_CONFIG, getWhatsAppUrl, getPhoneTelLink, getEmailMailtoLink } from "@/config/contact";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface FormData {
   service: string;
@@ -125,7 +126,7 @@ export default function ContactForm() {
   const [assignedLeadCode, setAssignedLeadCode] = useState<string | null>(null);
   const [contextSource, setContextSource] = useState<{ label: string; type: "demo" | "service" | "industry" } | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string>("");
-  const [turnstileStatus, setTurnstileStatus] = useState<"loading" | "ready" | "verified" | "error" | "expired">("loading");
+  const [turnstileStatus, setTurnstileStatus] = useState<"loading" | "ready" | "verified" | "error" | "expired">("ready");
   const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
   // Dual Mandatory Form Protection States
@@ -304,7 +305,7 @@ export default function ContactForm() {
         captchaToken: effectiveToken,
       };
 
-      const response = await fetch("/api/v1/public/leads", {
+      const response = await fetch(getClientApiUrl("/api/v1/public/leads"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
