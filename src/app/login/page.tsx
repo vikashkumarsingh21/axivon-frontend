@@ -305,6 +305,7 @@ export default function LoginPage() {
       try {
         sessionStorage.setItem("axivon_app_prompt_pending", "true");
         sessionStorage.removeItem("axivon_app_prompt_dismissed");
+        sessionStorage.removeItem("axivon_login_redirect_ts");
         localStorage.removeItem("axivon_app_prompt_last_date");
       } catch {
         // Safe fallback in restricted environments
@@ -318,9 +319,9 @@ export default function LoginPage() {
 
       invalidateApiCache("/api/v1/auth/session");
 
-      // Use window.location.href to guarantee the Set-Cookie axivon_session header
+      // Use window.location.assign to guarantee the Set-Cookie axivon_session header
       // is fully recognized by browser document cookies and Next.js middleware before navigation
-      window.location.href = targetUrl;
+      window.location.assign(targetUrl);
     } catch (err) {
       if (process.env.NODE_ENV !== "production") {
         console.error("[Login] Request failed:", err);
