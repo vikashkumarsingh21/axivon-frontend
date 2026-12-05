@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { resolveRoleDashboardUrl } from "@/lib/auth/roles";
+import { fetchSessionCached } from "@/lib/public-api-cache";
 
 /**
  * Dedicated Application Entry & Splash Screen (/app)
@@ -21,23 +22,17 @@ export default function AppEntryPage() {
 
     async function evaluateAppSession() {
       try {
-        const res = await fetch("/api/v1/auth/session", { credentials: "include",
-          cache: "no-store",
-          headers: { Accept: "application/json" },
-        });
+        const data = await fetchSessionCached(30_000);
 
         if (!isMounted) return;
 
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.authenticated && data?.user?.role) {
+        if (data?.authenticated && data?.user?.role) {
             setStatusText("Opening authorized workspace...");
             const target = data.mustChangePassword
               ? "/auth/change-password"
               : resolveRoleDashboardUrl(data.user.role);
             router.replace(target);
             return;
-          }
         }
 
         // Unauthenticated

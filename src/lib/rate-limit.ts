@@ -12,23 +12,25 @@ interface RateLimitRecord {
 
 const rateLimitStore = new Map<string, RateLimitRecord>();
 
-// Garbage collection for stale keys every 10 minutes
-const cleanupTimer = setInterval(() => {
-  const now = Date.now();
+let lastCleanup = Date.now();
+const CLEANUP_INTERVAL_MS = 600000; // 10 minutes
+const MAX_RATE_LIMIT_KEYS = 5000;
+
+function cleanupRateLimitStore(now = Date.now()): void {
+  lastCleanup = now;
   for (const [key, record] of rateLimitStore.entries()) {
     record.timestamps = record.timestamps.filter((t) => now - t < 3600000);
     if (record.timestamps.length === 0) {
       rateLimitStore.delete(key);
     }
   }
-}, 600000);
-
-if (typeof cleanupTimer.unref === "function") {
-  cleanupTimer.unref();
 }
 
 export function isRateLimited(key: string, options: RateLimitOptions): { limited: boolean; remaining: number; resetMs: number } {
   const now = Date.now();
+  if (now - lastCleanup > CLEANUP_INTERVAL_MS || rateLimitStore.size > MAX_RATE_LIMIT_KEYS) {
+    cleanupRateLimitStore(now);
+  }
   const { windowMs, maxRequests } = options;
 
   let record = rateLimitStore.get(key);

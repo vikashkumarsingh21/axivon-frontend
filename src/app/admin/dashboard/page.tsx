@@ -246,6 +246,75 @@ export default function AdminDashboard() {
             </div>
           </Link>
         </div>
+
+        {/* Commercial, Lead Source, KYC & 48h Payout Command Strip */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
+          <div className="bg-[#111215] border border-white/[0.07] rounded-xl p-4 space-y-1.5">
+            <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
+              Collected Revenue
+            </div>
+            <div className="text-2xl font-semibold text-emerald-400 tabular-nums font-mono">
+              {loading ? "—" : `INR ${(data?.financials?.totalCollectedRevenue ?? 0).toLocaleString("en-IN")}`}
+            </div>
+            <div className="text-[11px] text-neutral-400">
+              Pending Receivables:{" "}
+              <span className="text-amber-300 font-mono">
+                INR {(data?.financials?.pendingClientReceivables ?? 0).toLocaleString("en-IN")}
+              </span>
+            </div>
+          </div>
+
+          <Link
+            href="/admin/crm/leads"
+            className="block bg-[#111215] hover:bg-[#16181D] border border-white/[0.07] rounded-xl p-4 space-y-1.5 transition-colors"
+          >
+            <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
+              Leads by Source
+            </div>
+            <div className="flex items-center gap-3 text-xs text-neutral-200 pt-1">
+              <span>Web: <strong className="font-mono text-white">{data?.leadsBySource?.WEBSITE_FORM ?? 0}</strong></span>
+              <span>Broker: <strong className="font-mono text-[#C2A878]">{data?.leadsBySource?.BROKER ?? 0}</strong></span>
+              <span>Direct: <strong className="font-mono text-white">{data?.leadsBySource?.MANUAL_DIRECT ?? 0}</strong></span>
+            </div>
+            <div className="text-[11px] text-neutral-500">Click to filter CRM leads</div>
+          </Link>
+
+          <Link
+            href="/admin/crm/brokers"
+            className="block bg-[#111215] hover:bg-[#16181D] border border-white/[0.07] rounded-xl p-4 space-y-1.5 transition-colors"
+          >
+            <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
+              Pending KYC Reviews
+            </div>
+            <div className="text-2xl font-semibold text-white tabular-nums font-mono">
+              {loading ? "—" : data?.pendingKycReviews ?? 0}
+            </div>
+            <div className="text-[11px] text-neutral-400">Aadhaar & single-slot payout verification</div>
+          </Link>
+
+          <Link
+            href="/admin/crm/brokers"
+            className="block bg-[#111215] hover:bg-[#16181D] border border-white/[0.07] rounded-xl p-4 space-y-1.5 transition-colors"
+          >
+            <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
+              Pending 48h Broker Payouts
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-2xl font-semibold text-[#C2A878] tabular-nums font-mono">
+                {loading ? "—" : data?.pending48hBrokerPayouts?.count ?? 0}
+              </span>
+              <span className="text-xs font-mono text-neutral-300">
+                INR {(data?.pending48hBrokerPayouts?.totalAmount ?? 0).toLocaleString("en-IN")}
+              </span>
+            </div>
+            <div className="text-[11px] text-neutral-400">
+              SLA Overdue:{" "}
+              <span className={(data?.pending48hBrokerPayouts?.overdueCount ?? 0) > 0 ? "text-red-400 font-semibold" : "text-neutral-300"}>
+                {data?.pending48hBrokerPayouts?.overdueCount ?? 0}
+              </span>
+            </div>
+          </Link>
+        </div>
       </div>
 
       {/* ════════════════════════════════════════════════════════════════════════

@@ -1,6 +1,7 @@
 "use client";
 
 import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
+import { BrokerWithdrawalsPanel } from "@/components/broker/BrokerWithdrawalsPanel";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
@@ -366,6 +367,8 @@ export default function BrokerCommissionsPage() {
           <span className="text-[10px] text-[#566171]">Current billing cycle</span>
         </BrokerCard>
       </div>
+
+      <BrokerWithdrawalsPanel />
 
       {/* Interactive Commission Estimator Card (Collapsible) */}
       {showEstimator && (

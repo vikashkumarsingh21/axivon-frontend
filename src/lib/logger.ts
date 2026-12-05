@@ -15,13 +15,17 @@ export interface LogPayload {
 // Redact sensitive keys from log metadata
 const SENSITIVE_KEYS = new Set([
   "password",
+  "passwordhash",
   "secret",
   "token",
   "authorization",
   "cookie",
+  "axivon_session",
   "session",
-  "apiKey",
-  "creditCard",
+  "apikey",
+  "database_url",
+  "direct_url",
+  "creditcard",
 ]);
 
 function sanitize(obj: unknown): unknown {

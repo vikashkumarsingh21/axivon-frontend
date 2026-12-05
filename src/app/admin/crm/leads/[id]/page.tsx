@@ -1,6 +1,8 @@
 "use client";
 
 import { getErrorMessage } from "@/lib/errors/client";
+import { QualifyAndSendModal, type QualifyAndSendResult } from "@/components/crm/QualifyAndSendModal";
+import { EntityActivityTimeline } from "@/components/shared/EntityActivityTimeline";
 import { useEffect, useState, use } from "react";
 import { 
   Building2, Mail, Phone, Globe, Calendar, UserCheck, CheckCircle2, 
@@ -43,6 +45,8 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
 
   // Convert modal state
   const [isConvertOpen, setIsConvertOpen] = useState(false);
+  const [isQualifySendOpen, setIsQualifySendOpen] = useState(false);
+  const [dispatchSummary, setDispatchSummary] = useState<QualifyAndSendResult | null>(null);
   const [convertForm, setConvertForm] = useState({
     createOpportunity: true,
     opportunityValue: "",
@@ -363,6 +367,43 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                 ))}
               </select>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setIsQualifySendOpen(true)}
+              className="px-3.5 py-2 rounded-xl bg-[#C2A878] text-[#0B0C0F] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-90 transition"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>Qualify & Send Contract + Razorpay</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const res = await fetch(`/api/v1/crm/leads/${id}/mark-contract-signed`, {
+                    method: "POST",
+                    credentials: "include",
+                  });
+                  const json = await res.json();
+                  if (!res.ok) throw new Error(getErrorMessage(json));
+                  setFeedback({
+                    type: "success",
+                    message: json.message || "Contract marked as SIGNED_RECEIVED.",
+                  });
+                  loadLead();
+                } catch (err: any) {
+                  setFeedback({
+                    type: "error",
+                    message: err?.message || "Failed to mark contract signed.",
+                  });
+                }
+              }}
+              className="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-xs font-medium inline-flex items-center gap-1.5 transition"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Mark Signed (info@axivontech.in)</span>
+            </button>
           </div>
         </div>
 
@@ -923,6 +964,62 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
           </div>
         </div>
       )}
+
+      {isQualifySendOpen && (
+        <QualifyAndSendModal
+          leadId={id}
+          leadName={lead.name}
+          defaultScope={lead.businessNeed || lead.message || ""}
+          defaultTimeline={lead.timeline || "6 Weeks"}
+          defaultTotalCost={lead.budget || ""}
+          hasBroker={Boolean(lead.brokerProfileId)}
+          onClose={() => setIsQualifySendOpen(false)}
+          onSuccess={(msg, details) => {
+            setFeedback({ type: details?.emailSent === false ? "error" : "success", message: msg });
+            if (details) setDispatchSummary(details);
+            loadLead();
+          }}
+        />
+      )}
+
+      {dispatchSummary && (
+        <div className="rounded-xl bg-[#111317] border border-white/[0.08] p-4 space-y-2 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-white">Contract & Razorpay Dispatch Summary</span>
+            <span className={dispatchSummary.emailSent ? "text-emerald-400" : "text-amber-300"}>
+              Email: {dispatchSummary.emailSent ? `Sent (${dispatchSummary.emailProvider})` : `Not Sent — ${dispatchSummary.emailError || "Configure RESEND_API_KEY or BREVO_API_KEY"}`}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-3 text-neutral-300">
+            {dispatchSummary.contractPdfUrl && (
+              <a
+                href={dispatchSummary.contractPdfUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#C2A878] hover:underline"
+              >
+                Open Contract PDF →
+              </a>
+            )}
+            {dispatchSummary.razorpayPaymentLink && (
+              <a
+                href={dispatchSummary.razorpayPaymentLink}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#C2A878] hover:underline"
+              >
+                Open Payment Link ({dispatchSummary.razorpayConfigured ? "Razorpay Live" : "Sandbox/Checkout"}) →
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      <EntityActivityTimeline
+        entityType="LEAD"
+        entityId={id}
+        title="Lead Activity Audit Trail"
+      />
     </div>
   );
 }

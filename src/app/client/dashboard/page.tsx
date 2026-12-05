@@ -28,6 +28,7 @@ import { useAppMode } from "@/features/app-mode/useAppMode";
 import { MobileClientHome } from "@/components/mobile";
 import { normalizeClientProjects, normalizeClientCommercial } from "@/lib/clients/normalize";
 import { getClientApiUrl } from "@/lib/public-api-cache";
+import { openVaultDocument } from "@/lib/vault";
 
 interface ProjectItem {
   id: string;
@@ -103,18 +104,23 @@ export default function ClientDashboardPage() {
     settledInvoices: [],
   });
   const [loading, setLoading] = useState(true);
+  const [clientSummary, setClientSummary] = useState<any>(null);
 
   useEffect(() => {
     Promise.all([
       fetch(getClientApiUrl("/api/v1/client/projects"), { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: [] })),
       fetch(getClientApiUrl("/api/v1/client/commercial"), { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: {} })),
+      fetch(getClientApiUrl("/api/v1/client/dashboard"), { credentials: "include" }).then((res) => (res.ok ? res.json() : { data: null })),
     ])
-      .then(([projJson, commJson]) => {
+      .then(([projJson, commJson, summaryJson]) => {
         if (projJson?.data !== undefined) {
           setProjects(normalizeClientProjects(projJson.data));
         }
         if (commJson?.data) {
           setCommercialData(normalizeClientCommercial(commJson.data));
+        }
+        if (summaryJson?.data) {
+          setClientSummary(summaryJson.data);
         }
       })
       .catch((err) => console.error("Error loading client dashboard data:", err))
@@ -173,6 +179,74 @@ export default function ClientDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Actionable Project, Contract, Billing & Latest Invoice Strip */}
+      {clientSummary?.activeProject && (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="rounded-xl bg-[#111215] border border-white/[0.07] p-4 space-y-1">
+            <div className="text-[11px] text-neutral-400 uppercase tracking-wider">Active Project Stage</div>
+            <div className="text-sm font-semibold text-white truncate">{clientSummary.activeProject.title}</div>
+            <div className="text-xs text-[#C2A878]">
+              {clientSummary.activeProject.status} · {clientSummary.activeProject.progressPercentage ?? 0}%
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-[#111215] border border-white/[0.07] p-4 space-y-1">
+            <div className="text-[11px] text-neutral-400 uppercase tracking-wider">Contract Status</div>
+            <div className="text-sm font-semibold text-white">
+              {clientSummary.contract?.status || "Not Issued"}
+            </div>
+            {clientSummary.contract?.pdfUrl && (
+              <button
+                type="button"
+                onClick={() => openVaultDocument(clientSummary.contract.pdfUrl).catch(() => {})}
+                className="text-xs text-[#C2A878] hover:underline"
+              >
+                View Contract PDF
+              </button>
+            )}
+          </div>
+
+          <div className="rounded-xl bg-[#111215] border border-white/[0.07] p-4 space-y-1">
+            <div className="text-[11px] text-neutral-400 uppercase tracking-wider">Total vs. Remaining</div>
+            <div className="text-sm font-semibold font-mono text-white">
+              {clientSummary.billing.currency} {(clientSummary.billing.totalCost || 0).toLocaleString("en-IN")}
+            </div>
+            <div className="text-xs text-amber-300 font-mono">
+              Remaining: {clientSummary.billing.currency} {(clientSummary.billing.remainingBalance || 0).toLocaleString("en-IN")}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-[#111215] border border-white/[0.07] p-4 space-y-1">
+            <div className="text-[11px] text-neutral-400 uppercase tracking-wider">Invoice & Payment</div>
+            {clientSummary.pendingPayment ? (
+              <>
+                <div className="text-sm font-semibold text-amber-300 font-mono">
+                  Due: {clientSummary.pendingPayment.currency} {clientSummary.pendingPayment.amount.toLocaleString("en-IN")}
+                </div>
+                <Link href={clientSummary.pendingPayment.payUrl} className="text-xs text-[#C2A878] hover:underline font-semibold">
+                  Pay Now →
+                </Link>
+              </>
+            ) : clientSummary.latestInvoice ? (
+              <>
+                <div className="text-sm font-semibold text-emerald-400 font-mono">
+                  {clientSummary.latestInvoice.invoiceNumber}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openVaultDocument(clientSummary.latestInvoice.pdfUrl).catch(() => {})}
+                  className="text-xs text-[#C2A878] hover:underline"
+                >
+                  Download Latest Invoice
+                </button>
+              </>
+            ) : (
+              <div className="text-xs text-neutral-400">No invoices issued yet</div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* PENDING PAYMENT REQUESTS (Direct "Pay Now" Action Card) */}
       {commercialData.pendingPaymentRequests.length > 0 && (

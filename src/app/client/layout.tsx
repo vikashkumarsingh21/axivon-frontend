@@ -7,6 +7,7 @@ import { PortalHeader } from "@/components/portal/PortalHeader";
 import { PortalAIAssistant } from "@/components/ai/PortalAIAssistant";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { useAppMode } from "@/features/app-mode/useAppMode";
+import { fetchCachedJson } from "@/lib/public-api-cache";
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -27,21 +28,22 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     }
     const fetchMe = async () => {
       try {
-        const res = await fetch("/api/v1/client/me", { credentials: "include" });
-        if (res.status === 401 || res.status === 403) {
+        const json = await fetchCachedJson<any>("/api/v1/client/me", {
+          ttlMs: 120_000,
+          credentials: "include",
+        });
+        if (json?.data) {
+          setClientUser({
+            name: json.data.name || "Client Partner",
+            email: json.data.email || "",
+          });
+        }
+      } catch (err: any) {
+        const msg = err instanceof Error ? err.message : "";
+        if (msg.includes("401") || msg.includes("403")) {
           router.push("/login");
           return;
         }
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.data) {
-            setClientUser({
-              name: json.data.name || "Client Partner",
-              email: json.data.email || "",
-            });
-          }
-        }
-      } catch (err) {
         console.error("Error loading client session:", err);
       } finally {
         setLoading(false);

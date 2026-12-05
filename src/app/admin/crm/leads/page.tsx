@@ -1,6 +1,7 @@
 "use client";
 
 import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
+import { fetchCachedJson } from "@/lib/public-api-cache";
 
 import { useEffect, useState, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
@@ -144,6 +145,7 @@ function LeadsPageContent() {
     }
   };
 
+  const [brokers, setBrokers] = useState<Array<{ id: string; name: string; email: string }>>([]);
   const [addForm, setAddForm] = useState({
     name: "",
     email: "",
@@ -152,8 +154,23 @@ function LeadsPageContent() {
     website: "",
     serviceInterest: "",
     message: "",
-    source: "MANUAL",
+    source: "MANUAL_DIRECT",
+    brokerProfileId: "",
   });
+
+  useEffect(() => {
+    if (!isAddOpen || brokers.length > 0) return;
+    fetchCachedJson<any>("/api/v1/crm/brokers", {
+      ttlMs: 120_000,
+      credentials: "include",
+    })
+      .then((json) => {
+        if (json?.data && Array.isArray(json.data)) {
+          setBrokers(json.data);
+        }
+      })
+      .catch(() => {});
+  }, [isAddOpen, brokers.length]);
 
   const fetchLeads = useCallback(async () => {
     setLoading(true);
@@ -249,7 +266,7 @@ function LeadsPageContent() {
           </button>
           <button
             onClick={() => {
-              setAddForm({ name: "", email: "", phone: "", companyName: "", website: "", serviceInterest: "", message: "", source: "MANUAL" });
+              setAddForm({ name: "", email: "", phone: "", companyName: "", website: "", serviceInterest: "", message: "", source: "MANUAL_DIRECT", brokerProfileId: "" });
               setFormError("");
               setIsAddOpen(true);
             }}
@@ -381,12 +398,11 @@ function LeadsPageContent() {
               className="bg-[#1a1a1a] border border-white/10 text-gray-300 text-sm rounded-xl px-3 py-2 focus:outline-none"
             >
               <option value="">All Sources</option>
-              <option value="WEBSITE_CONTACT">Website Contact</option>
+              <option value="WEBSITE_FORM">Website Form</option>
+              <option value="BROKER">Broker Referral</option>
+              <option value="MANUAL_DIRECT">Manual / Direct</option>
               <option value="DEMO_SHOWCASE">Demo Showcase</option>
               <option value="CONSULTATION">Consultation</option>
-              <option value="REFERRAL">Referral</option>
-              <option value="PARTNER">Partner</option>
-              <option value="MANUAL">Manual Entry</option>
             </select>
 
             <select
@@ -691,14 +707,30 @@ function LeadsPageContent() {
                     onChange={(e) => setAddForm({ ...addForm, source: e.target.value })}
                     className="w-full bg-[#1e1e1e] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
                   >
-                    <option value="MANUAL">Manual Entry</option>
-                    <option value="REFERRAL">Referral</option>
-                    <option value="WEBSITE_CONTACT">Website Contact</option>
-                    <option value="CONSULTATION">Consultation</option>
-                    <option value="PARTNER">Partner</option>
+                    <option value="MANUAL_DIRECT">Manual / Direct</option>
+                    <option value="BROKER">Broker Referral</option>
+                    <option value="WEBSITE_FORM">Website Form</option>
                   </select>
                 </div>
               </div>
+
+              {addForm.source === "BROKER" && (
+                <div>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">Assign Broker</label>
+                  <select
+                    value={addForm.brokerProfileId}
+                    onChange={(e) => setAddForm({ ...addForm, brokerProfileId: e.target.value })}
+                    className="w-full bg-[#1e1e1e] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+                  >
+                    <option value="">Select Broker...</option>
+                    {brokers.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name} ({b.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-white/10">
                 <button

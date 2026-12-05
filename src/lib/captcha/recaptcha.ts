@@ -67,18 +67,18 @@ const recaptchaMetrics: RecaptchaMetrics = {
   provider: "Google reCAPTCHA v2 (Checkbox)",
 };
 
-// Periodic garbage collection for used tokens cache
-const gcTimer = setInterval(() => {
-  const now = Date.now();
+// Lazy garbage collection for used tokens cache (safe for Cloudflare Workers global scope)
+let lastRecaptchaCleanup = Date.now();
+function cleanupUsedRecaptchaTokensCache(now = Date.now()) {
+  if (now - lastRecaptchaCleanup < 60000 && usedRecaptchaTokensCache.size < 2000) {
+    return;
+  }
+  lastRecaptchaCleanup = now;
   for (const [token, expiry] of usedRecaptchaTokensCache.entries()) {
     if (now > expiry) {
       usedRecaptchaTokensCache.delete(token);
     }
   }
-}, 60000);
-
-if (typeof gcTimer.unref === "function") {
-  gcTimer.unref();
 }
 
 /**

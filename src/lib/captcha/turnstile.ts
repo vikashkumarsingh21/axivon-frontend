@@ -69,18 +69,18 @@ const captchaMetrics: CaptchaMetrics = {
   provider: "Cloudflare Turnstile (Managed)",
 };
 
-// Periodic garbage collection for used tokens cache
-const gcTimer = setInterval(() => {
-  const now = Date.now();
+// Lazy garbage collection for used tokens cache (safe for Cloudflare Workers global scope)
+let lastTurnstileCleanup = Date.now();
+function cleanupUsedTokensCache(now = Date.now()) {
+  if (now - lastTurnstileCleanup < 60000 && usedTokensCache.size < 2000) {
+    return;
+  }
+  lastTurnstileCleanup = now;
   for (const [token, expiry] of usedTokensCache.entries()) {
     if (now > expiry) {
       usedTokensCache.delete(token);
     }
   }
-}, 60000);
-
-if (typeof gcTimer.unref === "function") {
-  gcTimer.unref();
 }
 
 /**

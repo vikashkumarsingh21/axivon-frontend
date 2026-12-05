@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { ExecutivePortalClient } from "@/components/portal/ExecutivePortalClient";
 import { cookies } from "next/headers";
-import { jwtVerify } from "jose";
 import { ShieldAlert } from "lucide-react";
-import { getBackendBaseUrl } from "@/lib/api-url";
-import { env } from "@/lib/env";
+import { verifySessionToken } from "@/lib/auth/session-edge";
 
 export const metadata: Metadata = {
   title: "Executive & Founder Portal — Axivon Technologies",
@@ -18,21 +16,6 @@ export const metadata: Metadata = {
     },
   },
 };
-
-function getSecretKey(): Uint8Array | null {
-  const configured = process.env.SESSION_SECRET?.trim() || "";
-  if (configured.length >= 32) {
-    return new TextEncoder().encode(configured);
-  }
-  if (process.env.NODE_ENV === "production") {
-    return null;
-  }
-  const devSecret =
-    env.SESSION_SECRET && env.SESSION_SECRET.length >= 32
-      ? env.SESSION_SECRET
-      : "development_session_secret_at_least_32_chars_long_placeholder";
-  return new TextEncoder().encode(devSecret);
-}
 
 export default async function ExecutiveLayout({
   children,
@@ -48,37 +31,12 @@ export default async function ExecutiveLayout({
   let userEmail = "";
 
   if (sessionCookie) {
-    try {
-      const backendUrl = getBackendBaseUrl();
-      const res = await fetch(`${backendUrl}/api/v1/auth/session`, { credentials: "include",
-        headers: {
-          Cookie: `axivon_session=${sessionCookie}`,
-          Authorization: `Bearer ${sessionCookie}`,
-        },
-        cache: "no-store",
-      }).catch(() => null);
-
-      if (res && res.ok) {
-        const data = await res.json();
-        if (data.authenticated && data.user) {
-          userName = data.user.name || "Executive";
-          userEmail = data.user.email || "";
-          userRole = data.user.role || "FOUNDER";
-          if (data.user.status === "INACTIVE") {
-            isInactive = true;
-          }
-        }
-      } else {
-        const key = getSecretKey();
-        if (key) {
-          const { payload } = await jwtVerify(sessionCookie, key, {
-            algorithms: ["HS256"],
-          }).catch(() => ({ payload: {} as any }));
-          if (payload.role) userRole = payload.role;
-        }
-      }
-    } catch {
-      // Ignore
+    const verified = await verifySessionToken(sessionCookie);
+    if (verified) {
+      userRole = verified.role || "FOUNDER";
+      if (verified.userName) userName = verified.userName;
+      if (verified.userEmail) userEmail = verified.userEmail;
+      if (verified.userStatus === "INACTIVE") isInactive = true;
     }
   }
 

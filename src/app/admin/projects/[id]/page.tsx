@@ -2,6 +2,8 @@
 
 import { use, useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { openVaultDocument } from "@/lib/vault";
+import { EntityActivityTimeline } from "@/components/shared/EntityActivityTimeline";
 import {
   ChevronLeft,
   CheckCircle2,
@@ -834,15 +836,18 @@ export default function AdminProjectDetailPage({
 
                           <td className="px-6 py-4 whitespace-nowrap">
                             {pr.invoice ? (
-                              <a
-                                href={`/api/invoices/${pr.invoice.id}/pdf`}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  openVaultDocument(`/api/v1/vault/invoices/${pr.invoice!.id}/pdf`).catch(
+                                    (err) => alert(err?.message || "Failed to open invoice PDF.")
+                                  )
+                                }
                                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 transition-colors"
                               >
                                 <FileText className="w-3.5 h-3.5" />
                                 <span>{pr.invoice.invoiceNumber} (PDF)</span>
-                              </a>
+                              </button>
                             ) : isPaid ? (
                               <span className="text-xs text-neutral-400 italic">Invoice Generating...</span>
                             ) : (
@@ -1254,6 +1259,12 @@ export default function AdminProjectDetailPage({
           </div>
         </div>
       )}
+
+      <EntityActivityTimeline
+        entityType="PROJECT"
+        entityId={resolvedParams.id}
+        title="Project Activity Audit Trail"
+      />
     </div>
   );
 }

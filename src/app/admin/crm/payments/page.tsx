@@ -1,6 +1,7 @@
 "use client";
 
 import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
+import { AdminProjectBalancesPanel } from "@/components/admin/AdminProjectBalancesPanel";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -45,6 +46,8 @@ export default function AdminPaymentsPage() {
           <p className="text-sm text-neutral-400 mt-1">Review and verify advance payments submitted by brokers.</p>
         </div>
       </div>
+
+      <AdminProjectBalancesPanel />
 
       <div className="bg-[#111215] border border-white/[0.07] rounded-2xl overflow-hidden shadow-2xl">
         <div className="p-4 border-b border-white/[0.07] flex flex-col sm:flex-row gap-3 bg-[#14161B]/50">

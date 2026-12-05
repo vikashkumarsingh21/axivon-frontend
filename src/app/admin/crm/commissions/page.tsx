@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { CommissionRulesManager } from "@/components/portal/CommissionRulesManager";
+import { AdminBrokerWithdrawalsPanel } from "@/components/admin/AdminBrokerWithdrawalsPanel";
 import { Award } from "lucide-react";
 
 import { toast } from "@/lib/notifications/toast";
@@ -269,7 +270,8 @@ export default function AdminCommissions() {
       {mainTab === "rules" ? (
         <CommissionRulesManager />
       ) : (
-        <>
+        <div className="space-y-6">
+          <AdminBrokerWithdrawalsPanel />
 {error && (
         <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm flex items-center gap-3">
           <AlertCircle className="w-5 h-5 shrink-0" />
@@ -497,7 +499,7 @@ export default function AdminCommissions() {
         )}
       </div>
 
-      </>
+      </div>
       )}
 
       {/* Settle Commission / Enter UTR Modal */}

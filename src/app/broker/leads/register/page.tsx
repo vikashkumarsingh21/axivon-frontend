@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Suspense } from "react";
-import { UnifiedLeadRegistrationForm } from "@/components/broker/UnifiedLeadRegistrationForm";
+import { SimpleBrokerLeadForm } from "@/components/broker/SimpleBrokerLeadForm";
 import { BrokerPageHeader } from "@/components/broker/BrokerPageHeader";
 import { BrokerSkeletonCard } from "@/components/broker/BrokerSkeleton";
 import { ArrowLeft } from "lucide-react";
@@ -30,7 +30,7 @@ export default function BrokerRegisterLeadPage() {
       />
 
       <Suspense fallback={<BrokerSkeletonCard />}>
-        <UnifiedLeadRegistrationForm />
+        <SimpleBrokerLeadForm />
       </Suspense>
     </div>
   );

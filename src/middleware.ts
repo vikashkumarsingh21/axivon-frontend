@@ -1,97 +1,14 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { jwtVerify } from "jose";
-import { env } from "./lib/env";
-import { getBackendBaseUrl } from "./lib/api-url";
+import { NextResponse } from "next/server";
+import {
+  verifySessionToken,
+  clearSessionCookie,
+} from "./lib/auth/session-edge";
 import {
   normalizeRole,
   canAccessPartnerPortal,
   resolveRoleDashboardUrl,
 } from "./lib/auth/roles";
 import { isAllowedAppRoute } from "./features/app-mode/routing";
-
-interface VerifiedSessionPayload {
-  userId: string;
-  role: string;
-  mustChangePassword?: boolean;
-}
-
-function getSessionSecretKey(): Uint8Array | null {
-  const configured = process.env.SESSION_SECRET?.trim() || "";
-  if (configured.length >= 32) {
-    return new TextEncoder().encode(configured);
-  }
-  if (process.env.NODE_ENV === "production") {
-    return null;
-  }
-  const devSecret =
-    env.SESSION_SECRET && env.SESSION_SECRET.length >= 32
-      ? env.SESSION_SECRET
-      : "development_session_secret_at_least_32_chars_long_placeholder";
-  return new TextEncoder().encode(devSecret);
-}
-
-async function verifySessionToken(
-  sessionCookie: string
-): Promise<VerifiedSessionPayload | null> {
-  const key = getSessionSecretKey();
-  if (key) {
-    try {
-      const { payload } = await jwtVerify(sessionCookie, key, {
-        algorithms: ["HS256"],
-      });
-      if (payload?.userId) {
-        return {
-          userId: String(payload.userId),
-          role: String(payload.role || "EMPLOYEE"),
-          mustChangePassword: Boolean(payload.mustChangePassword),
-        };
-      }
-    } catch {
-      // Fall through to backend verification in case frontend/backend SESSION_SECRET drifted
-    }
-  }
-
-  try {
-    const backendUrl = getBackendBaseUrl();
-    const res = await fetch(`${backendUrl}/api/v1/auth/session`, {
-      method: "GET",
-      headers: {
-        Cookie: `axivon_session=${sessionCookie}`,
-        Authorization: `Bearer ${sessionCookie}`,
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
-
-    if (!res.ok) {
-      return null;
-    }
-
-    const data = (await res.json()) as {
-      authenticated?: boolean;
-      mustChangePassword?: boolean;
-      user?: {
-        id?: string;
-        role?: string;
-        mustChangePassword?: boolean;
-      };
-    };
-
-    if (!data?.authenticated || !data?.user?.id) {
-      return null;
-    }
-
-    return {
-      userId: String(data.user.id),
-      role: String(data.user.role || "EMPLOYEE"),
-      mustChangePassword: Boolean(
-        data.mustChangePassword || data.user.mustChangePassword
-      ),
-    };
-  } catch {
-    return null;
-  }
-}
 
 const SCANNER_DOTFILE_RE =
   /(?:^|\/)\.(?!well-known(?:\/|$))(?:env|git|hg|svn|htaccess|htpasswd|ds_store|aws|ssh|docker|vscode|idea)(?:$|\/|\.)/i;
@@ -106,23 +23,6 @@ function isScannerOrBlockedPath(pathname: string): boolean {
     SCANNER_PATH_RE.test(pathname) ||
     SCANNER_EXT_RE.test(pathname)
   );
-}
-
-function clearSessionCookie(res: NextResponse, req: NextRequest) {
-  res.cookies.delete("axivon_session");
-  if (process.env.NODE_ENV === "production") {
-    const host = (req.nextUrl?.hostname || "").toLowerCase();
-    if (host.endsWith("axivontech.in")) {
-      res.cookies.set("axivon_session", "", {
-        path: "/",
-        domain: ".axivontech.in",
-        httpOnly: true,
-        secure: true,
-        sameSite: "lax",
-        maxAge: 0,
-      });
-    }
-  }
 }
 
 export async function middleware(req: any) {
@@ -186,8 +86,9 @@ export async function middleware(req: any) {
   const isBrokerRoute = pathname.startsWith("/broker");
   const isBrokerApiRoute = pathname.startsWith("/api/v1/broker");
 
-  // Protect /partner-portal routes (Phase 4 Business Partner Portal, except public apply)
+  // Protect /partner-portal and /business-partner routes (except public apply)
   const isPartnerPortalRoute = pathname.startsWith("/partner-portal") && !pathname.startsWith("/partner-portal/apply");
+  const isBusinessPartnerRoute = pathname.startsWith("/business-partner");
   const isPartnerPortalApiRoute = pathname.startsWith("/api/partner-portal") && !pathname.startsWith("/api/partner-portal/apply");
 
   // Protect /client routes (except unauthenticated activation flow)
@@ -225,6 +126,9 @@ export async function middleware(req: any) {
   const isProjectLibraryRoute =
     pathname === "/project-library" || pathname.startsWith("/project-library/");
 
+  // Protect generic /dashboard redirect route
+  const isGenericDashboardRoute = pathname === "/dashboard";
+
   const isProtectedApiRoute =
     isJobsApiRoute ||
     isEmployeeApiRoute ||
@@ -245,9 +149,11 @@ export async function middleware(req: any) {
     isManagerRoute ||
     isBrokerRoute ||
     isPartnerPortalRoute ||
+    isBusinessPartnerRoute ||
     isClientRoute ||
     isCrmRoute ||
     isProjectLibraryRoute ||
+    isGenericDashboardRoute ||
     isChangePasswordRoute;
 
   // IMPORTANT: Prevent header spoofing on public routes
@@ -441,14 +347,14 @@ export async function middleware(req: any) {
         "CO_FOUNDER",
         "USER",
       ];
-      if ((isEmployeeRoute || isEmployeeApiRoute) && !allowedEmployeeRoles.includes(role)) {
-        if (isEmployeeApiRoute) {
+      if ((isEmployeeRoute || isEmployeeApiRoute || isCrmRoute || isCrmApiRoute) && !allowedEmployeeRoles.includes(role)) {
+        if (isEmployeeApiRoute || isCrmApiRoute) {
           return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
         return NextResponse.redirect(getRoleRedirectUrl(role));
       }
 
-      if ((isBrokerRoute || isBrokerApiRoute || isPartnerPortalRoute || isPartnerPortalApiRoute) && !canAccessPartnerPortal(role)) {
+      if ((isBrokerRoute || isBrokerApiRoute || isPartnerPortalRoute || isBusinessPartnerRoute || isPartnerPortalApiRoute) && !canAccessPartnerPortal(role)) {
         if (isBrokerApiRoute || isPartnerPortalApiRoute) {
           return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }

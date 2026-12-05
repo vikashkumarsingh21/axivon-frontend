@@ -8,6 +8,7 @@ import { BrokerMobileBottomNav } from "@/components/broker/BrokerMobileBottomNav
 import { PortalAIAssistant } from "@/components/ai/PortalAIAssistant";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { useAppMode } from "@/features/app-mode/useAppMode";
+import { fetchCachedJson } from "@/lib/public-api-cache";
 
 interface BrokerProfileState {
   name: string;
@@ -31,59 +32,60 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
 
   const checkProfile = useCallback(async () => {
     try {
-      const res = await fetch("/api/v1/broker/profile", { credentials: "include" });
-      if (res.status === 403) {
+      const json = await fetchCachedJson<any>("/api/v1/broker/profile", {
+        ttlMs: 120_000,
+        credentials: "include",
+      });
+      const profile = json?.data?.profile;
+      const brokerProfile = profile?.brokerProfile;
+      const referralCode = brokerProfile?.referralCode;
+      const isCompleted = profile?.onboarding?.isCompleted;
+
+      setBrokerInfo({
+        name: profile?.name || "Partner",
+        email: profile?.email || "",
+        partnerId: brokerProfile?.partnerId,
+        referralCode,
+        onboardingCompleted: isCompleted,
+      });
+
+      // Compute uncompleted onboarding steps as pending action badge
+      if (profile?.onboarding?.checklist) {
+        const checklist = profile.onboarding.checklist;
+        const uncompleted = Object.values(checklist).filter((v) => !v).length;
+        setPendingActionsCount(uncompleted);
+      }
+
+      // Onboarding gate logic:
+      // Pages that remain accessible regardless of onboarding state
+      const openPages = [
+        "/broker/onboarding",
+        "/broker/profile",
+        "/broker/support",
+        "/broker/notifications",
+      ];
+      const isCurrentPageOpen = openPages.some((p) => pathname === p || pathname?.startsWith(`${p}/`));
+
+      if (!isCompleted && !isCurrentPageOpen) {
+        router.replace("/broker/onboarding");
+        return;
+      }
+
+      // If completed and still on onboarding page, redirect to dashboard
+      if (isCompleted && pathname === "/broker/onboarding") {
+        router.replace("/broker/dashboard");
+        return;
+      }
+    } catch (err: any) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.includes("403")) {
         router.push("/login?error=account_suspended");
         return;
       }
-      if (res.status === 401) {
+      if (msg.includes("401")) {
         router.push("/login");
         return;
       }
-      if (res.ok) {
-        const json = await res.json();
-        const profile = json.data?.profile;
-        const brokerProfile = profile?.brokerProfile;
-        const referralCode = brokerProfile?.referralCode;
-        const isCompleted = profile?.onboarding?.isCompleted;
-
-        setBrokerInfo({
-          name: profile?.name || "Partner",
-          email: profile?.email || "",
-          partnerId: brokerProfile?.partnerId,
-          referralCode,
-          onboardingCompleted: isCompleted,
-        });
-
-        // Compute uncompleted onboarding steps as pending action badge
-        if (profile?.onboarding?.checklist) {
-          const checklist = profile.onboarding.checklist;
-          const uncompleted = Object.values(checklist).filter((v) => !v).length;
-          setPendingActionsCount(uncompleted);
-        }
-
-        // Onboarding gate logic:
-        // Pages that remain accessible regardless of onboarding state
-        const openPages = [
-          "/broker/onboarding",
-          "/broker/profile",
-          "/broker/support",
-          "/broker/notifications",
-        ];
-        const isCurrentPageOpen = openPages.some((p) => pathname === p || pathname?.startsWith(`${p}/`));
-
-        if (!isCompleted && !isCurrentPageOpen) {
-          router.replace("/broker/onboarding");
-          return;
-        }
-
-        // If completed and still on onboarding page, redirect to dashboard
-        if (isCompleted && pathname === "/broker/onboarding") {
-          router.replace("/broker/dashboard");
-          return;
-        }
-      }
-    } catch (err) {
       console.error("Failed to check broker profile status:", err);
     } finally {
       setIsChecking(false);

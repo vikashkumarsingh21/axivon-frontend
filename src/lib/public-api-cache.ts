@@ -34,6 +34,7 @@ export function getClientApiUrl(path: string): string {
 
 export interface FetchCachedJsonOptions {
   ttlMs?: number;
+  timeoutMs?: number;
   credentials?: RequestCredentials;
   headers?: Record<string, string>;
 }
@@ -46,7 +47,7 @@ export async function fetchCachedJson<T = unknown>(
   pathOrUrl: string,
   options: FetchCachedJsonOptions = {}
 ): Promise<T> {
-  const { ttlMs = 120_000, credentials, headers } = options;
+  const { ttlMs = 120_000, timeoutMs = 8_000, credentials, headers } = options;
   const resolvedUrl = pathOrUrl.startsWith("http")
     ? pathOrUrl
     : getClientApiUrl(pathOrUrl);
@@ -63,9 +64,14 @@ export async function fetchCachedJson<T = unknown>(
   }
 
   const promise = (async () => {
+    const signal =
+      typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+        ? AbortSignal.timeout(timeoutMs)
+        : undefined;
     const res = await fetch(resolvedUrl, {
       ...(credentials ? { credentials } : {}),
       ...(headers ? { headers } : {}),
+      ...(signal ? { signal } : {}),
     });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
@@ -99,4 +105,50 @@ export function invalidateApiCache(pathOrPrefix?: string): void {
       responseCache.delete(key);
     }
   }
+}
+
+/**
+ * Shared deduplicated session lookup with short 60s TTL so concurrent mount-time
+ * checks (layouts, widgets, profile) never trigger duplicate `/auth/session` requests.
+ */
+export function fetchSessionCached<T = any>(ttlMs = 60_000): Promise<T> {
+  return fetchCachedJson<T>("/api/v1/auth/session", {
+    ttlMs,
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+}
+
+/**
+ * Executes a mutating API call (POST/PATCH/PUT/DELETE) and automatically invalidates
+ * matching cached GET entries on success.
+ */
+export async function mutateApiJson<T = any>(
+  pathOrUrl: string,
+  init: RequestInit,
+  invalidatePrefixes?: string[]
+): Promise<T> {
+  const resolvedUrl = pathOrUrl.startsWith("http")
+    ? pathOrUrl
+    : getClientApiUrl(pathOrUrl);
+
+  const res = await fetch(resolvedUrl, {
+    credentials: "include",
+    ...init,
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(json?.message || json?.error || `HTTP ${res.status}`);
+  }
+
+  if (invalidatePrefixes && invalidatePrefixes.length > 0) {
+    for (const prefix of invalidatePrefixes) {
+      invalidateApiCache(prefix);
+    }
+  } else {
+    const baseSegment = pathOrUrl.split("?")[0].split("/").slice(0, 4).join("/");
+    if (baseSegment) invalidateApiCache(baseSegment);
+  }
+
+  return json as T;
 }

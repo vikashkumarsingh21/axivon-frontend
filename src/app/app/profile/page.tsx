@@ -6,6 +6,7 @@ import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProfileSettings } from "@/components/mobile/MobileProfileSettings";
 import { Loader2 } from "lucide-react";
 import type { MobileRole } from "@/components/mobile/types";
+import { fetchSessionCached } from "@/lib/public-api-cache";
 
 export default function MobileAppProfilePage() {
   const router = useRouter();
@@ -13,11 +14,7 @@ export default function MobileAppProfilePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/v1/auth/session", { credentials: "include" })
-      .then((res) => {
-        if (!res.ok) throw new Error("Unauthenticated");
-        return res.json();
-      })
+    fetchSessionCached(60_000)
       .then((data) => {
         if (data?.user) {
           setUser(data.user);

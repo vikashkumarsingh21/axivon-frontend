@@ -38,6 +38,7 @@ import {
 import { format } from "date-fns";
 import { ExportPartnersModal } from "@/components/admin/export/ExportPartnersModal";
 import { ResetBrokerPasswordModal } from "@/components/admin/partner/ResetBrokerPasswordModal";
+import { AdminBrokerKycCard } from "@/components/admin/AdminBrokerKycCard";
 
 export default function AdminBrokerDetailPage() {
   const params = useParams();
@@ -233,6 +234,7 @@ export default function AdminBrokerDetailPage() {
 
   return (
     <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6 pb-24">
+      <AdminBrokerKycCard brokerId={brokerId} />
       {/* Top Breadcrumb */}
       <div className="flex items-center justify-between">
         <Link

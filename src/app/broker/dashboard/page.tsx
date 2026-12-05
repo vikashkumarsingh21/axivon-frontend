@@ -383,8 +383,8 @@ export default function BrokerDashboardPage() {
             {formatCurrencyINR(earnings.totalEarned)}
           </div>
           <div className="text-[11px] text-[#8B94A1] mt-1.5 flex items-center justify-between">
-            <span>This Month: <strong className="text-[#E6E8EB] font-mono">{formatCurrencyINR(earnings.thisMonth)}</strong></span>
-            <span className="text-[10px] text-emerald-400 font-medium">Settled to bank</span>
+            <span>Available: <strong className="text-[#E6E8EB] font-mono">{formatCurrencyINR((earnings as any).availableForWithdrawal ?? earnings.eligible)}</strong></span>
+            <span className="text-[10px] text-emerald-400 font-medium font-mono">Withdrawn: {formatCurrencyINR((earnings as any).withdrawnPaid ?? earnings.paid)}</span>
           </div>
         </div>
 
@@ -416,10 +416,10 @@ export default function BrokerDashboardPage() {
             <Briefcase className="w-4 h-4 text-[#C2A878]" />
           </div>
           <div className="text-2xl font-semibold tracking-tight text-[#E6E8EB] font-mono">
-            {dashboard?.stats?.projects?.TOTAL || 0}
+            {(dashboard?.stats?.projects as any)?.convertedProjectsCount ?? dashboard?.stats?.projects?.TOTAL ?? 0}
           </div>
           <div className="text-[11px] text-[#8B94A1] mt-1.5 flex items-center justify-between">
-            <span>In Review: <strong className="text-[#E6E8EB] font-mono">{dashboard?.stats?.projects?.PENDING_REVIEW || dashboard?.stats?.projects?.PENDING || 0}</strong></span>
+            <span>Leads: <strong className="text-[#E6E8EB] font-mono">{(dashboard?.stats?.leads as any)?.submittedCount ?? dashboard?.stats?.leads?.total ?? 0}</strong> · KYC: <strong className="text-[#C2A878]">{(dashboard as any)?.readiness?.kycStatus || "PENDING"}</strong></span>
             <Link href="/broker/projects" className="text-[11px] text-[#8B94A1] hover:text-[#E6E8EB] transition-colors">
               View All →
             </Link>

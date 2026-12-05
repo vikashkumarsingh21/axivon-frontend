@@ -1,6 +1,7 @@
 "use client";
 
 import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
+import { BrokerPayoutSettingsCard } from "@/components/broker/BrokerPayoutSettingsCard";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
@@ -583,6 +584,8 @@ export default function BrokerProfilePage() {
               </Link>
             </div>
           </BrokerCard>
+
+          <BrokerPayoutSettingsCard />
 
           {/* Referral Credentials */}
           {userProfile.referralCode && (

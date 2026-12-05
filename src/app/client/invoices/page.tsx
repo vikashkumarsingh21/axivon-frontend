@@ -88,6 +88,17 @@ export default function ClientInvoicesPage() {
     settledInvoices: [],
   });
   const [loading, setLoading] = useState(true);
+  const [directBalances, setDirectBalances] = useState<
+    Array<{
+      id: string;
+      title: string;
+      quotedAmount: number;
+      paidAmount: number;
+      remainingBalance: number;
+      paymentStatus: string;
+      currency: string;
+    }>
+  >([]);
 
   useEffect(() => {
     Promise.all([
@@ -106,6 +117,15 @@ export default function ClientInvoicesPage() {
       })
       .catch((err) => console.error("Error loading client invoices:", err))
       .finally(() => setLoading(false));
+
+    fetch(getClientApiUrl("/api/v1/client/projects"), { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json?.data?.directProjects) {
+          setDirectBalances(json.data.directProjects);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const getPaymentStatusBadge = (status: string) => {
@@ -134,6 +154,43 @@ export default function ClientInvoicesPage() {
           Review commercial contracts, payment schedules, and verified GST tax invoices.
         </p>
       </div>
+
+      {directBalances.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {directBalances.map((proj) => (
+            <Card key={proj.id} className="bg-[#151A21] border-white/[0.08]">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-sm text-[#F3F5F7]">{proj.title}</CardTitle>
+                  <Badge variant={proj.remainingBalance <= 0 ? "success" : "warning"}>
+                    {proj.paymentStatus || (proj.remainingBalance <= 0 ? "PAID_IN_FULL" : "PARTIALLY_PAID")}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="grid grid-cols-3 gap-2 text-xs pt-2">
+                <div>
+                  <span className="text-[#7E8997] block">Total Cost</span>
+                  <span className="font-mono font-semibold text-[#F3F5F7]">
+                    {proj.currency || "INR"} {(proj.quotedAmount || 0).toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[#7E8997] block">Paid</span>
+                  <span className="font-mono font-semibold text-emerald-400">
+                    {proj.currency || "INR"} {(proj.paidAmount || 0).toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[#7E8997] block">Remaining</span>
+                  <span className="font-mono font-semibold text-amber-300">
+                    {proj.currency || "INR"} {Math.max(0, proj.remainingBalance || 0).toLocaleString("en-IN")}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* PENDING PAYMENT REQUESTS (Direct "Pay Now") */}
       {commercialData.pendingPaymentRequests.length > 0 && (

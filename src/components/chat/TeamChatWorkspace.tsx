@@ -155,9 +155,13 @@ export function TeamChatWorkspace() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const activeConvRef = useRef<ConversationItem | null>(null);
+  const messagesRef = useRef<ChatMessage[]>([]);
   useEffect(() => {
     activeConvRef.current = activeConv;
   }, [activeConv]);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   // Scroll to bottom helper
   const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
@@ -259,18 +263,19 @@ export function TeamChatWorkspace() {
     }
   }, [activeConv?.id, loadMessages]);
 
-  // ── 3. Smart Polling (3500ms, paused when document.hidden) ────────────────
+  // ── 3. Smart Polling (5000ms, paused when document.hidden) ────────────────
   useEffect(() => {
     if (!activeConv?.id) return;
 
     const pollInterval = setInterval(async () => {
-      if (document.hidden) return; // Vercel-safe: do not poll when tab inactive
+      if (document.hidden) return; // Do not poll when tab inactive
       const currentId = activeConvRef.current?.id;
       if (!currentId) return;
 
       try {
         // Fetch new messages created after the latest one we have
-        const latestMsg = messages[messages.length - 1];
+        const latestMessages = messagesRef.current;
+        const latestMsg = latestMessages[latestMessages.length - 1];
         const afterQuery = latestMsg?.createdAt ? `?after=${encodeURIComponent(latestMsg.createdAt)}` : "";
 
         const res = await fetch(
@@ -294,10 +299,10 @@ export function TeamChatWorkspace() {
       } catch (err) {
         // Silent catch on poll
       }
-    }, 3500);
+    }, 5000);
 
     return () => clearInterval(pollInterval);
-  }, [activeConv?.id, messages, fetchConversations]);
+  }, [activeConv?.id, fetchConversations]);
 
   // ── 4. Open / Start Conversation with a Directory Member ─────────────────
   const startDirectMessage = async (member: DirectoryMember) => {

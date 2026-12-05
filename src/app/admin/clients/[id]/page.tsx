@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, use } from "react";
 import Link from "next/link";
+import { openVaultDocument } from "@/lib/vault";
 import {
   ArrowLeft,
   Building2,
@@ -971,14 +972,17 @@ export default function ClientDetailPage({
                             {cnt.signedAt && ` on ${new Date(cnt.signedAt).toLocaleDateString("en-IN")}`}
                           </span>
                         </span>
-                        <a
-                          href={cnt.signedPdfUrl || `/api/v1/admin/contracts/${cnt.id}/pdf`}
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openVaultDocument(
+                              cnt.signedPdfUrl || `/api/v1/vault/contracts/${cnt.id}/pdf`
+                            ).catch((err) => alert(err?.message || "Failed to open contract PDF."))
+                          }
                           className="text-xs font-semibold underline hover:text-emerald-300"
                         >
                           View Copy
-                        </a>
+                        </button>
                       </div>
                     )}
 
@@ -997,15 +1001,18 @@ export default function ClientDetailPage({
                       {/* Action buttons */}
                       <div className="flex items-center gap-2">
                         {/* Preview PDF */}
-                        <a
-                          href={`/api/v1/admin/contracts/${cnt.id}/pdf`}
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openVaultDocument(`/api/v1/vault/contracts/${cnt.id}/pdf`).catch((err) =>
+                              alert(err?.message || "Failed to open contract PDF.")
+                            )
+                          }
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#111215] text-zinc-300 hover:text-white border border-white/[0.08] transition-colors"
                         >
                           <Eye className="w-3 h-3 text-neutral-300" />
                           <span>PDF</span>
-                        </a>
+                        </button>
 
                         {/* Send via Email (if DRAFT or SENT) */}
                         {(cnt.status === "DRAFT" || cnt.status === "SENT" || cnt.status === "VIEWED") && (
@@ -1126,15 +1133,19 @@ export default function ClientDetailPage({
                             </span>
                           </span>
                           {pr.invoice && (
-                            <a
-                              href={`/api/invoices/${pr.invoice.id}/pdf`}
-                              target="_blank"
-                              rel="noreferrer"
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openVaultDocument(`/api/v1/vault/invoices/${pr.invoice!.id}/pdf`, {
+                                  download: true,
+                                  filename: `${pr.invoice!.invoiceNumber}.pdf`,
+                                }).catch((err) => alert(err?.message || "Failed to download invoice PDF."))
+                              }
                               className="text-xs font-semibold underline hover:text-emerald-300 flex items-center gap-1"
                             >
                               <Download className="w-3 h-3" />
                               <span>Invoice PDF</span>
-                            </a>
+                            </button>
                           )}
                         </div>
                       )}
