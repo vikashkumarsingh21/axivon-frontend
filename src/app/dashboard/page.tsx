@@ -13,7 +13,7 @@ export default async function DashboardRedirectPage() {
   const cookieStore = await cookies();
   const hasSession = Boolean(cookieStore.get("axivon_session")?.value);
   if (!hasSession) {
-    redirect("/login");
+    redirect("/login?session_missing=1");
   }
 
   redirect("/employee/dashboard");

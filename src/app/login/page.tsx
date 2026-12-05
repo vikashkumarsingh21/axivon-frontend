@@ -56,6 +56,7 @@ export default function LoginPage() {
       const isExpired =
         params.get("expired") === "1" ||
         params.get("session_expired") === "true";
+      const isSessionMissing = params.get("session_missing") === "1";
       const isSuspended = params.get("error") === "account_suspended";
 
       if (isLoggedOut) {
@@ -70,22 +71,38 @@ export default function LoginPage() {
         );
       }
 
-      // If not explicitly logging out or handling an error, verify if session already exists
-      if (!isLoggedOut && !isExpired && !isSuspended && !hasCheckedSessionRef.current) {
+      // If not explicitly logging out, bounced from a missing cookie, or handling an error, verify if session already exists
+      if (!isLoggedOut && !isExpired && !isSessionMissing && !isSuspended && !hasCheckedSessionRef.current) {
         hasCheckedSessionRef.current = true;
-        fetch(getClientApiUrl("/api/v1/auth/session"), { credentials: "include" })
-          .then((res) => {
-            if (res.ok) return res.json();
-            return null;
-          })
-          .then((data) => {
-            if (data?.authenticated && data?.dashboardUrl) {
-              window.location.replace(data.dashboardUrl);
-            }
-          })
-          .catch(() => {
-            // Network failure or unauthenticated, stay on login page
-          });
+        let recentlyBounced = false;
+        try {
+          const lastRedirect = Number(sessionStorage.getItem("axivon_login_redirect_ts") || "0");
+          if (lastRedirect && Date.now() - lastRedirect < 5000) {
+            recentlyBounced = true;
+          }
+        } catch {
+          // Ignore storage restrictions
+        }
+        if (!recentlyBounced) {
+          fetch(getClientApiUrl("/api/v1/auth/session"), { credentials: "include" })
+            .then((res) => {
+              if (res.ok) return res.json();
+              return null;
+            })
+            .then((data) => {
+              if (data?.authenticated && data?.dashboardUrl && data.dashboardUrl !== "/login") {
+                try {
+                  sessionStorage.setItem("axivon_login_redirect_ts", String(Date.now()));
+                } catch {
+                  // Ignore storage restrictions
+                }
+                window.location.replace(data.dashboardUrl);
+              }
+            })
+            .catch(() => {
+              // Network failure or unauthenticated, stay on login page
+            });
+        }
       }
     }
   }, [router]);

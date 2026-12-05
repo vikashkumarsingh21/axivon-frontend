@@ -236,6 +236,7 @@ export async function middleware(req: any) {
       req.nextUrl.searchParams.get("logout") === "true" ||
       req.nextUrl.searchParams.get("expired") === "1" ||
       req.nextUrl.searchParams.get("session_expired") === "true" ||
+      req.nextUrl.searchParams.get("session_missing") === "1" ||
       req.nextUrl.searchParams.get("error") === "account_suspended";
 
     if (!hasLogoutParam) {
@@ -263,7 +264,7 @@ export async function middleware(req: any) {
       if (isProtectedApiRoute) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
-      return NextResponse.redirect(new URL("/login", req.url));
+      return NextResponse.redirect(new URL("/login?session_missing=1", req.url));
     }
 
     try {
@@ -302,7 +303,7 @@ export async function middleware(req: any) {
       const getRoleRedirectUrl = (userRole: string) => {
         const target = resolveRoleDashboardUrl(userRole);
         if (target === pathname || pathname.startsWith(target)) {
-          return new URL("/login", req.url);
+          return new URL("/login?expired=1", req.url);
         }
         return new URL(target, req.url);
       };
