@@ -169,7 +169,17 @@ export async function middleware(req: any) {
 
   // Track canonical pathname for downstream layout rendering
   requestHeaders.set("x-axivon-pathname", pathname);
-  if (isProtectedRoute || pathname === "/app" || pathname.startsWith("/app/")) {
+  const isNoIndexRoute =
+    isProtectedRoute ||
+    pathname === "/login" ||
+    pathname === "/logout" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
+    pathname === "/verify-email-change" ||
+    pathname === "/app" ||
+    pathname.startsWith("/app/");
+
+  if (isNoIndexRoute) {
     requestHeaders.set("x-is-app-or-portal", "1");
   }
 
@@ -373,11 +383,13 @@ export async function middleware(req: any) {
       requestHeaders.set("x-user-id", payload.userId as string);
       requestHeaders.set("x-user-role", role);
 
-      return NextResponse.next({
+      const res = NextResponse.next({
         request: {
           headers: requestHeaders,
         },
       });
+      res.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return res;
     } catch (error) {
       // Invalid token
       const response = isProtectedApiRoute
@@ -390,11 +402,15 @@ export async function middleware(req: any) {
   }
 
   // Allow public routes, but with the spoofed headers stripped
-  return NextResponse.next({
+  const publicRes = NextResponse.next({
     request: {
       headers: requestHeaders,
     },
   });
+  if (isNoIndexRoute) {
+    publicRes.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return publicRes;
 }
 
 export const config = {

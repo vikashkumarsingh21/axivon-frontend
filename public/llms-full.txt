@@ -1,0 +1,43 @@
+# Axivon Technologies — Full Engineering & Services Reference
+
+> Official AI & Answer Engine reference for Axivon Technologies (https://axivontech.in).
+
+## Company Overview
+Axivon Technologies is a full-stack software and AI engineering firm based in Patna, Bihar, India, founded by **Vikash Kumar** (Founder & CEO) and **Rokhiya Khanam** (Co-Founder). We design, build, and deploy production software for startups, growing businesses, and enterprise teams across India, the United States, and worldwide.
+
+- **Canonical URL:** https://axivontech.in
+- **Location:** Patna, Bihar, India
+- **Primary Contact:** info@axivontech.in | +91 9473263768
+- **LinkedIn:** https://www.linkedin.com/company/axivon-technology/
+- **Instagram:** https://www.instagram.com/axivontechnology/
+
+## Services & Capabilities
+
+1. **Website Development (`https://axivontech.in/services/web-development`)**
+   - Custom marketing websites, SaaS landing pages, e-commerce storefronts, and multi-tenant web applications using Next.js, TypeScript, Tailwind CSS, and edge deployments.
+2. **Mobile App Development (`https://axivontech.in/services/mobile-app-development`)**
+   - Native Android (Kotlin) and cross-platform mobile apps with biometric auth, push notifications, and secure REST API integration.
+3. **AI & Machine Learning Solutions (`https://axivontech.in/services/ai-solutions`)**
+   - AI copilots, RAG-powered knowledge search, automated customer support assistants, document extraction, and Gemini/OpenAI API orchestration.
+4. **Custom Software Development (`https://axivontech.in/services/custom-software-development`)**
+   - Bespoke CRM, ERP, workforce management, billing, and partner/client portals with strict role-based access control (RBAC).
+5. **Business & Workflow Automation (`https://axivontech.in/services/automation`)**
+   - Automated lead capture, contract generation, payment link orchestration, scheduled cron workflows, and transactional email alerts.
+6. **Cloud Solutions (`https://axivontech.in/services/cloud-solutions`)**
+   - Serverless edge compute (Cloudflare Workers), PostgreSQL (Neon), R2 private document vaults, and zero-downtime CI/CD pipelines.
+7. **IoT & Robotics Solutions (`https://axivontech.in/services/robotics-iot`)**
+   - Real-time device telemetry, hardware-to-cloud pipelines, and operational monitoring dashboards.
+
+## Frequently Asked Questions (AEO)
+
+### Who is the Founder & CEO of Axivon Technologies?
+Axivon Technologies was founded by Vikash Kumar (Founder & CEO) alongside Rokhiya Khanam (Co-Founder), based in Patna, Bihar, India.
+
+### What services does Axivon Technologies provide?
+Axivon Technologies specializes in Website Development, Mobile App Development, AI & Machine Learning Solutions, Custom Software Development, Business Automation, Cloud Solutions, and IoT Solutions.
+
+### Where is Axivon Technologies located and who do you serve?
+Axivon Technologies is headquartered in Patna, Bihar, India, and serves startups, SMEs, and enterprise clients across India, the USA, and globally.
+
+### How can I start a project or request a quote with Axivon Technologies?
+Visit https://axivontech.in/contact, email info@axivontech.in, or call +91 9473263768 to schedule a technical consultation and receive a scoped project proposal.

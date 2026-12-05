@@ -1,0 +1,36 @@
+# Axivon Technologies
+
+> Axivon Technologies is a software, web, mobile, cloud, automation, IoT, and AI engineering company based in Patna, Bihar, India, serving startups, SMEs, and enterprises across India, the USA, and globally.
+
+- Website: https://axivontech.in
+- Headquarters: Patna, Bihar, India (Remote-first engineering serving India & Global/USA clients)
+- Founder & CEO: Vikash Kumar
+- Co-Founder: Rokhiya Khanam
+- Contact Email: info@axivontech.in
+- Phone: +91 9473263768
+
+## Core Services
+- [Website Development](https://axivontech.in/services/web-development): High-performance Next.js, React, and full-stack web platforms engineered for speed, SEO, and conversion.
+- [Mobile App Development](https://axivontech.in/services/mobile-app-development): Native Android (Kotlin) and cross-platform mobile applications with offline sync and production-grade security.
+- [AI & Machine Learning Solutions](https://axivontech.in/services/ai-solutions): Custom LLM integrations, AI chatbots, RAG knowledge assistants, and predictive analytics workflows.
+- [Custom Software Development](https://axivontech.in/services/custom-software-development): End-to-end ERP, CRM, SaaS, and internal business portals tailored to company workflows.
+- [Business Automation](https://axivontech.in/services/automation): Automated lead pipelines, invoicing, notifications, and API integrations that eliminate manual operations.
+- [Cloud Solutions](https://axivontech.in/services/cloud-solutions): Scalable cloud architecture on Cloudflare Workers, AWS, Neon PostgreSQL, and R2 object storage.
+- [IoT & Robotics Solutions](https://axivontech.in/services/robotics-iot): Embedded telemetry, smart hardware dashboards, and real-time sensor monitoring systems.
+- [UI/UX Design](https://axivontech.in/services/ui-ux-design): Clean, accessible product interfaces, design systems, and interactive prototypes.
+- [SEO & Digital Marketing](https://axivontech.in/services/seo-services): Technical SEO, Answer Engine Optimization (AEO), and search visibility engineering.
+
+## Key Pages
+- [Home](https://axivontech.in/)
+- [About Axivon Technologies](https://axivontech.in/about)
+- [Services Overview](https://axivontech.in/services)
+- [Portfolio & Case Studies](https://axivontech.in/portfolio)
+- [Interactive Demo Projects](https://axivontech.in/demo-projects)
+- [Pricing & Packages](https://axivontech.in/pricing)
+- [Client Reviews](https://axivontech.in/reviews)
+- [Engineering Blog](https://axivontech.in/blog)
+- [Contact & Consultation](https://axivontech.in/contact)
+
+## Extended Documentation
+- [Full AEO & Service Reference](https://axivontech.in/llms-full.txt)
+- [XML Sitemap](https://axivontech.in/sitemap.xml)

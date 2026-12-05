@@ -2,6 +2,7 @@
 
 import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
 import { AdminProjectBalancesPanel } from "@/components/admin/AdminProjectBalancesPanel";
+import { AdminDirectPaymentLinks } from "@/components/admin/AdminDirectPaymentLinks";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -46,6 +47,8 @@ export default function AdminPaymentsPage() {
           <p className="text-sm text-neutral-400 mt-1">Review and verify advance payments submitted by brokers.</p>
         </div>
       </div>
+
+      <AdminDirectPaymentLinks />
 
       <AdminProjectBalancesPanel />
 

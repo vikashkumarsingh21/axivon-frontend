@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, Send, AlertCircle } from "lucide-react";
 import { getErrorMessage } from "@/lib/errors/client";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export interface QualifyAndSendResult {
   message: string;
@@ -61,7 +62,7 @@ export function QualifyAndSendModal({
 
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/v1/crm/leads/${leadId}/qualify-and-send`, {
+      const res = await fetch(getClientApiUrl(`/api/v1/crm/leads/${leadId}/qualify-and-send`), {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

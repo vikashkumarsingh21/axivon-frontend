@@ -18,15 +18,43 @@ export default function OrganizationSchema() {
         },
         image: DEFAULT_OG_IMAGE,
         description:
-          "Axivon Technologies engineers custom software, web platforms, mobile apps, and AI solutions for startups and growing businesses in the USA and India.",
+          "Axivon Technologies engineers custom software, web platforms, mobile apps, business automation, cloud infrastructure, IoT systems, and AI solutions for startups and growing businesses in India, the USA, and globally.",
         foundingDate: FOUNDED_YEAR,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Patna",
+          addressRegion: "Bihar",
+          addressCountry: "IN",
+        },
+        knowsAbout: [
+          "Website Development",
+          "Mobile App Development",
+          "AI & Machine Learning Solutions",
+          "Custom Software Development",
+          "Business Automation",
+          "Cloud Solutions",
+          "IoT Solutions",
+        ],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Axivon Technologies Engineering Services",
+          itemListElement: [
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "Website Development", url: `${SITE_URL}/services/web-development` } },
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "Mobile App Development", url: `${SITE_URL}/services/mobile-app-development` } },
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "AI & Machine Learning Solutions", url: `${SITE_URL}/services/ai-solutions` } },
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "Custom Software Development", url: `${SITE_URL}/services/custom-software-development` } },
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "Business Automation", url: `${SITE_URL}/services/automation` } },
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "Cloud Solutions", url: `${SITE_URL}/services/cloud-solutions` } },
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "IoT Solutions", url: `${SITE_URL}/services/robotics-iot` } },
+          ],
+        },
         founders: [
           {
             "@type": "Person",
             "@id": `${SITE_URL}/team/vikas-kumar/#person`,
-            name: "Vikas Kumar",
-            alternateName: "Vikash Kumar",
-            jobTitle: "Founder",
+            name: "Vikash Kumar",
+            alternateName: ["Vikas Kumar"],
+            jobTitle: "Founder & CEO",
             url: `${SITE_URL}/team/vikas-kumar`,
           },
           {

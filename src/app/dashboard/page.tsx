@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { headers, cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolveRoleDashboardUrl } from "@/lib/auth/roles";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function DashboardRedirectPage() {
   const headerStore = await headers();

@@ -21,14 +21,15 @@ export default function ServiceSchema({
 
     provider: {
       "@type": "Organization",
+      "@id": "https://axivontech.in/#organization",
       name: "Axivon Technologies",
       url: "https://axivontech.in",
     },
 
-    areaServed: {
-      "@type": "Country",
-      name: "India",
-    },
+    areaServed: [
+      { "@type": "Country", name: "India" },
+      { "@type": "Country", name: "United States" },
+    ],
 
     url,
   };
