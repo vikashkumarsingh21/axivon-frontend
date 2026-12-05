@@ -315,7 +315,7 @@ class MobileApiClient {
    * Authentication & Session
    */
   public readonly auth = {
-    login: (credentials: { email: string; password: string; captchaToken?: string }) =>
+    login: (credentials: { email: string; password: string }) =>
       this.post("/api/v1/auth/login", credentials, { skipAuthRedirect: true }),
 
     getSession: () =>

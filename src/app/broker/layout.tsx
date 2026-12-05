@@ -83,7 +83,7 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
         return;
       }
       if (msg.includes("401")) {
-        router.push("/login");
+        router.push("/login?expired=1");
         return;
       }
       console.error("Failed to check broker profile status:", err);

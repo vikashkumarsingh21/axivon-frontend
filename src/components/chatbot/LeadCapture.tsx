@@ -2,11 +2,9 @@
 
 import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-import { TurnstileWidget, TurnstileWidgetRef } from "@/components/ui/TurnstileWidget";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
-import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 
 interface LeadCaptureProps {
   onComplete: (name: string) => void;
@@ -24,11 +22,8 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string>("");
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
-  const [recaptchaResetCount, setRecaptchaResetCount] = useState<number>(0);
-  const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,11 +46,6 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
       return;
     }
 
-    if (!captchaToken) {
-      setError("Please complete the human verification before submitting.");
-      return;
-    }
-
     setLoading(true);
     setError(null);
 
@@ -72,8 +62,6 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
           source: "WEBSITE_CHATBOT",
           privacyPolicyAcknowledged: true,
           policyVersion: "1.0.0",
-          recaptchaToken: captchaToken,
-          captchaToken: captchaToken,
         }),
       });
 
@@ -84,15 +72,9 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
           onComplete(cleanName);
         }, 1500);
       } else {
-        turnstileRef.current?.reset();
-        setCaptchaToken("");
-        setRecaptchaResetCount((prev) => prev + 1);
         setError(getErrorMessage(data) || "Failed to submit request. Please try again.");
       }
     } catch {
-      turnstileRef.current?.reset();
-      setCaptchaToken("");
-      setRecaptchaResetCount((prev) => prev + 1);
       setError("Network connection issue. Please check your connection and retry.");
     } finally {
       setLoading(false);
@@ -203,7 +185,7 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
           style={{ display: "none" }}
         />
 
-        {/* Dual Mandatory Checks: 1. Privacy Policy Acknowledgement */}
+        {/* Privacy Policy Acknowledgement */}
         <div className="pt-1">
           <RequiredPolicyAcknowledgement
             checked={policyAcknowledged}
@@ -213,26 +195,6 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
               setError(null);
             }}
             error={policyError}
-          />
-        </div>
-
-        {/* Dual Mandatory Checks: 2. Real Google reCAPTCHA v2 Checkbox */}
-        <div className="flex justify-center pt-1 overflow-hidden">
-          <GoogleRecaptchaWidget
-            size="compact"
-            onVerify={(token) => {
-              setCaptchaToken(token);
-              setError(null);
-            }}
-            onExpire={() => {
-              setCaptchaToken("");
-              setError("Verification expired. Please tick the checkbox again.");
-            }}
-            onError={() => {
-              setCaptchaToken("");
-              setError("Verification error. Please retry.");
-            }}
-            resetTrigger={recaptchaResetCount}
           />
         </div>
 

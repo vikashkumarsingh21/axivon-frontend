@@ -21,9 +21,7 @@ import {
   Check,
   FileCheck
 } from "lucide-react";
-import { TurnstileWidget, TurnstileWidgetRef } from "@/components/ui/TurnstileWidget";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
-import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
 import { getClientApiUrl } from "@/lib/public-api-cache";
@@ -90,11 +88,8 @@ export default function CareerApplication({
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [captchaToken, setCaptchaToken] = useState<string>("");
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
-  const [recaptchaResetCount, setRecaptchaResetCount] = useState<number>(0);
-  const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
   // Sync preselected position if props change
   useEffect(() => {
@@ -165,9 +160,6 @@ export default function CareerApplication({
 
     const formData = new FormData();
     formData.append("file", file);
-    if (captchaToken) {
-      formData.append("captchaToken", captchaToken);
-    }
 
     try {
       const res = await fetch(getClientApiUrl("/api/v1/public/careers/upload-resume"), {
@@ -249,11 +241,6 @@ export default function CareerApplication({
       return;
     }
 
-    if (!captchaToken) {
-      setErrorMessage("Please complete the human verification before submitting.");
-      return;
-    }
-
     setLoading(true);
 
     try {
@@ -264,17 +251,12 @@ export default function CareerApplication({
           ...form,
           privacyPolicyAcknowledged: true,
           policyVersion: "1.0.0",
-          recaptchaToken: captchaToken,
-          captchaToken,
         }),
       });
 
       const parsed = await parseApiResponse(response);
 
       if (!parsed.ok) {
-        turnstileRef.current?.reset();
-        setCaptchaToken("");
-        setRecaptchaResetCount((prev) => prev + 1);
         const msg = parsed.errorMessage || "Failed to submit application. Please try again.";
         setErrorMessage(msg);
         toast.error(msg);
@@ -300,8 +282,6 @@ export default function CareerApplication({
       });
       setUploadSuccess(null);
     } catch (err: unknown) {
-      turnstileRef.current?.reset();
-      setCaptchaToken("");
       const cleanErr = getErrorMessage(err);
       console.error("[Career Application Form]", cleanErr);
       setErrorMessage(cleanErr);
@@ -663,7 +643,7 @@ export default function CareerApplication({
               style={{ display: "none" }}
             />
 
-            {/* Dual Mandatory Checks: 1. Applicant Privacy Policy Acknowledgement */}
+            {/* Applicant Privacy Policy Acknowledgement */}
             <div className="pt-2">
               <RequiredPolicyAcknowledgement
                 checked={policyAcknowledged}
@@ -678,25 +658,6 @@ export default function CareerApplication({
                 policyHref="/careers-privacy"
                 showVersionBadge={true}
                 policyVersion="1.0.0"
-              />
-            </div>
-
-            {/* Dual Mandatory Checks: 2. Google reCAPTCHA v2 Checkbox */}
-            <div className="flex justify-center pt-2">
-              <GoogleRecaptchaWidget
-                onVerify={(token) => {
-                  setCaptchaToken(token);
-                  setErrorMessage(null);
-                }}
-                onExpire={() => {
-                  setCaptchaToken("");
-                  setErrorMessage("Human verification expired. Please tick the checkbox again.");
-                }}
-                onError={() => {
-                  setCaptchaToken("");
-                  setErrorMessage("Verification challenge error. Please try again.");
-                }}
-                resetTrigger={recaptchaResetCount}
               />
             </div>
 

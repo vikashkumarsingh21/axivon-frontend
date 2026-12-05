@@ -17,9 +17,7 @@ import {
   FileText,
   UserCheck,
 } from "lucide-react";
-import { TurnstileWidget, TurnstileWidgetHandle } from "@/components/ui/TurnstileWidget";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
-import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { getClientApiUrl } from "@/lib/public-api-cache";
 
 const CATEGORIES = [
@@ -59,17 +57,14 @@ export default function PrivacyRequestsClient() {
   const [phone, setPhone] = useState("");
   const [category, setCategory] = useState("ACCESS");
   const [details, setDetails] = useState("");
-  const [captchaToken, setCaptchaToken] = useState("");
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
-  const [recaptchaResetCount, setRecaptchaResetCount] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedResult, setSubmittedResult] = useState<{
     referenceId: string;
     message: string;
   } | null>(null);
-  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   // Track form state
   const [trackRefId, setTrackRefId] = useState("");
@@ -100,11 +95,6 @@ export default function PrivacyRequestsClient() {
       return;
     }
 
-    if (!captchaToken) {
-      setSubmitError("Please complete the human verification before submitting.");
-      return;
-    }
-
     setIsSubmitting(true);
     try {
       const res = await fetch(getClientApiUrl("/api/v1/public/privacy-requests"), {
@@ -122,8 +112,6 @@ export default function PrivacyRequestsClient() {
           requestDetails: details,
           privacyPolicyAcknowledged: true,
           policyVersion: "1.0.0",
-          recaptchaToken: captchaToken,
-          captchaToken,
         }),
       });
 
@@ -142,14 +130,9 @@ export default function PrivacyRequestsClient() {
       setEmail("");
       setPhone("");
       setDetails("");
-      setCaptchaToken("");
       setPolicyAcknowledged(false);
-      setRecaptchaResetCount((c) => c + 1);
-      turnstileRef.current?.reset();
     } catch (err: any) {
       setSubmitError(err.message || "Something went wrong.");
-      setRecaptchaResetCount((c) => c + 1);
-      turnstileRef.current?.reset();
     } finally {
       setIsSubmitting(false);
     }
@@ -364,7 +347,7 @@ export default function PrivacyRequestsClient() {
                 />
               </div>
 
-              {/* Dual Checks: Privacy Policy Acknowledgement & Google reCAPTCHA v2 */}
+              {/* Privacy Policy Acknowledgement */}
               <div className="space-y-4 pt-2 border-t border-[#1E2530]">
                 <RequiredPolicyAcknowledgement
                   checked={policyAcknowledged}
@@ -375,18 +358,6 @@ export default function PrivacyRequestsClient() {
                   policySlug="privacy-policy"
                   errorMessage={policyError || undefined}
                 />
-
-                <div>
-                  <label className="block text-xs font-bold text-[#A7B0BC] uppercase tracking-wider mb-2">
-                    Human Verification <span className="text-red-400">*</span>
-                  </label>
-                  <GoogleRecaptchaWidget
-                    onVerify={(token) => setCaptchaToken(token)}
-                    onExpired={() => setCaptchaToken("")}
-                    onError={() => setCaptchaToken("")}
-                    resetTrigger={recaptchaResetCount}
-                  />
-                </div>
               </div>
 
               {/* Submit Button */}

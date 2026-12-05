@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { EpButton } from "@/components/employee/EpButton";
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { TurnstileWidget, TurnstileWidgetRef } from "@/components/ui/TurnstileWidget";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
 
@@ -12,8 +11,6 @@ export function ChangePasswordForm() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [captchaToken, setCaptchaToken] = useState<string>("");
-  const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
   const [formData, setFormData] = useState({
     currentPassword: "",
@@ -38,13 +35,11 @@ export function ChangePasswordForm() {
         credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, captchaToken }),
+        body: JSON.stringify(formData),
       });
 
       const parsed = await parseApiResponse(res);
       if (!parsed.ok) {
-        turnstileRef.current?.reset();
-        setCaptchaToken("");
         const msg = parsed.errorMessage || "Failed to change password";
         setError(msg);
         toast.error(msg);
@@ -57,8 +52,6 @@ export function ChangePasswordForm() {
       setFormData({ currentPassword: "", newPassword: "", confirmPassword: "" });
       setTimeout(() => setIsOpen(false), 3000);
     } catch (err: unknown) {
-      turnstileRef.current?.reset();
-      setCaptchaToken("");
       const cleanErr = getErrorMessage(err);
       setError(cleanErr);
       toast.error(cleanErr);
@@ -137,18 +130,6 @@ export function ChangePasswordForm() {
           aria-hidden="true"
           style={{ display: "none" }}
         />
-
-        {/* Cloudflare Turnstile Verification */}
-        <div className="pt-2 flex justify-center">
-          <TurnstileWidget
-            ref={turnstileRef}
-            action="change_password"
-            size="compact"
-            onVerify={(token) => setCaptchaToken(token)}
-            onExpire={() => setCaptchaToken("")}
-            onError={() => setCaptchaToken("")}
-          />
-        </div>
 
         <div className="flex items-center justify-end gap-2 pt-2">
           <EpButton

@@ -381,7 +381,7 @@ export async function middleware(req: any) {
       // Invalid token
       const response = isProtectedApiRoute
         ? NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-        : NextResponse.redirect(new URL("/login", req.url));
+        : NextResponse.redirect(new URL("/login?expired=1", req.url));
 
       clearSessionCookie(response, req);
       return response;

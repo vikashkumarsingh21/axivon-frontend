@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import { CheckCircle2, ChevronRight, ChevronLeft, Check, FileText } from "lucide-react";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
-import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { getClientApiUrl } from "@/lib/public-api-cache";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 
@@ -18,11 +17,8 @@ export default function ProjectOnboardingForm() {
   const [error, setError] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const [projectCode, setProjectCode] = useState("");
-  const [captchaToken, setCaptchaToken] = useState("");
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
-  const [recaptchaToken, setRecaptchaToken] = useState("");
-  const [recaptchaResetCount, setRecaptchaResetCount] = useState(0);
 
   const [formData, setFormData] = useState({
     // Step 1: Client Information
@@ -124,15 +120,9 @@ export default function ProjectOnboardingForm() {
       return;
     }
 
-    if (!recaptchaToken && !captchaToken) {
-      setError("Please complete the human verification before submitting.");
-      return;
-    }
-
     setIsSubmitting(true);
 
     try {
-      const activeToken = recaptchaToken || captchaToken;
       const response = await fetch(getClientApiUrl("/api/v1/public/project-requests"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -141,8 +131,6 @@ export default function ProjectOnboardingForm() {
           referralCode,
           privacyPolicyAcknowledged: true,
           policyVersion: "1.0.0",
-          recaptchaToken: activeToken,
-          captchaToken: activeToken,
         }),
       });
 
@@ -154,15 +142,9 @@ export default function ProjectOnboardingForm() {
         setIsSuccess(true);
         window.scrollTo(0, 0);
       } else {
-        setRecaptchaResetCount((c) => c + 1);
-        setRecaptchaToken("");
-        setCaptchaToken("");
         setError(parsed.errorMessage || "Failed to submit request. Please try again.");
       }
     } catch (err: unknown) {
-      setRecaptchaResetCount((c) => c + 1);
-      setRecaptchaToken("");
-      setCaptchaToken("");
       setError(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
@@ -682,7 +664,7 @@ export default function ProjectOnboardingForm() {
                   style={{ display: "none" }}
                 />
 
-                {/* Mandatory Privacy Acknowledgement & Google reCAPTCHA v2 */}
+                {/* Mandatory Privacy Acknowledgement */}
                 <div className="pt-6 border-t border-white/10 space-y-4">
                   <RequiredPolicyAcknowledgement
                     checked={policyAcknowledged}
@@ -693,18 +675,6 @@ export default function ProjectOnboardingForm() {
                     policySlug="privacy-policy"
                     errorMessage={policyError || undefined}
                   />
-
-                  <div className="flex flex-col items-center">
-                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 self-start sm:self-center">
-                      Human Verification <span className="text-red-400">*</span>
-                    </label>
-                    <GoogleRecaptchaWidget
-                      onVerify={(token) => setRecaptchaToken(token)}
-                      onExpired={() => setRecaptchaToken("")}
-                      onError={() => setRecaptchaToken("")}
-                      resetTrigger={recaptchaResetCount}
-                    />
-                  </div>
                 </div>
               </div>
             </div>

@@ -24,9 +24,7 @@ import {
 import { FaWhatsapp } from "react-icons/fa";
 import Link from "next/link";
 import { trackLeadSubmission, trackWhatsAppClick } from "@/lib/analytics";
-import { TurnstileWidget, TurnstileWidgetRef } from "@/components/ui/TurnstileWidget";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
-import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { CONTACT_CONFIG, getWhatsAppUrl, getPhoneTelLink, getEmailMailtoLink } from "@/config/contact";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
@@ -125,16 +123,10 @@ export default function ContactForm() {
   }>({});
   const [assignedLeadCode, setAssignedLeadCode] = useState<string | null>(null);
   const [contextSource, setContextSource] = useState<{ label: string; type: "demo" | "service" | "industry" } | null>(null);
-  const [captchaToken, setCaptchaToken] = useState<string>("");
-  const [turnstileStatus, setTurnstileStatus] = useState<"loading" | "ready" | "verified" | "error" | "expired">("ready");
-  const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
-  // Dual Mandatory Form Protection States
+  // Mandatory Form Protection States
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
-  const [recaptchaToken, setRecaptchaToken] = useState<string>("");
-  const [recaptchaError, setRecaptchaError] = useState<string | null>(null);
-  const [recaptchaResetCount, setRecaptchaResetCount] = useState<number>(0);
 
   useEffect(() => {
     const demoParam = searchParams.get("demo") || searchParams.get("project");
@@ -170,21 +162,6 @@ export default function ContactForm() {
       }));
     }
   }, [searchParams]);
-
-  // Pre-warm Cloudflare Turnstile script early so it is ready by Step 3
-  useEffect(() => {
-    if (typeof window !== "undefined" && !window.turnstile) {
-      const scriptId = "cloudflare-turnstile-script";
-      if (!document.getElementById(scriptId)) {
-        const script = document.createElement("script");
-        script.id = scriptId;
-        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-        script.async = true;
-        script.defer = true;
-        document.head.appendChild(script);
-      }
-    }
-  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -259,18 +236,10 @@ export default function ContactForm() {
       return;
     }
 
-    // Mandatory Check 1: Policy Acknowledgement
+    // Mandatory Check: Policy Acknowledgement
     if (!policyAcknowledged) {
       setCurrentStep(3);
       setPolicyError("Please acknowledge the Privacy Policy before submitting this form.");
-      return;
-    }
-
-    // Mandatory Check 2: CAPTCHA Verification
-    const effectiveToken = recaptchaToken || captchaToken;
-    if (!effectiveToken) {
-      setCurrentStep(3);
-      setRecaptchaError("Please complete the human verification before submitting.");
       return;
     }
 
@@ -301,8 +270,6 @@ export default function ContactForm() {
         referralCode: searchParams.get("ref") || searchParams.get("referralCode") || undefined,
         privacyPolicyAcknowledged: true,
         policyVersion: "1.0.0",
-        recaptchaToken: effectiveToken,
-        captchaToken: effectiveToken,
       };
 
       const response = await fetch(getClientApiUrl("/api/v1/public/leads"), {
@@ -314,10 +281,6 @@ export default function ContactForm() {
       const parsed = await parseApiResponse(response);
 
       if (!parsed.ok) {
-        turnstileRef.current?.reset();
-        setCaptchaToken("");
-        setRecaptchaToken("");
-        setRecaptchaResetCount((prev) => prev + 1);
         setStatus("error");
         const msg = parsed.errorMessage || "Submission failed. Please check your inputs.";
         setErrorMsg(msg);
@@ -338,8 +301,6 @@ export default function ContactForm() {
         budget: formData.budget,
       });
     } catch (err: unknown) {
-      turnstileRef.current?.reset();
-      setCaptchaToken("");
       setStatus("error");
       const cleanErr = getErrorMessage(err);
       setErrorMsg(cleanErr);
@@ -997,7 +958,7 @@ export default function ContactForm() {
                           style={{ display: "none" }}
                         />
 
-                        {/* Dual Mandatory Checks: 1. Privacy Policy Acknowledgement */}
+                        {/* Privacy Policy Acknowledgement */}
                         <div className="pt-2">
                           <RequiredPolicyAcknowledgement
                             checked={policyAcknowledged}
@@ -1008,30 +969,6 @@ export default function ContactForm() {
                             error={policyError}
                             showVersionBadge={true}
                             policyVersion="1.0.0"
-                          />
-                        </div>
-
-                        {/* Dual Mandatory Checks: 2. Real Google reCAPTCHA v2 Checkbox */}
-                        <div className="pt-2 flex flex-col items-center sm:items-start">
-                          <GoogleRecaptchaWidget
-                            onVerify={(token) => {
-                              setRecaptchaToken(token);
-                              setCaptchaToken(token);
-                              setRecaptchaError(null);
-                              setErrorMsg("");
-                            }}
-                            onExpire={() => {
-                              setRecaptchaToken("");
-                              setCaptchaToken("");
-                              setRecaptchaError("Verification expired. Please tick the checkbox again.");
-                            }}
-                            onError={() => {
-                              setRecaptchaToken("");
-                              setCaptchaToken("");
-                              setRecaptchaError("Verification provider error. Please try again.");
-                            }}
-                            resetTrigger={recaptchaResetCount}
-                            errorMessage={recaptchaError}
                           />
                         </div>
 
@@ -1053,18 +990,13 @@ export default function ContactForm() {
 
                           <button
                             type="submit"
-                            disabled={status === "loading" || (!captchaToken && turnstileStatus === "loading")}
+                            disabled={status === "loading"}
                             className="inline-flex items-center justify-center gap-2 bg-[#e8a064] text-[#0f0f0f] px-8 py-3.5 min-h-[44px] whitespace-nowrap rounded-full text-xs font-bold hover:bg-[#d4915c] transition-colors disabled:opacity-60"
                           >
                             {status === "loading" ? (
                               <>
                                 <Loader2 className="h-4 w-4 animate-spin" />
                                 <span>Securing Inquiry...</span>
-                              </>
-                            ) : (!captchaToken && turnstileStatus === "loading") ? (
-                              <>
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                                <span>Verifying Security Check...</span>
                               </>
                             ) : (
                               <>

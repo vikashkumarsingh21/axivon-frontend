@@ -249,20 +249,7 @@ export default function LoginPage() {
           return;
         }
 
-        // Case 3: Captcha failed or missing on server
-        if (
-          parsed.code === "MISSING_TOKEN" ||
-          parsed.code === "CAPTCHA_REQUIRED" ||
-          parsed.code === "CAPTCHA_FAILED" ||
-          parsed.code === "INVALID_TOKEN" ||
-          parsed.errorMessage?.toLowerCase().includes("robot") ||
-          parsed.errorMessage?.toLowerCase().includes("verification")
-        ) {
-          setError("Please confirm you are not a robot.");
-          return;
-        }
-
-        // Case 4: Field-level validation returned by server
+        // Case 3: Field-level validation returned by server
         if (parsed.fieldErrors && Object.keys(parsed.fieldErrors).length > 0) {
           setFieldErrors({
             email: parsed.fieldErrors.email,
@@ -554,8 +541,6 @@ export default function LoginPage() {
               {/* Semantic Form with Full Chrome Password Manager Support */}
               <form
                 onSubmit={handleLogin}
-                method="post"
-                action="#"
                 noValidate
                 className="space-y-3.5"
               >

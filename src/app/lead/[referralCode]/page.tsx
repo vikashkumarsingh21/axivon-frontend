@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import Image from "next/image";
 import { CheckCircle2, ChevronRight, ChevronLeft, Check } from "lucide-react";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
-import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
 import { getClientApiUrl } from "@/lib/public-api-cache";
@@ -42,8 +41,6 @@ export default function LeadFormPage() {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
-  const [recaptchaToken, setRecaptchaToken] = useState("");
-  const [recaptchaResetCount, setRecaptchaResetCount] = useState(0);
 
   const [formData, setFormData] = useState<FormState>({
     name: "",
@@ -126,11 +123,6 @@ export default function LeadFormPage() {
       return;
     }
 
-    if (!recaptchaToken) {
-      setValidationError("Please complete the human verification before submitting.");
-      return;
-    }
-
     setIsSubmitting(true);
     setError(null);
 
@@ -143,16 +135,12 @@ export default function LeadFormPage() {
           referralCode,
           privacyPolicyAcknowledged: true,
           policyVersion: "1.0.0",
-          recaptchaToken,
-          captchaToken: recaptchaToken,
         }),
       });
 
       const parsed = await parseApiResponse(res);
 
       if (!parsed.ok) {
-        setRecaptchaResetCount((c) => c + 1);
-        setRecaptchaToken("");
         const msg = parsed.errorMessage || "Failed to submit enquiry. Please try again.";
         setError(msg);
         toast.error(msg);
@@ -163,8 +151,6 @@ export default function LeadFormPage() {
       toast.success("Enquiry submitted successfully! A solution architect will contact you shortly.");
       window.scrollTo(0, 0);
     } catch (err: unknown) {
-      setRecaptchaResetCount((c) => c + 1);
-      setRecaptchaToken("");
       const cleanErr = getErrorMessage(err);
       setError(cleanErr);
       toast.error(cleanErr);
@@ -567,7 +553,7 @@ export default function LeadFormPage() {
                   </div>
                 )}
 
-                {/* Mandatory Privacy Acknowledgement & Google reCAPTCHA v2 */}
+                {/* Mandatory Privacy Acknowledgement */}
                 <div className="mt-6 pt-6 border-t border-white/10 space-y-4">
                   <RequiredPolicyAcknowledgement
                     checked={policyAcknowledged}
@@ -578,18 +564,6 @@ export default function LeadFormPage() {
                     policySlug="privacy-policy"
                     errorMessage={policyError || undefined}
                   />
-
-                  <div>
-                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                      Human Verification <span className="text-red-400">*</span>
-                    </label>
-                    <GoogleRecaptchaWidget
-                      onVerify={(token) => setRecaptchaToken(token)}
-                      onExpired={() => setRecaptchaToken("")}
-                      onError={() => setRecaptchaToken("")}
-                      resetTrigger={recaptchaResetCount}
-                    />
-                  </div>
                 </div>
               </div>
             )}

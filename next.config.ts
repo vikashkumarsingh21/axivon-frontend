@@ -162,7 +162,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: `default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://challenges.cloudflare.com https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; media-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; font-src 'self' data: https:; connect-src 'self' ${backendUrl} https://api.axivontech.in ${mediaUrl} https://media.axivontech.in http://localhost:5000 https://www.google.com/recaptcha/ https:; frame-src 'self' ${mediaUrl} https://media.axivontech.in https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://challenges.cloudflare.com; frame-ancestors 'none';`,
+            value: `default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; media-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; font-src 'self' data: https:; connect-src 'self' ${backendUrl} https://api.axivontech.in ${mediaUrl} https://media.axivontech.in http://localhost:5000 https:; frame-src 'self' ${mediaUrl} https://media.axivontech.in; frame-ancestors 'none';`,
           },
           {
             key: "X-Content-Type-Options",

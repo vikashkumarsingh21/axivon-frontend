@@ -41,7 +41,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       } catch (err: any) {
         const msg = err instanceof Error ? err.message : "";
         if (msg.includes("401") || msg.includes("403")) {
-          router.push("/login");
+          router.push("/login?expired=1");
           return;
         }
         console.error("Error loading client session:", err);

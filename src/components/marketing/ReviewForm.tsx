@@ -1,11 +1,9 @@
 'use client';
 
-import { useState, useRef, FormEvent, FocusEvent } from 'react';
+import { useState, FormEvent, FocusEvent } from 'react';
 import { m } from 'framer-motion';
 import { Star, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
-import { TurnstileWidget, TurnstileWidgetRef } from "@/components/ui/TurnstileWidget";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
-import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 
 interface ReviewFormProps {
@@ -40,11 +38,8 @@ export default function ReviewForm({ id }: ReviewFormProps) {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [globalError, setGlobalError] = useState<string>('');
-  const [captchaToken, setCaptchaToken] = useState<string>('');
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
-  const [recaptchaResetCount, setRecaptchaResetCount] = useState<number>(0);
-  const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
   const errors: Record<string, string> = {};
   if (touched.rating && rating === 0) errors.rating = 'Please select a rating.';
@@ -94,11 +89,6 @@ export default function ReviewForm({ id }: ReviewFormProps) {
       return;
     }
 
-    if (!captchaToken) {
-      setGlobalError("Please complete the human verification before submitting.");
-      return;
-    }
-
     setStatus('submitting');
     setGlobalError('');
 
@@ -120,23 +110,16 @@ export default function ReviewForm({ id }: ReviewFormProps) {
           website: formData.website || undefined,
           privacyPolicyAcknowledged: true,
           policyVersion: "1.0.0",
-          recaptchaToken: captchaToken,
-          captchaToken: captchaToken || undefined,
         })
       });
 
       if (!response.ok) {
-        turnstileRef.current?.reset();
-        setCaptchaToken('');
-        setRecaptchaResetCount((prev) => prev + 1);
         throw new Error('Failed to submit review');
       }
 
       invalidateApiCache('/api/v1/public/reviews');
       setStatus('success');
     } catch (err) {
-      turnstileRef.current?.reset();
-      setCaptchaToken('');
       console.error(err);
       setStatus('idle');
       setGlobalError('An error occurred while submitting your review. Please try again later.');
@@ -345,7 +328,7 @@ export default function ReviewForm({ id }: ReviewFormProps) {
           {errors.consent && <p className="text-xs text-red-400 pl-8">{errors.consent}</p>}
         </div>
 
-        {/* Dual Mandatory Checks: 1. Privacy Policy Acknowledgement */}
+        {/* Privacy Policy Acknowledgement */}
         <div className="pt-2">
           <RequiredPolicyAcknowledgement
             checked={policyAcknowledged}
@@ -356,25 +339,6 @@ export default function ReviewForm({ id }: ReviewFormProps) {
             error={policyError}
             showVersionBadge={true}
             policyVersion="1.0.0"
-          />
-        </div>
-
-        {/* Dual Mandatory Checks: 2. Google reCAPTCHA v2 Checkbox */}
-        <div className="pt-2">
-          <GoogleRecaptchaWidget
-            onVerify={(token) => {
-              setCaptchaToken(token);
-              setGlobalError('');
-            }}
-            onExpire={() => {
-              setCaptchaToken('');
-              setGlobalError('Human verification expired. Please tick the checkbox again.');
-            }}
-            onError={() => {
-              setCaptchaToken('');
-              setGlobalError('Human verification error. Please retry.');
-            }}
-            resetTrigger={recaptchaResetCount}
           />
         </div>
 

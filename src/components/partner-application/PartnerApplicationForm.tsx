@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { ChevronRight, ChevronLeft, CheckCircle2, Copy, Check, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { trackPartnerApplication } from "@/lib/analytics";
-import { TurnstileWidget, TurnstileWidgetRef } from "@/components/ui/TurnstileWidget";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
-import { GoogleRecaptchaWidget } from "@/components/ui/GoogleRecaptchaWidget";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
 import { getClientApiUrl } from "@/lib/public-api-cache";
@@ -24,11 +22,8 @@ export default function PartnerApplicationForm() {
   const [statusChecking, setStatusChecking] = useState(false);
   const [statusError, setStatusError] = useState("");
   const [error, setError] = useState("");
-  const [captchaToken, setCaptchaToken] = useState("");
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
-  const [recaptchaResetCount, setRecaptchaResetCount] = useState<number>(0);
-  const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
   const [formData, setFormData] = useState({
     // Step 1
@@ -107,11 +102,6 @@ export default function PartnerApplicationForm() {
       return;
     }
 
-    if (!captchaToken) {
-      setError("Please complete the human verification before submitting.");
-      return;
-    }
-
     setIsSubmitting(true);
     
     try {
@@ -151,8 +141,6 @@ export default function PartnerApplicationForm() {
         additionalInfo: formData.additionalInfo,
         privacyPolicyAcknowledged: true,
         policyVersion: "1.0.0",
-        recaptchaToken: captchaToken,
-        captchaToken: captchaToken || undefined,
       };
 
       const res = await fetch(getClientApiUrl("/api/v1/public/business-partner/applications"), {
@@ -163,8 +151,6 @@ export default function PartnerApplicationForm() {
 
       const parsed = await parseApiResponse(res);
       if (!parsed.ok) {
-        turnstileRef.current?.reset();
-        setCaptchaToken("");
         const msg = parsed.errorMessage || "Failed to submit application";
         setError(msg);
         toast.error(msg);
@@ -188,8 +174,6 @@ export default function PartnerApplicationForm() {
         experienceLevel: formData.yearsOfExperience,
       });
     } catch (err: unknown) {
-      turnstileRef.current?.reset();
-      setCaptchaToken("");
       const cleanErr = getErrorMessage(err);
       setError(cleanErr);
       toast.error(cleanErr);
@@ -544,7 +528,7 @@ export default function PartnerApplicationForm() {
                 {formData.eduUGDegree && <p className="text-gray-200">UG: {formData.eduUGDegree} at {formData.eduUGCollege}</p>}
               </div>
             </div>
-            {/* Dual Mandatory Checks: 1. Privacy Policy Acknowledgement */}
+            {/* Privacy Policy Acknowledgement */}
             <div className="pt-2">
               <RequiredPolicyAcknowledgement
                 checked={policyAcknowledged}
@@ -556,25 +540,6 @@ export default function PartnerApplicationForm() {
                 error={policyError}
                 showVersionBadge={true}
                 policyVersion="1.0.0"
-              />
-            </div>
-
-            {/* Dual Mandatory Checks: 2. Google reCAPTCHA v2 Checkbox */}
-            <div className="flex justify-center pt-2">
-              <GoogleRecaptchaWidget
-                onVerify={(token) => {
-                  setCaptchaToken(token);
-                  setError("");
-                }}
-                onExpire={() => {
-                  setCaptchaToken("");
-                  setError("Human verification expired. Please tick the checkbox again.");
-                }}
-                onError={() => {
-                  setCaptchaToken("");
-                  setError("Verification error. Please retry.");
-                }}
-                resetTrigger={recaptchaResetCount}
               />
             </div>
           </div>
