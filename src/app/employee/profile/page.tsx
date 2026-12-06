@@ -10,6 +10,7 @@ import { EpButton } from "@/components/employee/EpButton";
 import { SkeletonCard } from "@/components/employee/SkeletonCard";
 import { ChangePasswordForm } from "@/components/employee/ChangePasswordForm";
 import { useAppMode } from "@/features/app-mode/useAppMode";
+import { useInternshipStatus } from "@/components/employee/InternshipStatusContext";
 import { MobileEmployeeProfile } from "@/components/mobile/employee/MobileEmployeeProfile";
 import {
   User,
@@ -46,6 +47,7 @@ interface EmployeeProfileData {
 
 export default function EmployeeProfilePage() {
   const { isAppMode } = useAppMode();
+  const { isInternshipCompleted } = useInternshipStatus();
   const [profile, setProfile] = useState<EmployeeProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -373,6 +375,7 @@ export default function EmployeeProfilePage() {
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              <fieldset disabled={isInternshipCompleted} className="space-y-5">
               {/* Full Name */}
               <div>
                 <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5" htmlFor="name">
@@ -508,6 +511,7 @@ export default function EmployeeProfilePage() {
                   Save Changes
                 </EpButton>
               </div>
+              </fieldset>
             </form>
           </div>
         </div>

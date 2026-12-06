@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/employee/PageHeader";
 import { EpButton } from "@/components/employee/EpButton";
 import { SkeletonCard } from "@/components/employee/SkeletonCard";
 import { ChangePasswordForm } from "@/components/employee/ChangePasswordForm";
+import { useInternshipStatus } from "@/components/employee/InternshipStatusContext";
 import {
   Lock,
   Bell,
@@ -62,6 +63,7 @@ function ToggleSwitch({
 }
 
 export default function EmployeeSettingsPage() {
+  const { isInternshipCompleted } = useInternshipStatus();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -280,6 +282,7 @@ export default function EmployeeSettingsPage() {
 
             <div className="pt-3 flex justify-end">
               <EpButton
+            disabled={isInternshipCompleted}
                 size="sm"
                 variant="primary"
                 onClick={handleSavePreferences}

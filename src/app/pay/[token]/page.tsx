@@ -73,8 +73,10 @@ export default function BrandedPaymentPortalPage({
   const [payerPhone, setPayerPhone] = useState("");
   const [payerEmail, setPayerEmail] = useState("");
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [paymentFailed, setPaymentFailed] = useState(false);
   const [gatewayNotice, setGatewayNotice] = useState<string | null>(null);
   const [initiatingCheckout, setInitiatingCheckout] = useState(false);
+  const [verifyingPayment, setVerifyingPayment] = useState(false);
   const [invoiceEmailStatus, setInvoiceEmailStatus] = useState<{
     sent?: boolean;
     provider?: string;
@@ -93,7 +95,9 @@ export default function BrandedPaymentPortalPage({
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch(getClientApiUrl(`/api/v1/public/pay/${token}`));
+      const res = await fetch(getClientApiUrl(`/api/v1/public/pay/${token}`), {
+        cache: "no-store",
+      });
       const json = await res.json();
 
       if (!res.ok || !json.success) {
@@ -158,6 +162,7 @@ export default function BrandedPaymentPortalPage({
   const handleProceedToRazorpay = async (e: React.FormEvent) => {
     e.preventDefault();
     setCheckoutError(null);
+    setPaymentFailed(false);
     setGatewayNotice(null);
 
     const cleanPhone = payerPhone.trim();
@@ -216,11 +221,18 @@ export default function BrandedPaymentPortalPage({
           contact: cleanPhone,
         },
         theme: { color: "#e8a064" },
+        modal: {
+          ondismiss: () => {
+            setPaymentFailed(true);
+            setCheckoutError("Payment was cancelled before completion. No invoice was generated. You can retry anytime.");
+          },
+        },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
+          setVerifyingPayment(true);
           try {
             const verifyRes = await fetch(
               getClientApiUrl(`/api/v1/public/pay/${token}/verify-razorpay`),
@@ -239,14 +251,25 @@ export default function BrandedPaymentPortalPage({
               provider: verifyJson.invoiceEmailProvider,
               error: verifyJson.invoiceEmailError,
             });
+            setPaymentFailed(false);
+            setCheckoutError(null);
             await fetchPaymentDetails();
           } catch (verifyErr: any) {
+            setPaymentFailed(true);
             setCheckoutError(verifyErr?.message || "Payment verification failed.");
+          } finally {
+            setVerifyingPayment(false);
           }
         },
       });
+      rzp.on("payment.failed", (resp: any) => {
+        const desc = resp?.error?.description || resp?.error?.reason || "Payment failed at Razorpay.";
+        setPaymentFailed(true);
+        setCheckoutError(`${desc} No invoice was generated. Please retry payment.`);
+      });
       rzp.open();
     } catch (err: any) {
+      setPaymentFailed(true);
       setCheckoutError(err?.message || "Failed to initiate Razorpay payment.");
     } finally {
       setInitiatingCheckout(false);
@@ -588,10 +611,15 @@ export default function BrandedPaymentPortalPage({
 
                 <button
                   type="submit"
-                  disabled={initiatingCheckout}
+                  disabled={initiatingCheckout || verifyingPayment}
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-[#e8a064] text-zinc-950 hover:bg-[#d69055] transition-all shadow-lg shadow-[#e8a064]/20 disabled:opacity-50 cursor-pointer"
                 >
-                  {initiatingCheckout ? (
+                  {verifyingPayment ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Verifying Payment &amp; Generating Invoice...</span>
+                    </>
+                  ) : initiatingCheckout ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
                       <span>Preparing Razorpay Checkout...</span>
@@ -599,7 +627,7 @@ export default function BrandedPaymentPortalPage({
                   ) : (
                     <>
                       <CreditCard className="w-4 h-4" />
-                      <span>Proceed to Razorpay Payment</span>
+                      <span>{paymentFailed ? "Retry Payment via Razorpay" : "Proceed to Razorpay Payment"}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

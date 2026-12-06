@@ -22,6 +22,7 @@ export default async function EmployeeLayout({
   children: React.ReactNode;
 }) {
   let isInactive = false;
+  let isInternshipCompleted = false;
 
   try {
     const cookieStore = await cookies();
@@ -43,6 +44,9 @@ export default async function EmployeeLayout({
           if (data.authenticated && data.user) {
             if (data.user.status === "INACTIVE" || data.user.status === "SUSPENDED") {
               isInactive = true;
+            }
+            if (data.user.status === "COMPLETED" || data.user.internshipCompleted) {
+              isInternshipCompleted = true;
             }
           }
         }
@@ -76,5 +80,9 @@ export default async function EmployeeLayout({
     );
   }
 
-  return <EmployeePortalClient>{children}</EmployeePortalClient>;
+  return (
+    <EmployeePortalClient initialInternshipCompleted={isInternshipCompleted}>
+      {children}
+    </EmployeePortalClient>
+  );
 }

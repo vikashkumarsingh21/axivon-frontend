@@ -4,6 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, Clock, Calendar, ArrowRight, Sparkles, BookOpen } from "lucide-react";
+import { ScrollRevealBlock } from "@/components/blog/BlogScrollExperience";
 
 export interface PublicArticleSummary {
   id: string;
@@ -137,11 +138,11 @@ export default function PublicBlogIndexClient({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPosts.map((post) => (
+            {filteredPosts.map((post, idx) => (
+              <ScrollRevealBlock key={post.id || post.slug} delayMs={(idx % 3) * 60} className="flex">
               <Link
-                key={post.id || post.slug}
                 href={`/blog/${post.slug}`}
-                className="group flex flex-col rounded-2xl bg-[#111215] border border-white/[0.07] hover:border-white/20 transition-all duration-200 overflow-hidden"
+                className="group flex flex-col w-full rounded-2xl bg-[#111215] border border-white/[0.07] hover:border-white/20 transition-all duration-200 overflow-hidden"
               >
                 {/* Cover Image / Fallback Graphic */}
                 <div className="relative aspect-video w-full bg-[#0B0C0F] overflow-hidden border-b border-white/[0.06]">
@@ -204,9 +205,36 @@ export default function PublicBlogIndexClient({
                   </div>
                 </div>
               </Link>
+              </ScrollRevealBlock>
             ))}
           </div>
         )}
+
+        {/* Matte Conversion Strip */}
+        <div className="p-6 sm:p-8 rounded-2xl bg-[#111215] border border-white/[0.07] flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-2xl">
+            <h2 className="text-lg sm:text-xl font-bold text-white">
+              Need Production Software, AI, or Cloud Engineering?
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+              Explore our engineering capabilities or request a scoped architecture &amp; cost proposal for your team.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              href="/services"
+              className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-white transition-colors"
+            >
+              Explore Services
+            </Link>
+            <Link
+              href="/contact"
+              className="px-5 py-2.5 rounded-xl bg-[#e8a064] hover:bg-[#d69055] text-xs font-semibold text-[#0B0C0F] transition-colors"
+            >
+              Start a Project
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/employee/PageHeader";
 import { EpButton } from "@/components/employee/EpButton";
 import { SkeletonCard } from "@/components/employee/SkeletonCard";
 import { useAppMode } from "@/features/app-mode/useAppMode";
+import { useInternshipStatus } from "@/components/employee/InternshipStatusContext";
 import { MobileEmployeeNotifications } from "@/components/mobile/employee/MobileEmployeeNotifications";
 import {
   Bell,
@@ -31,6 +32,7 @@ interface NotificationItem {
 
 export default function NotificationsPage() {
   const { isAppMode } = useAppMode();
+  const { isInternshipCompleted } = useInternshipStatus();
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [markingAll, setMarkingAll] = useState(false);
@@ -176,6 +178,7 @@ export default function NotificationsPage() {
           <div className="flex flex-wrap items-center gap-2">
             {unreadCount > 0 && (
               <EpButton
+            disabled={isInternshipCompleted}
                 size="sm"
                 variant="primary"
                 onClick={markAllAsRead}
@@ -189,6 +192,7 @@ export default function NotificationsPage() {
 
             {hasReadItems && (
               <EpButton
+            disabled={isInternshipCompleted}
                 size="sm"
                 variant="secondary"
                 onClick={clearAllRead}
@@ -318,6 +322,7 @@ export default function NotificationsPage() {
                     <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                       {!n.isRead && (
                         <EpButton
+            disabled={isInternshipCompleted}
                           size="sm"
                           variant="secondary"
                           onClick={() => markRead(n.id)}

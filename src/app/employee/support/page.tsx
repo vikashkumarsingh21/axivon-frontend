@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/employee/PageHeader";
 import { EpButton } from "@/components/employee/EpButton";
 import { StatusBadge } from "@/components/employee/StatusBadge";
 import { SkeletonCard } from "@/components/employee/SkeletonCard";
+import { useInternshipStatus } from "@/components/employee/InternshipStatusContext";
 import {
   HelpCircle,
   ShieldAlert,
@@ -105,6 +106,7 @@ interface SupportTicket {
 }
 
 export default function SupportPage() {
+  const { isInternshipCompleted } = useInternshipStatus();
   const [activeTab, setActiveTab] = useState<"TICKETS" | "NEW_TICKET" | "FAQS">("TICKETS");
   const [activeFaqCategory, setActiveFaqCategory] = useState<string>("ALL");
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -581,6 +583,11 @@ export default function SupportPage() {
               </div>
             )}
 
+            {isInternshipCompleted ? (
+              <div className="rounded-lg border border-white/[0.07] bg-[#18191D] px-4 py-3 text-xs text-[#A1A1AA]">
+                Your internship is completed. Submitting new support tickets is disabled in read-only mode.
+              </div>
+            ) : (
             <form onSubmit={handleSubmitTicket} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -648,6 +655,7 @@ export default function SupportPage() {
                 <span>Submit Ticket</span>
               </EpButton>
             </form>
+            )}
           </div>
         </div>
       )}

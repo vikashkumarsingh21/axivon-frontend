@@ -24,6 +24,7 @@ import {
 import { generateStrongPassword, validatePasswordStrength } from "@/lib/auth/password-utils";
 import { toast } from "@/lib/notifications/toast";
 import { getErrorMessage } from "@/lib/errors/client";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface CreatePartnerLoginModalProps {
   isOpen: boolean;
@@ -126,9 +127,12 @@ export function CreatePartnerLoginModal({
         setEmailChecking(true);
         const appIdParam = application?.id ? `&applicationId=${encodeURIComponent(application.id)}` : "";
         const res = await fetch(
-          `/api/v1/admin/business-partner/applications/check-email?email=${encodeURIComponent(
-            testEmail.trim()
-          )}${appIdParam}`, { credentials: "include" }
+          getClientApiUrl(
+            `/api/v1/admin/business-partner/applications/check-email?email=${encodeURIComponent(
+              testEmail.trim()
+            )}${appIdParam}`
+          ),
+          { credentials: "include" }
         );
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || "Failed to verify email");
@@ -194,7 +198,7 @@ export function CreatePartnerLoginModal({
       const apiMode = mode === "ACTIVATION_LINK" ? "ACTIVATION_LINK" : "DIRECT_PASSWORD";
 
       const res = await fetch(
-        `/api/v1/admin/business-partner/applications/${application.id}/create-account`,
+        getClientApiUrl(`/api/v1/admin/business-partner/applications/${application.id}/create-account`),
         { credentials: "include",
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -280,7 +284,9 @@ export function CreatePartnerLoginModal({
     if (!credentials || !credentials.emailConfigured) return;
     try {
       setEmailSending(true);
-      const res = await fetch(`/api/v1/admin/brokers/${credentials.partnerId}/actions`, {
+      const res = await fetch(
+        getClientApiUrl(`/api/v1/admin/brokers/${credentials.partnerId}/actions`),
+        {
         credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },

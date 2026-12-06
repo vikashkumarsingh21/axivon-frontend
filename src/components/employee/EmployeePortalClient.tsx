@@ -8,9 +8,13 @@ import { PortalAIAssistant } from "@/components/ai/PortalAIAssistant";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { useAppMode } from "@/features/app-mode/useAppMode";
 import { useSharedPoller } from "@/features/app-mode";
+import { InternshipStatusProvider } from "./InternshipStatusContext";
+import { getClientApiUrl } from "@/lib/public-api-cache";
+import { Lock } from "lucide-react";
 
 interface EmployeePortalClientProps {
   children: React.ReactNode;
+  initialInternshipCompleted?: boolean;
 }
 
 const EMPLOYEE_ROUTE_LABELS: Record<string, string> = {
@@ -33,20 +37,29 @@ const EMPLOYEE_ROUTE_LABELS: Record<string, string> = {
   settings: "Settings",
 };
 
-export function EmployeePortalClient({ children }: EmployeePortalClientProps) {
+export function EmployeePortalClient({
+  children,
+  initialInternshipCompleted = false,
+}: EmployeePortalClientProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAppMode } = useAppMode();
   const [userName, setUserName] = useState("Employee");
   const [userEmail, setUserEmail] = useState("");
+  const [isInternshipCompleted, setIsInternshipCompleted] = useState(initialInternshipCompleted);
   const [unread, setUnread] = useState(0);
   const pathname = usePathname();
 
   useEffect(() => {
-    fetch("/api/v1/employee/me", { credentials: "include" })
+    fetch(getClientApiUrl("/api/v1/employee/me"), { credentials: "include" })
       .then((res) => res.json())
       .then((data) => {
         if (data?.user?.name) setUserName(data.user.name);
         if (data?.user?.email) setUserEmail(data.user.email);
+        if (data?.user?.status === "COMPLETED" || data?.user?.internshipCompleted) {
+          setIsInternshipCompleted(true);
+        } else if (data?.user?.status === "ACTIVE") {
+          setIsInternshipCompleted(false);
+        }
       })
       .catch(() => {});
   }, []);
@@ -102,26 +115,57 @@ export function EmployeePortalClient({ children }: EmployeePortalClientProps) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  const completionBanner = isInternshipCompleted ? (
+    <div
+      role="status"
+      aria-live="polite"
+      className="mb-5 rounded-xl border border-amber-500/25 bg-[#141518] px-4 py-3.5 text-[#F4F4F5]"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="flex items-start gap-3">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/25 bg-[#1B1914] text-amber-300">
+            <Lock className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-[#F4F4F5]">
+              Your internship is completed
+            </p>
+            <p className="text-xs text-[#A1A1AA] mt-0.5 leading-relaxed">
+              Your portal is in read-only mode. You can view your past attendance, work reports, tasks, and certificates, while creating, editing, or submitting records is disabled.
+            </p>
+          </div>
+        </div>
+        <span className="self-start sm:self-center shrink-0 rounded-md border border-amber-500/25 bg-[#1B1914] px-2.5 py-1 text-[11px] font-medium text-amber-300">
+          Read-Only Access
+        </span>
+      </div>
+    </div>
+  ) : null;
+
   // App-Mode dedicated Mobile Shell
   if (isAppMode) {
     return (
-      <div className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
-        <MobileShell
-          role="EMPLOYEE"
-          userName={userName}
-          userEmail={userEmail}
-          unreadCount={unread}
-        >
-          {children}
-        </MobileShell>
-        <PortalAIAssistant portalRole="EMPLOYEE" />
-      </div>
+      <InternshipStatusProvider isInternshipCompleted={isInternshipCompleted}>
+        <div className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
+          <MobileShell
+            role="EMPLOYEE"
+            userName={userName}
+            userEmail={userEmail}
+            unreadCount={unread}
+          >
+            {completionBanner}
+            {children}
+          </MobileShell>
+          <PortalAIAssistant portalRole="EMPLOYEE" />
+        </div>
+      </InternshipStatusProvider>
     );
   }
 
   // Desktop / Standard Browser layout: Architectural Matte Obsidian
   return (
-    <div className="flex h-screen overflow-hidden bg-[#09090B] text-[#F4F4F5] antialiased">
+    <InternshipStatusProvider isInternshipCompleted={isInternshipCompleted}>
+      <div className="flex h-screen overflow-hidden bg-[#09090B] text-[#F4F4F5] antialiased">
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
@@ -166,11 +210,13 @@ export function EmployeePortalClient({ children }: EmployeePortalClientProps) {
                 : "space-y-6 sm:space-y-8"
             }`}
           >
+            {completionBanner}
             {children}
           </div>
         </main>
       </div>
       <PortalAIAssistant portalRole="EMPLOYEE" />
     </div>
+    </InternshipStatusProvider>
   );
 }

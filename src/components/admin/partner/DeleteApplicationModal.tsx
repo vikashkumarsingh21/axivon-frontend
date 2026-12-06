@@ -13,6 +13,7 @@ import {
 import { format } from "date-fns";
 import Link from "next/link";
 import { toast } from "@/lib/notifications/toast";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface DeleteApplicationModalProps {
   isOpen: boolean;
@@ -59,7 +60,7 @@ export function DeleteApplicationModal({
       setError(null);
 
       const res = await fetch(
-        `/api/v1/admin/business-partner/applications/${application.id}`,
+        getClientApiUrl(`/api/v1/admin/business-partner/applications/${application.id}`),
         { credentials: "include",
           method: "DELETE",
           headers: { "Content-Type": "application/json" },

@@ -2,6 +2,12 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
+  StructuredBlogBuilder,
+  type StructuredSection,
+  type BlogFaqItem,
+} from "@/components/admin/StructuredBlogBuilder";
+import { getClientApiUrl } from "@/lib/public-api-cache";
+import {
   FileText,
   Search,
   Plus,
@@ -45,6 +51,10 @@ interface BlogPost {
   tags: string[];
   metaTitle?: string | null;
   metaDescription?: string | null;
+  structuredSections?: StructuredSection[] | null;
+  faqs?: BlogFaqItem[] | null;
+  ctaLabel?: string | null;
+  ctaHref?: string | null;
   readingTimeMin: number;
   status: "DRAFT" | "PUBLISHED";
   publishedAt?: string | null;
@@ -190,6 +200,10 @@ export default function AdminBlogPage() {
   const [formTags, setFormTags] = useState("");
   const [formMetaTitle, setFormMetaTitle] = useState("");
   const [formMetaDescription, setFormMetaDescription] = useState("");
+  const [formSections, setFormSections] = useState<StructuredSection[]>([]);
+  const [formFaqs, setFormFaqs] = useState<BlogFaqItem[]>([]);
+  const [formCtaLabel, setFormCtaLabel] = useState("Book a Free Engineering Consultation");
+  const [formCtaHref, setFormCtaHref] = useState("/contact");
   const [formStatus, setFormStatus] = useState<"DRAFT" | "PUBLISHED">("DRAFT");
   const [formFeaturedAffiliates, setFormFeaturedAffiliates] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -294,6 +308,10 @@ export default function AdminBlogPage() {
     setFormTags("Engineering, DevOps, Cloud");
     setFormMetaTitle("");
     setFormMetaDescription("");
+    setFormSections([{ heading: "Overview", body: "", bullets: [], note: "" }]);
+    setFormFaqs([]);
+    setFormCtaLabel("Book a Free Engineering Consultation");
+    setFormCtaHref("/contact");
     setFormStatus("DRAFT");
     setFormFeaturedAffiliates([]);
     setViewMode("editor");
@@ -311,6 +329,10 @@ export default function AdminBlogPage() {
     setFormTags((post.tags || []).join(", "));
     setFormMetaTitle(post.metaTitle || "");
     setFormMetaDescription(post.metaDescription || "");
+    setFormSections(Array.isArray(post.structuredSections) ? post.structuredSections : []);
+    setFormFaqs(Array.isArray(post.faqs) ? post.faqs : []);
+    setFormCtaLabel(post.ctaLabel || "Book a Free Engineering Consultation");
+    setFormCtaHref(post.ctaHref || "/contact");
     setFormStatus(post.status);
     setFormFeaturedAffiliates(post.featuredAffiliateIds || []);
     setViewMode("editor");
@@ -356,8 +378,11 @@ export default function AdminBlogPage() {
       showToast("Excerpt must be at least 10 characters", "error");
       return;
     }
-    if (!formContent.trim() || formContent.trim().length < 20) {
-      showToast("Content must be at least 20 characters", "error");
+    const validSections = formSections.filter((s) => s.heading.trim().length > 0);
+    const validFaqs = formFaqs.filter((f) => f.question.trim().length >= 2 && f.answer.trim().length >= 2);
+
+    if ((!formContent.trim() || formContent.trim().length < 20) && validSections.length === 0) {
+      showToast("Add at least one structured section or 20+ characters of Markdown content", "error");
       return;
     }
 
@@ -379,13 +404,17 @@ export default function AdminBlogPage() {
         tags: parsedTags,
         metaTitle: formMetaTitle.trim() || null,
         metaDescription: formMetaDescription.trim() || null,
+        structuredSections: validSections.length > 0 ? validSections : null,
+        faqs: validFaqs.length > 0 ? validFaqs : null,
+        ctaLabel: formCtaLabel.trim() || null,
+        ctaHref: formCtaHref.trim() || null,
         status: targetStatus,
         featuredAffiliateIds: formFeaturedAffiliates,
       };
 
       const url = editingPost
-        ? `/api/v1/admin/blog/${editingPost.id}`
-        : "/api/v1/admin/blog";
+        ? getClientApiUrl(`/api/v1/admin/blog/${editingPost.id}`)
+        : getClientApiUrl("/api/v1/admin/blog");
       const method = editingPost ? "PATCH" : "POST";
 
       const res = await fetch(url, {
@@ -885,6 +914,20 @@ export default function AdminBlogPage() {
                   />
                 </div>
               </div>
+
+              {/* Structured Sections, FAQs & CTA Builder */}
+              <StructuredBlogBuilder
+                sections={formSections}
+                onChangeSections={setFormSections}
+                faqs={formFaqs}
+                onChangeFaqs={setFormFaqs}
+                ctaLabel={formCtaLabel}
+                ctaHref={formCtaHref}
+                onChangeCta={(label, href) => {
+                  setFormCtaLabel(label);
+                  setFormCtaHref(href);
+                }}
+              />
 
               {/* Markdown Editor & Live Preview Panel */}
               <div className="bg-[#111215] border border-white/[0.07] rounded-2xl overflow-hidden">

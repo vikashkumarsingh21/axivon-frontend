@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import DirectShareBar from "@/components/blog/DirectShareBar";
 import ArticleMarkdownRenderer from "@/components/blog/ArticleMarkdownRenderer";
+import { ReadingProgressBar, ScrollRevealBlock } from "@/components/blog/BlogScrollExperience";
 import { BLOG_POSTS } from "@/data/blog-posts";
 import { getBackendBaseUrl } from "@/lib/api-url";
 
@@ -31,12 +32,29 @@ interface AffiliateTool {
   logoUrl?: string | null;
 }
 
+interface StructuredSection {
+  heading: string;
+  body?: string;
+  bullets?: string[];
+  note?: string | null;
+}
+
+interface BlogFaq {
+  question: string;
+  answer: string;
+}
+
 interface ArticleData {
   id: string;
   title: string;
   slug: string;
   excerpt: string;
   content: string;
+  structuredSections?: StructuredSection[] | null;
+  faqs?: BlogFaq[] | null;
+  ctaLabel?: string | null;
+  ctaHref?: string | null;
+  status?: "DRAFT" | "PUBLISHED";
   coverImage?: string | null;
   category: string;
   tags: string[];
@@ -69,6 +87,11 @@ const getArticle = cache(async function getArticle(slug: string): Promise<Articl
           slug: data.post.slug,
           excerpt: data.post.excerpt,
           content: data.post.content,
+          structuredSections: Array.isArray(data.post.structuredSections) ? data.post.structuredSections : null,
+          faqs: Array.isArray(data.post.faqs) ? data.post.faqs : null,
+          ctaLabel: data.post.ctaLabel || null,
+          ctaHref: data.post.ctaHref || null,
+          status: data.post.status === "DRAFT" ? "DRAFT" : "PUBLISHED",
           coverImage: data.post.coverImage || null,
           category: data.post.category,
           tags: data.post.tags || [],
@@ -155,8 +178,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!article) {
     return {
       title: "Article Not Found | Axivon Technologies",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
+
+  const isDraft = article.status === "DRAFT";
 
   const title = article.metaTitle || `${article.title} | Axivon Technologies`;
   const description = article.metaDescription || article.excerpt;
@@ -185,10 +214,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       images: article.coverImage ? [article.coverImage] : undefined,
     },
-    robots: {
-      index: true,
-      follow: true,
-    },
+    robots: isDraft
+      ? { index: false, follow: false }
+      : { index: true, follow: true },
   };
 }
 
@@ -242,11 +270,26 @@ export default async function PublicArticlePage({ params }: PageProps) {
     },
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://axivontech.in" },
+      { "@type": "ListItem", position: 2, name: "Blog", item: "https://axivontech.in/blog" },
+      { "@type": "ListItem", position: 3, name: article.title, item: `https://axivontech.in/blog/${article.slug}` },
+    ],
+  };
+
   return (
     <article className="min-h-screen bg-[#09090B] text-neutral-200">
+      <ReadingProgressBar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-12 pb-24 space-y-8">
@@ -313,10 +356,129 @@ export default async function PublicArticlePage({ params }: PageProps) {
         {/* Direct Social Share Bar (Client Component) */}
         <DirectShareBar title={article.title} slug={article.slug} />
 
-        {/* Main Article Content (Rendered Markdown) */}
+        {/* Main Article Content (Structured Sections or Markdown) */}
         <div className="pt-4 border-t border-white/[0.07]">
-          <ArticleMarkdownRenderer content={article.content} />
+          {article.structuredSections && article.structuredSections.length > 0 ? (
+            <div className="space-y-8">
+              {article.structuredSections.length >= 2 && (
+                <nav
+                  aria-label="Article sections"
+                  className="p-4 rounded-xl bg-[#111215] border border-white/[0.07] space-y-2"
+                >
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-neutral-400">
+                    In This Article
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {article.structuredSections.map((sec, idx) => (
+                      <a
+                        key={idx}
+                        href={`#section-${idx}`}
+                        className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] hover:border-white/20 text-xs text-neutral-300 hover:text-white transition-colors"
+                      >
+                        {sec.heading}
+                      </a>
+                    ))}
+                  </div>
+                </nav>
+              )}
+
+              {article.structuredSections.map((sec, idx) => (
+                <ScrollRevealBlock key={idx} delayMs={40}>
+                  <section id={`section-${idx}`} className="space-y-3 scroll-mt-20">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#F4F4F5] tracking-tight">
+                      {sec.heading}
+                    </h2>
+                    {sec.body && (
+                      <p className="text-sm sm:text-base text-neutral-300 leading-relaxed whitespace-pre-line">
+                        {sec.body}
+                      </p>
+                    )}
+                    {sec.bullets && sec.bullets.length > 0 && (
+                      <ul className="space-y-1.5 pl-5 list-disc text-sm sm:text-base text-neutral-300">
+                        {sec.bullets.map((b, bIdx) => (
+                          <li key={bIdx}>{b}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {sec.note && (
+                      <div className="p-4 rounded-xl bg-[#111215] border-l-2 border-[#e8a064] text-xs sm:text-sm text-neutral-300">
+                        {sec.note}
+                      </div>
+                    )}
+                  </section>
+                </ScrollRevealBlock>
+              ))}
+            </div>
+          ) : (
+            <ArticleMarkdownRenderer content={article.content} />
+          )}
         </div>
+
+        {/* Structured FAQs (AEO) */}
+        {article.faqs && article.faqs.length > 0 && (
+          <section className="pt-8 border-t border-white/[0.07] space-y-4">
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "FAQPage",
+                  mainEntity: article.faqs.map((f) => ({
+                    "@type": "Question",
+                    name: f.question,
+                    acceptedAnswer: { "@type": "Answer", text: f.answer },
+                  })),
+                }),
+              }}
+            />
+            <h2 className="text-xl font-bold text-[#F4F4F5]">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+              {article.faqs.map((f, idx) => (
+                <div key={idx} className="p-4 rounded-xl bg-[#111215] border border-white/[0.07] space-y-1.5">
+                  <h3 className="text-sm font-semibold text-white">{f.question}</h3>
+                  <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">{f.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Contextual Services & Marketing / Inquiry CTA */}
+        <section className="p-6 rounded-2xl bg-[#111215] border border-white/[0.08] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold text-white">Ready to build with Axivon Technologies?</h3>
+              <p className="text-xs text-neutral-400 mt-1">
+                Discuss your architecture, timeline, and custom software requirements with our engineering team.
+              </p>
+            </div>
+            <Link
+              href={article.ctaHref || "/contact"}
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#e8a064] hover:bg-[#d69055] text-[#0B0C0F] font-semibold text-xs whitespace-nowrap transition-colors"
+            >
+              {article.ctaLabel || "Request a Project Proposal"}
+            </Link>
+          </div>
+
+          <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-neutral-500 mr-1">Explore Services:</span>
+            <Link href="/services/web-development" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
+              Website Development
+            </Link>
+            <Link href="/services/mobile-app-development" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
+              Mobile Apps
+            </Link>
+            <Link href="/services/ai-solutions" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
+              AI &amp; ML Solutions
+            </Link>
+            <Link href="/services/custom-software-development" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
+              Custom Software
+            </Link>
+            <Link href="/services/cloud-solutions" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
+              Cloud &amp; Automation
+            </Link>
+          </div>
+        </section>
 
         {/* Embedded Recommended Tools Box (if featured affiliates attached) */}
         {article.featuredAffiliates && article.featuredAffiliates.length > 0 && (

@@ -25,6 +25,7 @@ import { SkeletonCard } from "@/components/employee/SkeletonCard";
 import { StatusBadge } from "@/components/employee/StatusBadge";
 import { EpButton } from "@/components/employee/EpButton";
 import { useAppMode } from "@/features/app-mode/useAppMode";
+import { useInternshipStatus } from "@/components/employee/InternshipStatusContext";
 import { MobileEmployeeTasks } from "@/components/mobile/employee/MobileEmployeeTasks";
 
 interface TaskComment {
@@ -56,6 +57,7 @@ interface TaskItem {
 
 export default function TasksPage() {
   const { isAppMode } = useAppMode();
+  const { isInternshipCompleted } = useInternshipStatus();
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -531,7 +533,7 @@ export default function TasksPage() {
                     <div className="flex items-center gap-2">
                       <select
                         value={t.status}
-                        disabled={isUpdating}
+                        disabled={isUpdating || isInternshipCompleted}
                         onChange={(e) => updateStatus(t.id, e.target.value)}
                         className="h-8 px-2.5 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs text-[#F4F4F5] focus:outline-hidden focus:border-white/20 cursor-pointer disabled:opacity-50"
                       >
@@ -545,7 +547,7 @@ export default function TasksPage() {
                         <EpButton
                           size="sm"
                           variant="primary"
-                          disabled={isUpdating}
+                          disabled={isUpdating || isInternshipCompleted}
                           loading={isUpdating}
                           onClick={() => updateStatus(t.id, "COMPLETED")}
                           icon={<CheckSquare className="w-3.5 h-3.5" />}
@@ -687,6 +689,7 @@ export default function TasksPage() {
                 </div>
 
                 {/* Add Comment Box */}
+                {!isInternshipCompleted && (
                 <form onSubmit={handleAddComment} className="pt-2">
                   <div className="relative">
                     <textarea
@@ -709,6 +712,7 @@ export default function TasksPage() {
                     </button>
                   </div>
                 </form>
+                )}
               </div>
             </div>
 

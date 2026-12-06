@@ -23,6 +23,7 @@ import { PageHeader } from "@/components/employee/PageHeader";
 import { EpButton } from "@/components/employee/EpButton";
 import { useAppMode } from "@/features/app-mode/useAppMode";
 import { MobileEmployeeAttendance } from "@/components/mobile/employee/MobileEmployeeAttendance";
+import { useInternshipStatus } from "@/components/employee/InternshipStatusContext";
 
 function formatMinutes(mins: number): string {
   if (mins === undefined || mins === null) return "0h 0m";
@@ -64,6 +65,7 @@ function formatDateStr(dateVal: string | Date | null | undefined): string {
 
 export default function AttendancePage() {
   const { isAppMode } = useAppMode();
+  const { isInternshipCompleted } = useInternshipStatus();
   const [today, setToday] = useState<any>(null);
   const [policy, setPolicy] = useState<any>(null);
   const [records, setRecords] = useState<any[]>([]);
@@ -294,6 +296,7 @@ export default function AttendancePage() {
         subtitle="Track daily check-ins, breaks, required hours target, and submit regularization requests."
         action={
           <EpButton
+            disabled={isInternshipCompleted}
             variant="secondary"
             size="md"
             icon={<FileCheck className="w-4 h-4 text-[#34D399]" />}
@@ -394,6 +397,7 @@ export default function AttendancePage() {
                   </div>
                 </div>
                 <EpButton
+            disabled={isInternshipCompleted}
                   variant="secondary"
                   size="sm"
                   icon={<FileCheck className="w-3.5 h-3.5 text-[#D97706]" />}
@@ -445,8 +449,9 @@ export default function AttendancePage() {
             </span>
 
             {/* Check-In Button */}
-            {!today?.checkInAt && (
+            {!isInternshipCompleted && !today?.checkInAt && (
               <EpButton
+            disabled={isInternshipCompleted}
                 variant="primary"
                 size="md"
                 loading={actionLoading}
@@ -458,7 +463,7 @@ export default function AttendancePage() {
             )}
 
             {/* Break Controls */}
-            {today?.checkInAt && !today?.checkOutAt && !today?.isOnBreak && (
+            {!isInternshipCompleted && today?.checkInAt && !today?.checkOutAt && !today?.isOnBreak && (
               <div className="flex items-center gap-2">
                 <select
                   value={breakType}
@@ -471,6 +476,7 @@ export default function AttendancePage() {
                   <option value="OTHER">Short Break</option>
                 </select>
                 <EpButton
+            disabled={isInternshipCompleted}
                   variant="secondary"
                   size="md"
                   loading={actionLoading}
@@ -483,8 +489,9 @@ export default function AttendancePage() {
             )}
 
             {/* Resume from Break */}
-            {today?.isOnBreak && (
+            {!isInternshipCompleted && today?.isOnBreak && (
               <EpButton
+            disabled={isInternshipCompleted}
                 variant="primary"
                 size="md"
                 loading={actionLoading}
@@ -496,8 +503,9 @@ export default function AttendancePage() {
             )}
 
             {/* Check-Out Button */}
-            {today?.checkInAt && !today?.checkOutAt && (
+            {!isInternshipCompleted && today?.checkInAt && !today?.checkOutAt && (
               <EpButton
+            disabled={isInternshipCompleted}
                 variant="danger"
                 size="md"
                 loading={actionLoading}
@@ -819,6 +827,7 @@ export default function AttendancePage() {
 
               <div className="pt-2 flex justify-end gap-3 border-t border-[white/[0.07]]">
                 <EpButton
+            disabled={isInternshipCompleted}
                   type="button"
                   variant="secondary"
                   size="md"
@@ -827,6 +836,7 @@ export default function AttendancePage() {
                   Cancel
                 </EpButton>
                 <EpButton
+            disabled={isInternshipCompleted}
                   type="submit"
                   variant="primary"
                   size="md"

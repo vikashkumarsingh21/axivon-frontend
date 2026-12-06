@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { AlertTriangle, Trash2, X, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "@/lib/notifications/toast";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface BulkDeleteApplicationsModalProps {
   isOpen: boolean;
@@ -43,7 +44,9 @@ export function BulkDeleteApplicationsModal({
       setSubmitting(true);
       setError(null);
 
-      const res = await fetch("/api/v1/admin/business-partner/applications/bulk-delete", {
+      const res = await fetch(
+        getClientApiUrl("/api/v1/admin/business-partner/applications/bulk-delete"),
+        {
         credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },

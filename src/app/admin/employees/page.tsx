@@ -14,7 +14,7 @@ interface Employee {
   employeeId?: string | null;
   department?: string | null;
   designation?: string | null;
-  status: "ACTIVE" | "INACTIVE" | "ARCHIVED";
+  status: "ACTIVE" | "INACTIVE" | "COMPLETED" | "ARCHIVED";
   inactiveAt?: string | null;
   requiredDailyHours?: number;
   joiningDate?: string;
@@ -54,7 +54,7 @@ export default function EmployeesPage() {
     department: "",
     designation: "",
     phone: "",
-    status: "ACTIVE" as "ACTIVE" | "INACTIVE",
+    status: "ACTIVE" as "ACTIVE" | "INACTIVE" | "COMPLETED",
     requiredDailyHours: 8,
   });
 
@@ -67,7 +67,7 @@ export default function EmployeesPage() {
     department: "",
     designation: "",
     phone: "",
-    status: "ACTIVE" as "ACTIVE" | "INACTIVE",
+    status: "ACTIVE" as "ACTIVE" | "INACTIVE" | "COMPLETED",
     requiredDailyHours: 8,
   });
 
@@ -154,7 +154,10 @@ export default function EmployeesPage() {
       department: emp.department || "",
       designation: emp.designation || "",
       phone: emp.phone || "",
-      status: emp.status === "ACTIVE" ? "ACTIVE" : "INACTIVE",
+      status:
+        emp.status === "ACTIVE" || emp.status === "COMPLETED"
+          ? emp.status
+          : "INACTIVE",
       requiredDailyHours: emp.requiredDailyHours || 8,
     });
     setFormError("");
@@ -357,6 +360,7 @@ export default function EmployeesPage() {
             >
               <option value="">All Statuses</option>
               <option value="ACTIVE">Active Only</option>
+              <option value="COMPLETED">Internship Completed</option>
               <option value="INACTIVE">Inactive Only</option>
             </select>
 
@@ -434,10 +438,12 @@ export default function EmployeesPage() {
                         className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
                           emp.status === "ACTIVE"
                             ? "bg-green-500/10 text-green-400 border border-green-500/20"
+                            : emp.status === "COMPLETED"
+                            ? "bg-amber-500/10 text-amber-300 border border-amber-500/25"
                             : "bg-gray-500/10 text-gray-400 border border-gray-500/20"
                         }`}
                       >
-                        {emp.status}
+                        {emp.status === "COMPLETED" ? "INTERNSHIP COMPLETED" : emp.status}
                       </span>
                     </td>
                     <td className="px-5 py-4 text-right">
@@ -638,11 +644,12 @@ export default function EmployeesPage() {
                   <select
                     value={addForm.status}
                     onChange={(e) =>
-                      setAddForm({ ...addForm, status: e.target.value as "ACTIVE" | "INACTIVE" })
+                      setAddForm({ ...addForm, status: e.target.value as "ACTIVE" | "INACTIVE" | "COMPLETED" })
                     }
                     className="w-full bg-[#0B0C0F] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/20"
                   >
                     <option value="ACTIVE">ACTIVE</option>
+                    <option value="COMPLETED">COMPLETED (Read-Only Intern)</option>
                     <option value="INACTIVE">INACTIVE</option>
                   </select>
                 </div>
@@ -802,11 +809,12 @@ export default function EmployeesPage() {
                   <select
                     value={editForm.status}
                     onChange={(e) =>
-                      setEditForm({ ...editForm, status: e.target.value as "ACTIVE" | "INACTIVE" })
+                      setEditForm({ ...editForm, status: e.target.value as "ACTIVE" | "INACTIVE" | "COMPLETED" })
                     }
                     className="w-full bg-[#0B0C0F] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/20"
                   >
                     <option value="ACTIVE">ACTIVE</option>
+                    <option value="COMPLETED">COMPLETED (Read-Only Intern)</option>
                     <option value="INACTIVE">INACTIVE</option>
                   </select>
                 </div>

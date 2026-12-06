@@ -18,6 +18,7 @@ import { EpButton } from "@/components/employee/EpButton";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
 import { useAppMode } from "@/features/app-mode/useAppMode";
+import { useInternshipStatus } from "@/components/employee/InternshipStatusContext";
 import { MobileEmployeeLeave } from "@/components/mobile/employee/MobileEmployeeLeave";
 
 interface LeaveRequestItem {
@@ -33,6 +34,7 @@ interface LeaveRequestItem {
 
 export default function LeavePage() {
   const { isAppMode } = useAppMode();
+  const { isInternshipCompleted } = useInternshipStatus();
   const [requests, setRequests] = useState<LeaveRequestItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -390,6 +392,11 @@ export default function LeavePage() {
           </div>
         </div>
 
+        {isInternshipCompleted ? (
+          <div className="rounded-lg border border-white/[0.07] bg-[#18191D] px-4 py-3 text-xs text-[#A1A1AA]">
+            Your internship is completed. Submitting new leave requests is disabled.
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
@@ -472,6 +479,7 @@ export default function LeavePage() {
             </EpButton>
           </div>
         </form>
+        )}
       </div>
 
       {/* Leave History Card */}

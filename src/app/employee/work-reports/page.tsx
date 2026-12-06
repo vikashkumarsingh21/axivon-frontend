@@ -23,6 +23,7 @@ import { EpButton } from "@/components/employee/EpButton";
 import { EmptyState } from "@/components/employee/EmptyState";
 import { useAppMode } from "@/features/app-mode/useAppMode";
 import { MobileEmployeeWorkReport } from "@/components/mobile/employee/MobileEmployeeWorkReport";
+import { useInternshipStatus } from "@/components/employee/InternshipStatusContext";
 
 interface WorkReportItem {
   id: string;
@@ -40,6 +41,7 @@ interface WorkReportItem {
 
 export default function ReportsPage() {
   const { isAppMode } = useAppMode();
+  const { isInternshipCompleted } = useInternshipStatus();
   const [reports, setReports] = useState<WorkReportItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -269,6 +271,11 @@ export default function ReportsPage() {
           )}
         </div>
 
+        {isInternshipCompleted ? (
+          <div className="rounded-lg border border-white/[0.07] bg-[#18191D] px-4 py-3 text-xs text-[#A1A1AA]">
+            Your internship is completed. Work report submission and editing are disabled; your past reports remain available below.
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Summary and Hours Row */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 sm:gap-5">
@@ -384,6 +391,7 @@ export default function ReportsPage() {
             </div>
           </div>
         </form>
+        )}
       </div>
 
       {/* Past Reports History */}
