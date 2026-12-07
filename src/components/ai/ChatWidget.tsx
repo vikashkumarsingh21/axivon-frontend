@@ -1,9 +1,11 @@
 "use client";
 
+import { useMotionPreference } from "@/hooks/useMotionPreference";
+
 import { useEffect, useState, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Sparkles, MessageSquare, ChevronDown, RefreshCw } from "lucide-react";
 import { Message } from "./types";
 import { ChatHeader } from "./ChatHeader";
@@ -22,7 +24,7 @@ interface ChatbotConfig {
 
 export default function ChatWidget() {
   const pathname = usePathname();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useMotionPreference();
 
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -217,7 +219,7 @@ export default function ChatWidget() {
   }
 
   return (
-    <aside
+    <aside data-floating-contact
       className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[9999] flex flex-col items-end print:hidden"
       aria-label="Axivon Company Assistant"
     >

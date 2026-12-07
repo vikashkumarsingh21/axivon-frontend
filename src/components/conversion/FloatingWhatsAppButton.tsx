@@ -1,9 +1,11 @@
 "use client";
 
+import { useMotionPreference } from "@/hooks/useMotionPreference";
+
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa";
-import { m, useReducedMotion } from "framer-motion";
+import { m } from "framer-motion";
 import { isPortalOrStandaloneRoute } from "@/lib/utils";
 import { getWhatsAppUrl } from "@/config/contact";
 import { trackWhatsAppClick } from "@/lib/analytics";
@@ -21,7 +23,7 @@ import { useAppMode } from "@/features/app-mode";
 export default function FloatingWhatsAppButton() {
   const { isAppMode } = useAppMode();
   const pathname = usePathname();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useMotionPreference();
   const [isHovered, setIsHovered] = useState(false);
 
   // Suppress in App Mode, login, or portal routes
@@ -36,7 +38,7 @@ export default function FloatingWhatsAppButton() {
   };
 
   return (
-    <aside
+    <aside data-floating-contact
       className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-[9998] flex items-center print:hidden"
       aria-label="Direct WhatsApp Consultation"
     >

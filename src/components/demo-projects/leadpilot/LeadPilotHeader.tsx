@@ -226,7 +226,7 @@ export default function LeadPilotHeader({ onOpenMobileSidebar, onOpenQuickAdd }:
                             <div className="text-[11px] text-[#747A75]">{d.companyName} · Stage: {d.stage}</div>
                           </div>
                           <span className="font-semibold text-[#2F806A]">
-                            ${d.estimatedValue.toLocaleString()}
+                            ${d.estimatedValue.toLocaleString("en-US")}
                           </span>
                         </button>
                       ))}

@@ -24,38 +24,19 @@ export default async function EmployeeLayout({
   let isInactive = false;
   let isInternshipCompleted = false;
 
-  try {
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("axivon_session")?.value;
+  const sessionCookie = (await cookies()).get("axivon_session")?.value;
+  if (sessionCookie) {
+    const response = await fetch(`${getBackendBaseUrl()}/api/v1/auth/session`, {
+      headers: { Authorization: `Bearer ${sessionCookie}` },
+      cache: "no-store",
+    }).catch(() => null);
 
-    if (sessionCookie) {
-      try {
-        const backendUrl = getBackendBaseUrl();
-        const res = await fetch(`${backendUrl}/api/v1/auth/session`, { credentials: "include",
-          headers: {
-            Cookie: `axivon_session=${sessionCookie}`,
-            Authorization: `Bearer ${sessionCookie}`,
-          },
-          cache: "no-store",
-        }).catch(() => null);
-
-        if (res && res.ok) {
-          const data = await res.json();
-          if (data.authenticated && data.user) {
-            if (data.user.status === "INACTIVE" || data.user.status === "SUSPENDED") {
-              isInactive = true;
-            }
-            if (data.user.status === "COMPLETED" || data.user.internshipCompleted) {
-              isInternshipCompleted = true;
-            }
-          }
-        }
-      } catch {
-        // Defensive catch
-      }
+    if (response?.ok || response?.status === 403) {
+      const session = await response.json().catch(() => null);
+      const status = session?.accountStatus ?? session?.user?.status;
+      isInactive = status === "INACTIVE" || status === "SUSPENDED";
+      isInternshipCompleted = status === "COMPLETED" || session?.user?.internshipCompleted === true;
     }
-  } catch (error) {
-    console.warn("[EmployeeLayout Warning]:", error);
   }
 
   if (isInactive) {

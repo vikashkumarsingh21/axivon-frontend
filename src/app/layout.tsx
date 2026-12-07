@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 
+import { isPortalOrStandaloneRoute } from "@/lib/utils";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import OrganizationSchema from "@/components/seo/OrganizationSchema";
@@ -142,25 +143,26 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [careersEnabled, seo, reqHeaders] = await Promise.all([
-    isCareersPageEnabled(),
-    getSeoSettings(),
-    headers(),
-  ]);
+  const reqHeaders = await headers();
   const appModeActive = isAppModeEnvEnabled();
   const isApp = appModeActive && (reqHeaders.get("x-axivon-app") === "1" || reqHeaders.get("x-app-mode") === "true");
   const isAppOrPortal =
     isApp ||
     reqHeaders.get("x-is-app-or-portal") === "1" ||
     reqHeaders.get("x-axivon-pathname")?.startsWith("/app");
+  const [careersEnabled, seo] = await Promise.all([
+    isAppOrPortal ? false : isCareersPageEnabled(),
+    isAppOrPortal ? null : getSeoSettings(),
+  ]);
 
+  const publicSite = !isAppOrPortal && !isPortalOrStandaloneRoute(reqHeaders.get("x-axivon-pathname"));
   return (
     <html
       lang="en"
       data-app={isApp ? "true" : undefined}
       className={`${inter.variable} ${manrope.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-screen flex flex-col bg-[#0B0D10] text-[#F3F5F7]">
+      <body data-public-site={publicSite || undefined} className="min-h-screen flex flex-col bg-[#0B0D10] text-[#F3F5F7]">
         {appModeActive && <AppModeInit />}
         {!isApp && <PortalAppPromptWrapper />}
         <ToastProvider />
@@ -171,9 +173,10 @@ export default async function RootLayout({
         {!isAppOrPortal && <LocalBusinessSchema />}
         {!isAppOrPortal && <WebSiteSchema />}
         <MotionProvider>
+          <a href="#page-content" className="skip-content">Skip to content</a>
           {!isAppOrPortal && <Navbar careersEnabled={careersEnabled} />}
 
-          <main className="flex-1 w-full min-w-0">
+          <main id="page-content" tabIndex={-1} className="flex-1 w-full min-w-0">
             {children}
           </main>
 
@@ -183,7 +186,7 @@ export default async function RootLayout({
           {!isAppOrPortal && <CookieConsentBanner />}
           {!isAppOrPortal && <CookieSettingsButton />}
         </MotionProvider>
-        {!isAppOrPortal && <GoogleAnalytics measurementId={seo.gaMeasurementId} />}
+        {seo && <GoogleAnalytics measurementId={seo.gaMeasurementId} />}
       </body>
     </html>
   );

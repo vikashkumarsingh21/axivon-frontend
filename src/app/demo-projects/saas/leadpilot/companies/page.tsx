@@ -138,7 +138,7 @@ export default function LeadPilotCompaniesPage() {
                     <div className="flex items-center gap-2">
                       <DollarSign className="h-3.5 w-3.5 text-[#2F806A]" />
                       <span className="font-semibold text-[#2F806A]">
-                        ${totalDealValue.toLocaleString()} active deal exposure
+                        ${totalDealValue.toLocaleString("en-US")} active deal exposure
                       </span>
                     </div>
                   </div>

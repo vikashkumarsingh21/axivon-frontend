@@ -119,7 +119,7 @@ export default function LeadPilotReportsPage() {
         <div className="bg-white p-5 rounded-2xl border border-[#E3E6E1] shadow-2xs">
           <div className="text-xs font-semibold text-[#747A75]">Total Closed Bookings</div>
           <div className="mt-2 text-2xl font-extrabold text-[#2F806A]">
-            ${wonRevenue.toLocaleString()}
+            ${wonRevenue.toLocaleString("en-US")}
           </div>
           <div className="mt-1 text-[11px] text-[#747A75]">Across executed contracts</div>
         </div>
@@ -127,7 +127,7 @@ export default function LeadPilotReportsPage() {
         <div className="bg-white p-5 rounded-2xl border border-[#E3E6E1] shadow-2xs">
           <div className="text-xs font-semibold text-[#747A75]">Active Pipeline Exposure</div>
           <div className="mt-2 text-2xl font-extrabold text-[#252925]">
-            ${pipelineValue.toLocaleString()}
+            ${pipelineValue.toLocaleString("en-US")}
           </div>
           <div className="mt-1 text-[11px] text-[#747A75]">Open deals in negotiation/proposal</div>
         </div>
@@ -139,7 +139,7 @@ export default function LeadPilotReportsPage() {
             {deals.length > 0
               ? Math.round(
                   deals.reduce((s, d) => s + d.estimatedValue, 0) / deals.length
-                ).toLocaleString()
+                ).toLocaleString("en-US")
               : 0}
           </div>
           <div className="mt-1 text-[11px] text-[#747A75]">Calculated across all deals</div>

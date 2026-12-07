@@ -1,5 +1,6 @@
 import { HIRING_PROCESS_STAGES, CANDIDATE_FAQS, WHY_WORK_PILLARS, CAREERS_PAGE_STATS } from "@/data/careers";
 import { getBackendBaseUrl } from "@/lib/api-url";
+import { cache } from "react";
 
 const DEFAULT_SETTINGS = {
   id: "default",
@@ -47,40 +48,30 @@ function getApiUrl(): string {
 }
 
 let cachedCareersEnabled: { value: boolean; expiresAt: number } | null = null;
-let inFlightCareersCheck: Promise<boolean> | null = null;
 
 /**
  * Check whether the public careers page is enabled by administrators.
  * Cached in-memory for 60s per Worker isolate with a short timeout to keep SSR fast.
  */
-export async function isCareersPageEnabled(): Promise<boolean> {
+export const isCareersPageEnabled = cache(async (): Promise<boolean> => {
   const now = Date.now();
   if (cachedCareersEnabled && cachedCareersEnabled.expiresAt > now) {
     return cachedCareersEnabled.value;
   }
-  if (inFlightCareersCheck) {
-    return inFlightCareersCheck;
+  try {
+    const res = await fetch(`${getApiUrl()}/api/v1/public/careers/settings`, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!res.ok) throw new Error(`Careers settings returned HTTP ${res.status}`);
+    const enabled = Boolean((await res.json())?.setting?.careersPageEnabled);
+    cachedCareersEnabled = { value: enabled, expiresAt: Date.now() + 60_000 };
+    return enabled;
+  } catch {
+    cachedCareersEnabled = { value: false, expiresAt: Date.now() + 15_000 };
+    return false;
   }
-
-  inFlightCareersCheck = (async () => {
-    try {
-      const res = await fetch(`${getApiUrl()}/api/v1/public/careers/settings`, {
-        next: { revalidate: 60 },
-        signal: AbortSignal.timeout(2000),
-      });
-      const enabled = res.ok ? Boolean((await res.json())?.setting?.careersPageEnabled) : false;
-      cachedCareersEnabled = { value: enabled, expiresAt: Date.now() + 60_000 };
-      return enabled;
-    } catch {
-      cachedCareersEnabled = { value: false, expiresAt: Date.now() + 15_000 };
-      return false;
-    } finally {
-      inFlightCareersCheck = null;
-    }
-  })();
-
-  return inFlightCareersCheck;
-}
+});
 
 /**
  * Fetch all published, eligible jobs for the public careers page.

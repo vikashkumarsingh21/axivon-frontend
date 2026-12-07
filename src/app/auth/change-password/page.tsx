@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, Lock, Eye, EyeOff, Check, X, ArrowRight, Loader2, LogOut } from "lucide-react";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export default function ChangePasswordPage() {
   const router = useRouter();
@@ -81,7 +82,7 @@ export default function ChangePasswordPage() {
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/v1/auth/logout", { credentials: "include", method: "POST" });
+      await fetch(getClientApiUrl("/api/v1/auth/logout"), { credentials: "include", method: "POST" });
     } finally {
       window.location.href = "/login";
     }

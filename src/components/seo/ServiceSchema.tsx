@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 interface ServiceSchemaProps {
   name: string;
   description: string;
@@ -38,7 +39,7 @@ export default function ServiceSchema({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(schema),
+        __html: serializeJsonLd(schema),
       }}
     />
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useMotionPreference } from "@/hooks/useMotionPreference";
+
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,7 +9,6 @@ import { usePathname } from "next/navigation";
 import {
   AnimatePresence,
   m,
-  useReducedMotion,
   type Variants,
 } from "framer-motion";
 import { ChevronDown, Briefcase, Sparkles, ArrowRight } from "lucide-react";
@@ -69,7 +70,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
   const [hovered, setHovered] = useState<string | null>(null);
   const [portfolioOpen, setPortfolioOpen] = useState(false);
   const [mobilePortfolioOpen, setMobilePortfolioOpen] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useMotionPreference();
   const pathname = usePathname();
   const portfolioContainerRef = useRef<HTMLLIElement>(null);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -94,18 +95,30 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const drawer = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      document.body.style.touchAction = "none";
-    } else {
-      document.body.style.overflow = "";
-      document.body.style.touchAction = "";
-    }
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const closeOnDesktop = () => { if (desktop.matches) setIsOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    const panel = drawer.current;
+    panel?.querySelector<HTMLButtonElement>('button[aria-label="Close menu"]')?.focus();
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !panel) return;
+      const elements = Array.from(panel.querySelectorAll<HTMLElement>("a[href],button:not([disabled])")).filter(el => el.getClientRects().length);
+      const first = elements[0], last = elements.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    panel?.addEventListener("keydown", trapFocus);
     return () => {
-      document.body.style.overflow = "";
-      document.body.style.touchAction = "";
+      desktop.removeEventListener("change", closeOnDesktop);
+      panel?.removeEventListener("keydown", trapFocus);
+      document.body.style.overflow = previousOverflow;
+      if (!desktop.matches) menuButton.current?.focus({preventScroll:true});
     };
   }, [isOpen]);
 
@@ -189,7 +202,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
       }`}
     >
       <div className="scroll-progress-bar" aria-hidden="true" />
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-10">
+      <nav className="mx-auto flex max-w-[90rem] items-center justify-between px-4 py-3 sm:px-6 lg:px-10">
         {/* ── Logo ──────────────────────────────────────────────── */}
         <Link
           href="/"
@@ -208,7 +221,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
 
         {/* ── Desktop Navigation ─────────────────────────────────── */}
         <ul
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-1 xl:flex"
           onMouseLeave={() => {
             if (!portfolioOpen) setHovered(null);
           }}
@@ -349,7 +362,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
               >
                 <Link
                   href={link.href}
-                  className={`relative z-10 block rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 ${
+                  className={`relative z-10 block whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 ${
                     isActive(link.href)
                       ? "text-[#F3F5F7] font-semibold"
                       : "text-[#A7B0BC] hover:text-[#F3F5F7]"
@@ -374,10 +387,17 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
         </ul>
 
         {/* ── Desktop Actions ────────────────────────────────────── */}
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+          <Link
+            href="/download"
+            className="hidden items-center gap-1.5 rounded-full border border-[#262626] bg-[#141414] px-3.5 py-2 text-xs font-medium text-[#D4D4D8] transition-colors hover:border-[#e8a064]/50 hover:text-[#F3F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:inline-flex"
+          >
+            Download App
+          </Link>
+
           <Link
             href="/login"
-            className="hidden items-center gap-1.5 rounded-full border border-transparent px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B0BC] transition-all hover:border-[#262626] hover:bg-[#141414] hover:text-[#F3F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 lg:inline-flex"
+            className="hidden items-center gap-1.5 rounded-full border border-transparent px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B0BC] transition-all hover:border-[#262626] hover:bg-[#141414] hover:text-[#F3F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:inline-flex"
           >
             Login
           </Link>
@@ -387,7 +407,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
             onClick={() => trackCtaClick("Get Free Quote", "header_desktop")}
             whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-            className="hidden rounded-full bg-[#e8a064] px-5 py-2.5 text-sm font-semibold tracking-tight text-[#0f0f0f] shadow-[0_4px_16px_rgba(232,160,100,0.25)] transition-colors hover:bg-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 lg:inline-flex"
+            className="hidden rounded-full bg-[#e8a064] px-5 py-2.5 text-sm font-semibold tracking-tight text-[#0f0f0f] shadow-[0_4px_16px_rgba(232,160,100,0.25)] transition-colors hover:bg-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:inline-flex"
           >
             Get Free Quote
           </m.a>
@@ -396,7 +416,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
           <Link
             href="/contact#contact-form"
             onClick={() => trackCtaClick("Get Quote", "header_mobile")}
-            className="inline-flex lg:hidden items-center justify-center rounded-full bg-[#e8a064] px-3.5 py-2 text-xs font-bold tracking-tight text-[#0f0f0f] shadow-[0_2px_12px_rgba(232,160,100,0.25)] hover:bg-[#f0b07a] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/50 whitespace-nowrap min-h-[40px] sm:min-h-[44px]"
+            className="inline-flex xl:hidden items-center justify-center rounded-full bg-[#e8a064] px-3.5 py-2 text-xs font-bold tracking-tight text-[#0f0f0f] shadow-[0_2px_12px_rgba(232,160,100,0.25)] hover:bg-[#f0b07a] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/50 whitespace-nowrap min-h-[40px] sm:min-h-[44px]"
             aria-label="Get Free Project Quote"
           >
             Get Quote
@@ -407,9 +427,10 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
             type="button"
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
+            ref={menuButton}
             aria-controls="mobile-menu"
             onClick={() => setIsOpen((v) => !v)}
-            className="relative z-[60] flex h-11 w-11 items-center justify-center rounded-full border border-[#262626] bg-[#141414] text-[#a1a1aa] shadow-sm hover:bg-[#1c1c1e] hover:text-[#f4f4f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 lg:hidden"
+            className="relative z-[60] flex h-11 w-11 items-center justify-center rounded-full border border-[#262626] bg-[#141414] text-[#a1a1aa] shadow-sm hover:bg-[#1c1c1e] hover:text-[#f4f4f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:hidden"
           >
             <span className="relative flex h-3.5 w-4 flex-col justify-between">
               <m.span
@@ -440,13 +461,15 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
           <m.div
             key="mobile-menu"
             id="mobile-menu"
-            role="navigation"
+            ref={drawer}
+            aria-modal="true"
+            role="dialog"
             aria-label="Mobile navigation"
             initial="closed"
             animate="open"
             exit="closed"
             variants={overlayVariants}
-            className="fixed inset-0 top-0 z-50 flex flex-col bg-[#0f0f0f] lg:hidden overflow-y-auto"
+            className="fixed inset-0 top-0 z-[70] overscroll-contain flex flex-col bg-[#0f0f0f] xl:hidden overflow-y-auto"
             style={{ height: "100dvh" }}
           >
             {/* Subtle ambient glow */}
@@ -604,6 +627,13 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                   className="flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-6 py-4 text-base font-semibold text-[#0f0f0f] shadow-[0_4px_16px_rgba(232,160,100,0.25)] transition-colors hover:bg-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
                 >
                   Get Free Quote
+                </Link>
+                <Link
+                  href="/download"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center rounded-full border border-[#262626] bg-[#141414] px-6 py-3.5 text-sm font-medium text-[#e8a064] transition-colors hover:bg-[#1c1c1e] hover:text-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
+                >
+                  Download Application (APK)
                 </Link>
                 <Link
                   href="/login"

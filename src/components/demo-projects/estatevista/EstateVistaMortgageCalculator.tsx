@@ -75,7 +75,7 @@ export default function EstateVistaMortgageCalculator() {
                   Acquisition Value (Home Price)
                 </label>
                 <span className="font-serif text-2xl font-bold text-[#153D32]">
-                  ${homePrice.toLocaleString()}
+                  ${homePrice.toLocaleString("en-US")}
                 </span>
               </div>
               <input
@@ -101,7 +101,7 @@ export default function EstateVistaMortgageCalculator() {
                   Down Payment ({downPaymentPercent}%)
                 </label>
                 <span className="text-xs font-semibold text-[#626B63]">
-                  ${Math.round(downPaymentAmount).toLocaleString()} down
+                  ${Math.round(downPaymentAmount).toLocaleString("en-US")} down
                 </span>
               </div>
               <input
@@ -114,7 +114,7 @@ export default function EstateVistaMortgageCalculator() {
                 className="w-full h-2 bg-[#D5CEC1] rounded-lg appearance-none cursor-pointer accent-[#153D32]"
               />
               <div className="flex justify-between text-[10px] text-[#7B817A] mt-1 font-mono">
-                <span>10% (${Math.round(homePrice * 0.1).toLocaleString()})</span>
+                <span>10% (${Math.round(homePrice * 0.1).toLocaleString("en-US")})</span>
                 <span>20% (Standard)</span>
                 <span>50%</span>
               </div>
@@ -176,7 +176,7 @@ export default function EstateVistaMortgageCalculator() {
               Estimated Monthly Carrying Cost
             </div>
             <div className="font-serif text-3xl sm:text-4xl font-bold text-[#153D32] mb-4">
-              ${Math.round(totalMonthlyPayment).toLocaleString()}
+              ${Math.round(totalMonthlyPayment).toLocaleString("en-US")}
               <span className="text-xs font-normal text-[#626B63]"> / month</span>
             </div>
 
@@ -198,7 +198,7 @@ export default function EstateVistaMortgageCalculator() {
                   <span className="text-[#626B63]">Principal & Interest</span>
                 </div>
                 <span className="font-bold text-[#222A25]">
-                  ${Math.round(monthlyPrincipalInterest).toLocaleString()}/mo
+                  ${Math.round(monthlyPrincipalInterest).toLocaleString("en-US")}/mo
                 </span>
               </div>
 
@@ -208,7 +208,7 @@ export default function EstateVistaMortgageCalculator() {
                   <span className="text-[#626B63]">Property Taxes (est. 1.2%)</span>
                 </div>
                 <span className="font-bold text-[#222A25]">
-                  ${Math.round(monthlyPropertyTax).toLocaleString()}/mo
+                  ${Math.round(monthlyPropertyTax).toLocaleString("en-US")}/mo
                 </span>
               </div>
 
@@ -218,7 +218,7 @@ export default function EstateVistaMortgageCalculator() {
                   <span className="text-[#626B63]">Homeowners Insurance</span>
                 </div>
                 <span className="font-bold text-[#222A25]">
-                  ${Math.round(monthlyHomeInsurance).toLocaleString()}/mo
+                  ${Math.round(monthlyHomeInsurance).toLocaleString("en-US")}/mo
                 </span>
               </div>
 
@@ -228,7 +228,7 @@ export default function EstateVistaMortgageCalculator() {
                   <span className="text-[#626B63]">Estimated HOA & Reserves</span>
                 </div>
                 <span className="font-bold text-[#222A25]">
-                  ${monthlyEstimatedHOA.toLocaleString()}/mo
+                  ${monthlyEstimatedHOA.toLocaleString("en-US")}/mo
                 </span>
               </div>
             </div>
@@ -238,13 +238,13 @@ export default function EstateVistaMortgageCalculator() {
               <div className="flex justify-between">
                 <span>Loan Principal Amount:</span>
                 <span className="font-semibold text-[#222A25]">
-                  ${Math.round(loanPrincipal).toLocaleString()}
+                  ${Math.round(loanPrincipal).toLocaleString("en-US")}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Total Interest over {loanTermYears} yrs:</span>
                 <span className="font-semibold text-[#222A25]">
-                  ${Math.round(totalInterestPaid).toLocaleString()}
+                  ${Math.round(totalInterestPaid).toLocaleString("en-US")}
                 </span>
               </div>
             </div>

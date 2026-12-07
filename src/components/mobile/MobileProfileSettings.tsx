@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import Link from "next/link";
 import {
   User,
@@ -157,7 +158,7 @@ export function MobileProfileSettings({ user }: MobileProfileSettingsProps) {
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/v1/auth/logout", { credentials: "include", method: "POST" });
+      await fetch(getClientApiUrl("/api/v1/auth/logout"), { credentials: "include", method: "POST" });
     } catch {
       // Ignore
     }

@@ -36,8 +36,8 @@ export default function FoodieHubStory() {
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Editorial Photo Spread */}
           <m.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
             className="relative lg:col-span-6"
@@ -84,8 +84,8 @@ export default function FoodieHubStory() {
 
           {/* Right Column: Editorial Narrative */}
           <m.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
             className="lg:col-span-6 pt-4 lg:pt-0"

@@ -84,7 +84,7 @@ export default function ContractReviewSignPage({
       const json = await res.json();
 
       if (!res.ok || !json.success) {
-        throw new Error(json.error || "Failed to load contract agreement.");
+        throw new Error(json.message || json.error?.message || json.error || "Failed to load contract agreement.");
       }
 
       setContract(json.data);
@@ -123,10 +123,10 @@ export default function ContractReviewSignPage({
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        throw new Error(json.error || "Failed to sign contract.");
+        throw new Error(json.message || json.error?.message || json.error || "Failed to sign contract.");
       }
 
-      setSignSuccess("Contract successfully signed and recorded. Confirmation email dispatched.");
+      setSignSuccess("Contract signed and recorded.");
       fetchContract();
     } catch (err: any) {
       setError(err.message || "Signing failed.");
@@ -155,7 +155,7 @@ export default function ContractReviewSignPage({
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        throw new Error(json.error || "Upload failed.");
+        throw new Error(json.message || json.error?.message || json.error || "Upload failed.");
       }
 
       setSignSuccess("Signed contract uploaded successfully. Our team has received your copy.");
@@ -494,7 +494,7 @@ export default function ContractReviewSignPage({
                     <span>Browse Signed File</span>
                   </label>
                   <p className="text-xs text-[#525E6F] pt-2">
-                    {selectedFile ? `Selected: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(0)} KB)` : "PDF, PNG, or JPG (max 15MB)"}
+                    {selectedFile ? `Selected: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(0)} KB)` : "PDF, PNG, or JPG (max 5MB)"}
                   </p>
                 </div>
 

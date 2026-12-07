@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 import { SITE_URL, SITE_NAME } from "@/lib/seo/config";
 
 export default function WebSiteSchema() {
@@ -5,7 +6,7 @@ export default function WebSiteSchema() {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
+        __html: serializeJsonLd({
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: SITE_NAME,

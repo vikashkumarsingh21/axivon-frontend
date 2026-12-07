@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import * as m from "framer-motion/m";
@@ -363,7 +364,7 @@ function SidebarInner({ pathname, onClose }: SidebarInnerProps) {
 
       {/* Clean Bottom Sign Out Row */}
       <div className="p-3 border-t border-white/[0.07] bg-[#09090B]/40 shrink-0">
-        <form action="/api/v1/auth/logout" method="POST">
+        <SignOutForm>
           <button
             type="submit"
             className="group w-full flex items-center justify-between px-3 py-2 rounded-lg text-neutral-400 hover:text-[#F4F4F5] hover:bg-[#18191D] border border-transparent hover:border-white/[0.07] transition-colors text-xs font-medium cursor-pointer"
@@ -373,7 +374,7 @@ function SidebarInner({ pathname, onClose }: SidebarInnerProps) {
               <span>Sign Out</span>
             </span>
           </button>
-        </form>
+        </SignOutForm>
       </div>
     </div>
   );

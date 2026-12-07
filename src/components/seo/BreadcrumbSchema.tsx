@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 interface BreadcrumbItem {
   name: string;
   url: string;
@@ -25,7 +26,7 @@ export default function BreadcrumbSchema({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(schema),
+        __html: serializeJsonLd(schema),
       }}
     />
   );

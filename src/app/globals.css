@@ -850,3 +850,41 @@ input:-webkit-autofill:active {
     scroll-behavior: auto !important;
   }
 }
+/* Public marketing shell. The portals and interactive demos own their palettes. */
+.skip-content { position:fixed; z-index:1000; top:8px; left:12px; padding:.7rem 1rem; border-radius:.5rem; background:white; color:#151915; transform:translateY(-160%); }
+.skip-content:focus { transform:none; }
+[data-public-site] :where(a,button,summary,input,textarea,select):focus-visible { outline:3px solid #3589cb; outline-offset:3px; }
+[data-public-site] main :where(h1,h2,h3) { scroll-margin-top:6rem; overflow-wrap:break-word; }
+[data-public-site] .section-heading h2 { font-size:clamp(1.9rem,3.7vw,3.25rem); letter-spacing:-.045em; line-height:1.08; }
+[data-public-site] .section-heading p { max-width:62ch; }
+.public-hero { --paper:#f6f3eb; --ink:#20241f; --copper:#874423; background:var(--paper); color:var(--ink); }
+.public-hero__frame { width:min(100%,87rem); margin-inline:auto; padding:clamp(2.25rem,5.1vw,5.5rem) clamp(1.25rem,5vw,5rem) clamp(1.8rem,3vw,3rem); }
+.public-hero__grid { display:grid; align-items:center; gap:clamp(1.75rem,4vw,4.5rem); }
+.public-hero__copy { min-width:0; }
+.public-hero__eyebrow { display:flex; align-items:center; gap:.75rem; margin-bottom:1.15rem; color:var(--copper); font:650 .78rem/1.5 var(--font-sans); letter-spacing:.09em; text-transform:uppercase; }
+.public-hero__eyebrow::before { content:""; flex:none; width:2rem; height:2px; background:currentColor; }
+.public-hero h1 { max-width:15ch; font-size:clamp(2.6rem,5.1vw,5.1rem); line-height:1.02; font-weight:650; letter-spacing:-.055em; }
+.public-hero h1 em { color:var(--copper); font-family:Georgia,serif; font-weight:normal; }
+.public-hero__description { max-width:58ch; margin-top:1.25rem; font-size:clamp(1rem,1.25vw,1.15rem); line-height:1.65; color:#454d43; }
+.public-hero__actions { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem 1.15rem; margin-top:1.5rem; }
+.public-action { display:inline-flex; justify-content:center; align-items:center; gap:.65rem; min-height:46px; font-size:.94rem; font-weight:650; }
+.public-action--primary { background:var(--ink); color:#fff; padding:.8rem 1.3rem; border-radius:100px; }
+.public-action--primary:hover {background:#474f43;}
+.public-action--secondary { color:var(--ink); text-decoration:underline; text-underline-offset:5px; text-decoration-color:#a29d8e; }
+.public-hero__media { position:relative; isolation:isolate; overflow:hidden; background:#363e36; aspect-ratio:1.9; border-radius:1rem; }
+.public-hero__media img,.public-hero__media video { width:100%; height:100%; object-fit:cover; }
+.public-hero__media video { position:absolute; inset:0; }
+.public-hero__play { position:absolute; left:1rem; bottom:1rem; display:flex; gap:.6rem; align-items:center; min-height:44px; padding:.6rem 1rem; border:1px solid #ffffff80; border-radius:100px; background:#151a16e8; color:white; font-size:.875rem; }
+.public-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-block:1px solid #c7c6b9; margin-top:clamp(1.8rem,3.8vw,3.5rem); }
+.public-stats > div { display:flex; flex-direction:column-reverse; justify-content:flex-end; padding:1rem .7rem; border-inline-start:1px solid #cfcec3; }
+.public-stats > div:first-child {border:0;padding-left:0;}
+.public-stats dt { font-size:.85rem; line-height:1.35; color:#505749; }
+.public-stats dd {font:650 clamp(1.45rem,2.5vw,2.25rem)/1.2 var(--font-heading);letter-spacing:-.05em;}
+.public-capabilities {display:flex;gap:.35rem 1rem;flex-wrap:wrap;margin-top:1rem;list-style:none;font-size:.82rem;color:#51594e;}
+@media(min-width:900px){.public-hero__grid{grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr)}.public-hero__media{aspect-ratio:1.09;border-radius:1.4rem}}
+@media(max-width:520px){.public-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.public-stats>div:nth-child(3){padding-left:0;border-inline:0}.public-stats>div:nth-child(n+3){border-top:1px solid #cfcec3}.public-hero__media{aspect-ratio:1.65}}
+@media(prefers-reduced-motion:reduce){.public-hero *, .reveal-on-scroll {animation:none!important;transition:none!important;}}
+
+/* Keep floating contact controls clear of active navigation and privacy choices. */
+body:has([data-cookie-banner], [aria-modal="true"]) [data-floating-contact] { display: none; }
+body:has(#mobile-menu[aria-modal="true"]) [data-cookie-banner] { display: none; }

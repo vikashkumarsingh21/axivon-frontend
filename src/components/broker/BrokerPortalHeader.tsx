@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import { useSharedPoller } from "@/features/app-mode";
 import { fetchCachedJson, getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 import { 
@@ -336,7 +337,7 @@ export function BrokerPortalHeader({
               </div>
 
               <div className="pt-1">
-                <form action="/api/v1/auth/logout" method="POST">
+                <SignOutForm>
                   <button
                     type="submit"
                     className="w-full flex items-center gap-2.5 px-4 py-2 text-red-400 hover:bg-red-500/10 transition-colors text-left"
@@ -344,7 +345,7 @@ export function BrokerPortalHeader({
                     <LogOut className="w-4 h-4" />
                     <span>Sign Out</span>
                   </button>
-                </form>
+                </SignOutForm>
               </div>
             </div>
           )}

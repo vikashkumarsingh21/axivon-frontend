@@ -392,7 +392,7 @@ export default function LeadPilotLeadsPage() {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right font-bold text-[#2F806A]">
-                        ${lead.estimatedValue.toLocaleString()}
+                        ${lead.estimatedValue.toLocaleString("en-US")}
                       </td>
                       <td className="py-3 px-4 text-[#252925] text-[11px]">
                         {lead.assignedOwner.split(" ")[0]}
@@ -526,7 +526,7 @@ export default function LeadPilotLeadsPage() {
 
                         <div className="mt-2.5 pt-2 border-t border-[#E3E6E1]/60 flex items-center justify-between text-[11px]">
                           <span className="font-extrabold text-[#2F806A]">
-                            ${lead.estimatedValue.toLocaleString()}
+                            ${lead.estimatedValue.toLocaleString("en-US")}
                           </span>
 
                           {/* Quick stage advance control for accessibility */}
@@ -589,7 +589,7 @@ export default function LeadPilotLeadsPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-[10px] text-[#747A75] uppercase font-semibold">Est. Deal</div>
-                  <span className="font-bold text-[#252925]">${selectedLead.estimatedValue.toLocaleString()}</span>
+                  <span className="font-bold text-[#252925]">${selectedLead.estimatedValue.toLocaleString("en-US")}</span>
                 </div>
               </div>
 

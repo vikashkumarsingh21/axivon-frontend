@@ -33,7 +33,7 @@ export default function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps)
   }, []);
 
   // Suppress third-party analytics in app mode to save low-data budget
-  if (isAppMode || !gaId || !hasConsent) {
+  if (isAppMode || !/^G-[A-Z0-9]+$/.test(gaId) || !hasConsent) {
     return null;
   }
 

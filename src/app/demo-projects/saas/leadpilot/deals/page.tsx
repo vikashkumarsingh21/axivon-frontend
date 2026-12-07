@@ -126,7 +126,7 @@ export default function LeadPilotDealsPage() {
         <div className="text-xs text-[#747A75] flex items-center gap-2">
           <span>Active Pipeline Volume:</span>
           <span className="font-extrabold text-[#2F806A] text-sm">
-            ${totalValue.toLocaleString()}
+            ${totalValue.toLocaleString("en-US")}
           </span>
         </div>
       </div>
@@ -187,7 +187,7 @@ export default function LeadPilotDealsPage() {
                         </div>
 
                         <div className="mt-2 text-xs font-extrabold text-[#2F806A]">
-                          ${deal.estimatedValue.toLocaleString()}
+                          ${deal.estimatedValue.toLocaleString("en-US")}
                         </div>
 
                         <div className="mt-2 pt-2 border-t border-[#E3E6E1]/70 flex items-center justify-between text-[10px] text-[#747A75]">
@@ -251,7 +251,7 @@ export default function LeadPilotDealsPage() {
                     </select>
                   </td>
                   <td className="py-3 px-4 text-right font-extrabold text-[#2F806A]">
-                    ${deal.estimatedValue.toLocaleString()}
+                    ${deal.estimatedValue.toLocaleString("en-US")}
                   </td>
                   <td className="py-3 px-4 text-[#747A75]">{deal.probability}%</td>
                   <td className="py-3 px-4 text-[#747A75]">{deal.expectedCloseDate}</td>

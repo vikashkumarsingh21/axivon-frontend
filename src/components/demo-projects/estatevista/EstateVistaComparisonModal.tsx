@@ -171,7 +171,7 @@ export default function EstateVistaComparisonModal({
                       <td className="py-3 px-4 font-bold text-[#7B817A]">Price / SQ FT</td>
                       {comparedProperties.map((prop) => (
                         <td key={prop.id} className="py-3 px-4 font-semibold text-[#222A25]">
-                          ${prop.pricePerSqFt.toLocaleString()}
+                          ${prop.pricePerSqFt.toLocaleString("en-US")}
                         </td>
                       ))}
                     </tr>
@@ -179,7 +179,7 @@ export default function EstateVistaComparisonModal({
                       <td className="py-3 px-4 font-bold text-[#7B817A]">Total Living Area</td>
                       {comparedProperties.map((prop) => (
                         <td key={prop.id} className="py-3 px-4 font-semibold text-[#153D32]">
-                          {prop.areaSqFt.toLocaleString()} SQ FT
+                          {prop.areaSqFt.toLocaleString("en-US")} SQ FT
                         </td>
                       ))}
                     </tr>
@@ -211,7 +211,7 @@ export default function EstateVistaComparisonModal({
                       <td className="py-3 px-4 font-bold text-[#7B817A]">Monthly HOA</td>
                       {comparedProperties.map((prop) => (
                         <td key={prop.id} className="py-3 px-4 text-[#222A25]">
-                          ${prop.hoaMonthly.toLocaleString()} / mo
+                          ${prop.hoaMonthly.toLocaleString("en-US")} / mo
                         </td>
                       ))}
                     </tr>

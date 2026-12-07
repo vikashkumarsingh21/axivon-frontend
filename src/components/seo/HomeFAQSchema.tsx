@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 import { FaqItem, DEFAULT_FAQS } from "@/lib/content/content-db";
 
 interface HomeFAQSchemaProps {
@@ -24,7 +25,7 @@ export default function HomeFAQSchema({ faqs }: HomeFAQSchemaProps) {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(faqData),
+        __html: serializeJsonLd(faqData),
       }}
     />
   );

@@ -12,7 +12,7 @@ import { Mail, Globe, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { isPortalOrStandaloneRoute } from "@/lib/utils";
 
 interface FooterLink {
@@ -31,6 +31,7 @@ const COMPANY_LINKS: FooterLink[] = [
   { label: "Careers", href: "/careers" },
   { label: "Contact", href: "/contact" },
   { label: "Business Partner", href: "/business-partner" },
+  { label: "Download Application", href: "/download" },
   { label: "Team Login", href: "/login" },
 ];
 
@@ -89,13 +90,16 @@ function FooterAccordion({
   title: string;
   children: React.ReactNode;
 }) {
+  const panelId = useId();
   const [open, setOpen] = useState(false);
   return (
     <div className="border-b border-[#262626] md:border-none">
+      <h2 className="font-heading mb-4 hidden text-xs font-semibold uppercase tracking-[0.14em] text-[#F3F5F7] md:block">{title}</h2>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="font-heading flex w-full items-center justify-between py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#F3F5F7] md:pointer-events-none md:cursor-default md:py-0 md:mb-4"
+        className="font-heading flex w-full items-center justify-between py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#F3F5F7] md:hidden"
+        aria-controls={panelId}
         aria-expanded={open}
       >
         <span>{title}</span>
@@ -106,9 +110,8 @@ function FooterAccordion({
         />
       </button>
       <div
-        className={`overflow-hidden transition-all duration-300 md:max-h-none md:opacity-100 ${
-          open ? "max-h-96 opacity-100 pb-4" : "max-h-0 opacity-0"
-        } md:block`}
+        id={panelId}
+        className={`${open ? "block pb-4" : "hidden"} md:block md:pb-0`}
       >
         {children}
       </div>
@@ -140,7 +143,7 @@ export default function Footer({ careersEnabled = false }: { careersEnabled?: bo
           {/* ── Link columns ─────────────────────────────────── */}
           <m.div
             variants={itemVariants}
-            className="mt-8 grid grid-cols-1 md:grid-cols-[1.6fr_1fr_1fr_1.2fr] md:gap-10"
+            className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] md:gap-10"
           >
             {/* Brand column */}
             <div className="mb-8 md:mb-0">
@@ -169,7 +172,7 @@ export default function Footer({ careersEnabled = false }: { careersEnabled?: bo
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.label}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-[#262626] bg-[#141414] text-[#A7B0BC] transition-colors hover:border-[#e8a064] hover:text-[#F3F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-[#262626] bg-[#141414] text-[#A7B0BC] transition-colors hover:border-[#e8a064] hover:text-[#F3F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
                     >
                       <Icon className="h-4 w-4" />
                     </a>

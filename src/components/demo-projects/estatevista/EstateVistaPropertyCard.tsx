@@ -208,7 +208,7 @@ export default function EstateVistaPropertyCard({
             </div>
             <div className="flex items-center gap-1.5">
               <Maximize2 className="h-3.5 w-3.5 text-[#153D32]" />
-              <span className="font-semibold">{property.areaSqFt.toLocaleString()} SQ FT</span>
+              <span className="font-semibold">{property.areaSqFt.toLocaleString("en-US")} SQ FT</span>
             </div>
           </div>
         </div>
@@ -221,7 +221,7 @@ export default function EstateVistaPropertyCard({
               {property.formattedPrice}
             </div>
             <div className="text-[10px] text-[#7B817A] font-medium">
-              ${property.pricePerSqFt.toLocaleString()} / SQ FT
+              ${property.pricePerSqFt.toLocaleString("en-US")} / SQ FT
             </div>
           </div>
 

@@ -225,7 +225,7 @@ export default function LeadPilotOverviewPage() {
 
                 <div className="text-right shrink-0">
                   <div className="text-sm font-extrabold text-[#2F806A]">
-                    ${deal.estimatedValue.toLocaleString()}
+                    ${deal.estimatedValue.toLocaleString("en-US")}
                   </div>
                   <div className="text-[10px] text-[#747A75]">{deal.assignedOwner.split(" ")[0]}</div>
                 </div>

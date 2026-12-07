@@ -56,7 +56,7 @@ export default function NovaCartHeader() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#1C1D1A] transition-colors hover:bg-[#E8EBE3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1D1A] md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#1C1D1A] transition-colors hover:bg-[#E8EBE3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1D1A] lg:hidden"
             aria-label={mobileMenuOpen ? "Close main navigation menu" : "Open main navigation menu"}
             aria-expanded={mobileMenuOpen}
           >
@@ -83,7 +83,7 @@ export default function NovaCartHeader() {
         </div>
 
         {/* Center: Desktop Navigation Bar */}
-        <nav aria-label="Main Store Navigation" className="hidden md:flex items-center gap-8">
+        <nav aria-label="Main Store Navigation" className="hidden lg:flex items-center gap-8">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
@@ -189,7 +189,7 @@ export default function NovaCartHeader() {
           <Link
             href="/demo-projects/ecommerce/novacart/account"
             aria-label="Demo Customer Account"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#1C1D1A] transition-colors hover:bg-[#E8EBE3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1D1A]"
+            className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full text-[#1C1D1A] transition-colors hover:bg-[#E8EBE3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1D1A]"
           >
             <User className="h-4.5 w-4.5" />
           </Link>
@@ -198,7 +198,7 @@ export default function NovaCartHeader() {
           <Link
             href="/demo-projects/ecommerce/novacart/wishlist"
             aria-label={`Wishlist (${wishlist.length} saved)`}
-            className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#1C1D1A] transition-colors hover:bg-[#E8EBE3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1D1A]"
+            className="relative hidden sm:flex h-9 w-9 items-center justify-center rounded-full text-[#1C1D1A] transition-colors hover:bg-[#E8EBE3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1D1A]"
           >
             <Heart className="h-4.5 w-4.5" />
             {isHydrated && wishlist.length > 0 && (
@@ -225,7 +225,7 @@ export default function NovaCartHeader() {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="border-t border-[#DCDDD5] bg-[#F7F7F2] px-5 py-6 md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="border-t border-[#DCDDD5] bg-[#F7F7F2] px-5 py-6 lg:hidden animate-in fade-in slide-in-from-top-2 duration-200">
           <nav className="flex flex-col gap-4">
             <div className="flex flex-col gap-2.5 border-b border-[#DCDDD5] pb-4">
               <Link

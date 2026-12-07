@@ -109,7 +109,7 @@ export default function LeadPilotCharts({ leads, deals }: LeadPilotChartsProps) 
                       <div className="bg-[#252925] text-white p-2.5 rounded-lg text-xs shadow-md">
                         <div className="font-semibold">{data.stage}</div>
                         <div className="text-[#DDA34B] font-bold">
-                          ${data.value.toLocaleString()}
+                          ${data.value.toLocaleString("en-US")}
                         </div>
                       </div>
                     );

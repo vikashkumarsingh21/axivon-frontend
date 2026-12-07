@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".open-next/**",
+    ".wrangler/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
@@ -18,6 +20,7 @@ const eslintConfig = defineConfig([
     "scripts/**",
   ]),
   {
+    files: ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
     rules: {
       // Downgrade legacy pervasive issues to warnings to pass CI
       "@typescript-eslint/no-explicit-any": "warn",

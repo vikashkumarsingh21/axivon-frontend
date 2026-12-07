@@ -95,7 +95,7 @@ export default function EstateVistaNeighborhoods({
                   <div className="flex items-center justify-between text-[11px] font-medium text-[#7B817A]">
                     <span>Avg. Price / SQ FT</span>
                     <span className="font-bold text-[#153D32]">
-                      ${guide.avgPricePerSqFt.toLocaleString()}
+                      ${guide.avgPricePerSqFt.toLocaleString("en-US")}
                     </span>
                   </div>
                 </div>

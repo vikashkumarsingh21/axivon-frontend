@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { 
@@ -236,7 +237,7 @@ export function BrokerPortalSidebar({
           )}
         </button>
 
-        <form action="/api/v1/auth/logout" method="POST">
+        <SignOutForm>
           <button
             type="submit"
             title={collapsed ? "Sign Out" : undefined}
@@ -247,7 +248,7 @@ export function BrokerPortalSidebar({
             <LogOut className="w-4 h-4 shrink-0 text-[#8B94A1] group-hover:text-red-400" />
             {!collapsed && <span>Sign Out</span>}
           </button>
-        </form>
+        </SignOutForm>
       </div>
     </div>
   );

@@ -21,8 +21,8 @@ export default function FoodieHubSpecialExperiences() {
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Private Salon Imagery */}
           <m.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
             className="relative lg:col-span-5"
@@ -63,8 +63,8 @@ export default function FoodieHubSpecialExperiences() {
 
           {/* Right Column: Curated Experiences List */}
           <m.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
             className="lg:col-span-7"

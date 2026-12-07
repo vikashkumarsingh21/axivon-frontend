@@ -266,7 +266,7 @@ export default function EstateVistaPropertyModal({
                       Living Area
                     </span>
                     <p className="font-bold text-[#222A25] text-sm mt-0.5">
-                      {property.areaSqFt.toLocaleString()} SQ FT
+                      {property.areaSqFt.toLocaleString("en-US")} SQ FT
                     </p>
                   </div>
                   <div>
@@ -282,7 +282,7 @@ export default function EstateVistaPropertyModal({
                       Price / SQ FT
                     </span>
                     <p className="font-bold text-[#222A25] text-sm mt-0.5">
-                      ${property.pricePerSqFt.toLocaleString()}
+                      ${property.pricePerSqFt.toLocaleString("en-US")}
                     </p>
                   </div>
                   <div>
@@ -352,7 +352,7 @@ export default function EstateVistaPropertyModal({
                         {currentPlan.levelName}
                       </span>
                       <span className="font-mono text-[#153D32] font-semibold">
-                        Total Level Footprint: {currentPlan.totalAreaSqFt.toLocaleString()} SQ FT
+                        Total Level Footprint: {currentPlan.totalAreaSqFt.toLocaleString("en-US")} SQ FT
                       </span>
                     </div>
 
@@ -445,7 +445,7 @@ export default function EstateVistaPropertyModal({
                       20% Down Payment
                     </span>
                     <p className="font-serif text-xl font-bold text-[#222A25] mt-1">
-                      ${Math.round(downPayment).toLocaleString()}
+                      ${Math.round(downPayment).toLocaleString("en-US")}
                     </p>
                   </div>
                   <div className="rounded-xl border border-[#153D32] bg-[#F0EDE5] p-4">
@@ -453,27 +453,27 @@ export default function EstateVistaPropertyModal({
                       Est. Total Monthly
                     </span>
                     <p className="font-serif text-xl font-bold text-[#153D32] mt-1">
-                      ${Math.round(totalMonthly).toLocaleString()} / MO
+                      ${Math.round(totalMonthly).toLocaleString("en-US")} / MO
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-2 text-xs border-t border-[#D5CEC1] pt-4">
                   <div className="flex justify-between text-[#626B63]">
-                    <span>Principal & Interest (Loan: ${Math.round(loanAmount).toLocaleString()})</span>
-                    <span className="font-bold text-[#222A25]">${Math.round(monthlyPI).toLocaleString()}</span>
+                    <span>Principal & Interest (Loan: ${Math.round(loanAmount).toLocaleString("en-US")})</span>
+                    <span className="font-bold text-[#222A25]">${Math.round(monthlyPI).toLocaleString("en-US")}</span>
                   </div>
                   <div className="flex justify-between text-[#626B63]">
                     <span>Estimated Property Taxes (1.2% annual rate)</span>
-                    <span className="font-bold text-[#222A25]">${Math.round(monthlyTax).toLocaleString()}</span>
+                    <span className="font-bold text-[#222A25]">${Math.round(monthlyTax).toLocaleString("en-US")}</span>
                   </div>
                   <div className="flex justify-between text-[#626B63]">
                     <span>Homeowners Insurance & Hazard Protection</span>
-                    <span className="font-bold text-[#222A25]">${Math.round(monthlyInsurance).toLocaleString()}</span>
+                    <span className="font-bold text-[#222A25]">${Math.round(monthlyInsurance).toLocaleString("en-US")}</span>
                   </div>
                   <div className="flex justify-between text-[#626B63]">
                     <span>Monthly HOA & Enclave Security Assessment</span>
-                    <span className="font-bold text-[#222A25]">${property.hoaMonthly.toLocaleString()}</span>
+                    <span className="font-bold text-[#222A25]">${property.hoaMonthly.toLocaleString("en-US")}</span>
                   </div>
                 </div>
               </div>

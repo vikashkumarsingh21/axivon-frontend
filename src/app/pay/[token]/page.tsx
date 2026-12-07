@@ -31,6 +31,7 @@ interface PaymentDetails {
   status: "PENDING" | "PAID" | "EXPIRED" | "CANCELLED";
   expiresAt: string;
   gateway: "RAZORPAY" | "STRIPE";
+  sandboxCheckoutEnabled?: boolean;
   gatewayLinkUrl?: string | null;
   gatewayPaymentId?: string | null;
   paidAt?: string | null;
@@ -530,7 +531,13 @@ export default function BrandedPaymentPortalPage({
               </div>
 
               {/* Payer Details -> Razorpay Checkout */}
-              <form onSubmit={handleProceedToRazorpay} className="space-y-4">
+              {payment.gateway === "STRIPE" ? (
+                payment.gatewayLinkUrl && /^https:\/\/checkout\.stripe\.com\//i.test(payment.gatewayLinkUrl)
+                  ? <a className="block rounded-xl bg-white p-4 text-center font-semibold text-black" href={payment.gatewayLinkUrl}>Pay with Stripe</a>
+                  : payment.sandboxCheckoutEnabled
+                    ? <a href={`/pay/${encodeURIComponent(payment.token)}/checkout?gateway=STRIPE`}>Open sandbox checkout</a>
+                    : <p role="status">Stripe checkout is unavailable. Please contact the billing team for a new payment link.</p>
+              ) : <form onSubmit={handleProceedToRazorpay} className="space-y-4">
                 {checkoutError && (
                   <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-300 flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
@@ -542,7 +549,7 @@ export default function BrandedPaymentPortalPage({
                   <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 space-y-2">
                     <div className="font-semibold text-amber-300">Razorpay Gateway Notice</div>
                     <p>{gatewayNotice}</p>
-                    {payment.gatewayLinkUrl && payment.gatewayLinkUrl.includes("/checkout") && (
+                    {payment.sandboxCheckoutEnabled && payment.gatewayLinkUrl && payment.gatewayLinkUrl.includes("/checkout") && (
                       <a
                         href={payment.gatewayLinkUrl}
                         className="inline-flex items-center gap-1 text-[#e8a064] underline font-medium"
@@ -643,7 +650,7 @@ export default function BrandedPaymentPortalPage({
                   <span>•</span>
                   <span>Instant Tax Invoice</span>
                 </div>
-              </form>
+              </form>}
             </div>
           </div>
         )}

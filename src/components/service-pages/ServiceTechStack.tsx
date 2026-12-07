@@ -1,5 +1,7 @@
 "use client";
 
+import { useMotionPreference } from "@/hooks/useMotionPreference";
+
 import React, {
   useRef,
   useEffect,
@@ -13,7 +15,6 @@ import {
   useSpring,
   useTransform,
   useInView,
-  useReducedMotion,
   AnimatePresence,
 } from "framer-motion";
 import {
@@ -883,7 +884,7 @@ function SectionHeader({ service, inView }: { service: ServiceData; inView: bool
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 export default function ServiceTechStack({ service }: ServiceTechStackProps) {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);

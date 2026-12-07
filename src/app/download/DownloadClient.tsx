@@ -176,6 +176,13 @@ export function DownloadClient({
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>{content.directInfo}</span>
             </div>
+
+            <div className="rounded-xl border border-white/10 bg-[#121418] px-4 py-3 text-xs text-neutral-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+              <strong className="text-white">Store Launch Notice:</strong>{" "}
+              {lang === "en"
+                ? "Direct Android APK download is available now. Google Play Store and Apple App Store releases are coming soon."
+                : "डायरेक्ट एंड्रॉयड APK डाउनलोड अभी उपलब्ध है। Google Play Store और Apple App Store वर्जन जल्द ही आ रहे हैं।"}
+            </div>
           </div>
 
           {/* QR Code & Phone Card */}

@@ -324,8 +324,8 @@ class MobileApiClient {
     logout: () =>
       this.post("/api/v1/auth/logout", {}, { skipAuthRedirect: true }),
 
-    changePassword: (data: { currentPassword: string; newPassword: string }) =>
-      this.post("/api/v1/auth/change-password", data),
+    changePassword: (data: { currentPassword: string; newPassword: string; confirmPassword?: string }) =>
+      this.post("/api/v1/auth/change-password", { ...data, confirmPassword: data.confirmPassword ?? data.newPassword }),
   };
 
   /**
@@ -338,13 +338,13 @@ class MobileApiClient {
       this.get("/api/v1/employee/attendance", params),
     
     checkIn: (payload?: { latitude?: number; longitude?: number; note?: string }) =>
-      this.post("/api/v1/employee/attendance/check-in", payload),
+      this.post("/api/v1/employee/attendance", { ...payload, action: "check-in" }),
     
     checkOut: (payload?: { latitude?: number; longitude?: number; note?: string }) =>
-      this.post("/api/v1/employee/attendance/check-out", payload),
+      this.post("/api/v1/employee/attendance", { ...payload, action: "check-out" }),
     
     toggleBreak: (payload?: { action: "START" | "END" }) =>
-      this.post("/api/v1/employee/attendance/break", payload),
+      this.post("/api/v1/employee/attendance", { action: payload?.action === "END" ? "break-end" : "break-start" }),
 
     getTasks: (params?: { status?: string; priority?: string }) =>
       this.get("/api/v1/employee/tasks", params),
@@ -356,7 +356,7 @@ class MobileApiClient {
       this.get("/api/v1/employee/work-reports", params),
 
     submitWorkReport: (data: { summary: string; tasksDone: string[]; blockers?: string; hoursSpent?: number }) =>
-      this.post("/api/v1/employee/work-reports", data),
+      this.post("/api/v1/employee/work-reports", { workPerformed: data.summary, tasksCompleted: data.tasksDone.join("\n"), challenges: data.blockers, hoursWorked: data.hoursSpent }),
 
     getLeave: () => this.get("/api/v1/employee/leave"),
 
@@ -394,7 +394,7 @@ class MobileApiClient {
       this.get("/api/v1/broker/commissions", params),
 
     requestPayout: (data: { commissionId: string; paymentMethod: "UPI" | "BANK_TRANSFER"; paymentDetails: any }) =>
-      this.post("/api/v1/broker/payouts", data),
+      this.post("/api/v1/broker/commissions/payout-request", { commissionId: data.commissionId, payoutMethod: data.paymentMethod, details: data.paymentDetails }),
 
     getContracts: () => this.get("/api/v1/broker/contracts"),
 
@@ -415,7 +415,7 @@ class MobileApiClient {
       this.get("/api/v1/manager/tasks", params),
 
     assignTask: (data: { title: string; description?: string; assigneeId: string; priority: string; dueDate?: string }) =>
-      this.post("/api/v1/manager/tasks", data),
+      this.post("/api/v1/manager/tasks", { ...data, userId: data.assigneeId }),
 
     getAttendance: (params?: { date?: string }) =>
       this.get("/api/v1/manager/attendance", params),
@@ -424,7 +424,7 @@ class MobileApiClient {
       this.get("/api/v1/manager/leave", params),
 
     reviewLeave: (leaveId: string, action: "APPROVE" | "REJECT", reviewNote?: string) =>
-      this.patch("/api/v1/manager/leave", { leaveId, action, reviewNote }),
+      this.patch("/api/v1/manager/leave", { leaveId, action, comment: reviewNote }),
 
     getWorkReports: (params?: { date?: string }) =>
       this.get("/api/v1/manager/work-reports", params),
@@ -434,7 +434,7 @@ class MobileApiClient {
    * Admin Domain
    */
   public readonly admin = {
-    getDashboard: () => this.get("/api/v1/admin/dashboard"),
+    getDashboard: () => this.get("/api/v1/admin/dashboard/summary"),
 
     getApplications: (params?: { status?: string; search?: string }) =>
       this.get("/api/v1/admin/business-partner/applications", params),
@@ -451,19 +451,19 @@ class MobileApiClient {
 
     getAttendance: () => this.get("/api/v1/admin/attendance"),
 
-    getLeads: () => this.get("/api/v1/admin/leads"),
+    getLeads: () => this.get("/api/v1/crm/leads"),
   };
 
   /**
    * Executive Domain (Founder & Co-Founder Governance)
    */
   public readonly executive = {
-    getDashboard: () => this.get("/api/v1/executive/dashboard"),
+    getDashboard: () => this.get("/api/v1/executive/dashboard/summary"),
 
     getApprovals: () => this.get("/api/v1/executive/approvals"),
 
     reviewApproval: (approvalId: string, action: "APPROVE" | "REJECT", comment?: string) =>
-      this.post(`/api/v1/executive/approvals/${approvalId}/review`, { action, comment }),
+      this.post(`/api/v1/executive/approvals/${encodeURIComponent(approvalId)}/${action === "APPROVE" ? "approve" : "reject"}`, { reason: comment }),
 
     getPeople: () => this.get("/api/v1/executive/people"),
 

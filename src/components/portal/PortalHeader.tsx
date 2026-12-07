@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import {
   Bell,
   Menu,
@@ -365,7 +366,7 @@ export function PortalHeader({
                       isMatte ? "border-white/[0.07]" : "border-[#1E2530]"
                     }`}
                   >
-                    <form action="/api/v1/auth/logout" method="POST">
+                    <SignOutForm>
                       <button
                         type="submit"
                         className={`w-full flex items-center gap-2.5 px-4 py-2 transition-colors text-left font-medium cursor-pointer ${
@@ -377,7 +378,7 @@ export function PortalHeader({
                         <LogOut className="w-4 h-4" />
                         <span>Sign Out</span>
                       </button>
-                    </form>
+                    </SignOutForm>
                   </div>
                 </div>
               </>

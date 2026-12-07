@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
@@ -167,7 +168,7 @@ export default function ManagerLayout({ children }: ManagerLayoutProps) {
 
           {/* Footer User & Logout */}
           <div className="p-4 border-t border-slate-100 bg-slate-50/50">
-            <form action="/api/v1/auth/logout" method="POST">
+            <SignOutForm>
               <button
                 type="submit"
                 className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition-colors"
@@ -175,7 +176,7 @@ export default function ManagerLayout({ children }: ManagerLayoutProps) {
                 <LogOut className="w-4 h-4 text-slate-400 group-hover:text-red-500" />
                 <span>Sign Out</span>
               </button>
-            </form>
+            </SignOutForm>
           </div>
         </div>
       </aside>

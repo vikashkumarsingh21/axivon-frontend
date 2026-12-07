@@ -51,6 +51,13 @@ interface CalendarEventItem {
 }
 
 export default function EmployeeCalendarPage() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  if (!ready) return <p role="status">Loading calendar…</p>;
+  return <EmployeeCalendar />;
+}
+
+function EmployeeCalendar() {
   const now = new Date();
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [selectedDate, setSelectedDate] = useState(() => new Date());

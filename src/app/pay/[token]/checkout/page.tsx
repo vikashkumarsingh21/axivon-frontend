@@ -24,6 +24,10 @@ export default function SandboxCheckoutPage({
         const res = await fetch(getClientApiUrl(`/api/v1/public/pay/${token}`));
         const json = await res.json();
         if (!res.ok || !json.success) throw new Error(json.error || "Failed to load payment");
+        if (!json.data?.sandboxCheckoutEnabled) {
+          router.replace(`/pay/${encodeURIComponent(token)}`);
+          return;
+        }
         setPayment(json.data);
       } catch (err: any) {
         setError(err.message);
@@ -32,7 +36,7 @@ export default function SandboxCheckoutPage({
       }
     }
     load();
-  }, [token]);
+  }, [router, token]);
 
   const handleSimulatePayment = async () => {
     try {

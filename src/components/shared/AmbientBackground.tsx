@@ -214,7 +214,7 @@ export default function AmbientBackground({
       )}
 
       {/* ── Layer B: Ultra-Lightweight Ambient Dust Particles Canvas ── */}
-      {showParticles && !shouldReduceMotion && (
+      {showParticles && (
         <canvas
           ref={canvasRef}
           className="pointer-events-none absolute inset-0 h-full w-full hidden md:block opacity-90"

@@ -59,12 +59,19 @@ export default function LogoutPage() {
 
       if (elapsed >= duration) {
         clearInterval(interval);
-        // Clean redirect to login page with logged_out notice
+        // Clean redirect to login page with logout notice
+        let refPath = "";
+        try {
+          if (typeof document !== "undefined" && document.referrer) {
+            refPath = new URL(document.referrer).pathname;
+          }
+        } catch {}
         const isApp =
           typeof navigator !== "undefined" &&
           (navigator.userAgent.includes("AxivonApp") ||
-            (typeof document !== "undefined" && document.referrer.includes("/app")));
-        const targetLogin = isApp ? "/app/login?logged_out=1" : "/login?logged_out=1";
+            refPath === "/app" ||
+            refPath.startsWith("/app/"));
+        const targetLogin = isApp ? "/app/login?logout=1" : "/login?logout=1";
 
         if (typeof window !== "undefined") {
           window.location.href = targetLogin;

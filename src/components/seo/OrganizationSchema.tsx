@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 import { SITE_URL, SITE_NAME, SHORT_NAME, DEFAULT_OG_IMAGE, SOCIAL_PROFILES, CONTACT_INFO, FOUNDED_YEAR } from "@/lib/seo/config";
 
 export default function OrganizationSchema() {
@@ -95,7 +96,7 @@ export default function OrganizationSchema() {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(schema),
+        __html: serializeJsonLd(schema),
       }}
     />
   );

@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 interface ServiceFAQItem {
   question: string;
   answer: string;
@@ -27,7 +28,7 @@ export default function ServiceFAQSchema({ faqs }: ServiceFAQSchemaProps) {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(schema),
+        __html: serializeJsonLd(schema),
       }}
     />
   );

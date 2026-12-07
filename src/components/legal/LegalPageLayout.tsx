@@ -319,9 +319,13 @@ export default function LegalPageLayout({ policy, relatedPolicies = [] }: LegalP
         )}
 
         {/* Two-Column Layout */}
+        {toc.length > 0 && <details className="mb-5 rounded-xl border border-[#39414c] px-4 lg:hidden print:hidden">
+          <summary className="cursor-pointer py-3 font-semibold">On this page</summary>
+          <nav aria-label="Policy sections" className="pb-3">{toc.map(item => <a key={item.id} href={`#${item.id}`} className="block py-2 text-sm text-[#cdd1d7]">{item.title}</a>)}</nav>
+        </details>}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Main Content Column */}
-          <div className="lg:col-span-8 bg-[#10151B] border border-[#1E2530] rounded-2xl p-6 sm:p-10 shadow-lg">
+          <div className="min-w-0 lg:col-span-8 bg-[#10151B] border border-[#1E2530] rounded-2xl p-6 sm:p-10 shadow-lg">
             <article className="prose prose-invert max-w-none">{renderContent()}</article>
 
             {/* Grievance & Contact Section */}
@@ -353,15 +357,15 @@ export default function LegalPageLayout({ policy, relatedPolicies = [] }: LegalP
           </div>
 
           {/* Sticky Sidebar Navigation (Desktop) */}
-          <aside className="lg:col-span-4 sticky top-24 space-y-6 print:hidden">
+          <aside className="min-w-0 lg:col-span-4 lg:sticky lg:top-24 space-y-6 print:hidden">
             {/* Table of contents */}
             {toc.length > 0 && (
-              <div className="bg-[#10151B] border border-[#1E2530] rounded-2xl p-5 shadow-lg">
+              <div className="hidden lg:block bg-[#10151B] border border-[#1E2530] rounded-2xl p-5 shadow-lg">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#7E8997] mb-3 flex items-center gap-2">
                   <FileText className="w-3.5 h-3.5 text-emerald-500" />
                   On This Page
                 </p>
-                <nav className="space-y-1 max-h-[380px] overflow-y-auto pr-1">
+                <nav aria-label="Policy sections" className="space-y-1 max-h-[380px] overflow-y-auto pr-1">
                   {toc.map((item) => (
                     <a
                       key={item.id}

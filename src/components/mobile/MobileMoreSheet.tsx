@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { X, ChevronRight, LogOut, Info, ShieldCheck } from "lucide-react";
 import type { MobileRole } from "./types";
 import { ROLE_CONFIGS } from "./roleConfig";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface MobileMoreSheetProps {
   role: MobileRole;
@@ -53,7 +54,7 @@ export function MobileMoreSheet({
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/v1/auth/logout", { credentials: "include", method: "POST" });
+      await fetch(getClientApiUrl("/api/v1/auth/logout"), { credentials: "include", method: "POST" });
     } catch (e) {
       // Ignore network errors on logout
     }

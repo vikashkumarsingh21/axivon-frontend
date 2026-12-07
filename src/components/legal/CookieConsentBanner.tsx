@@ -58,7 +58,7 @@ export default function CookieConsentBanner() {
   return (
     <>
       {isVisible && (
-        <aside
+        <aside data-cookie-banner
           aria-label="Cookie consent banner"
           className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-in slide-in-from-bottom-5 duration-300"
         >

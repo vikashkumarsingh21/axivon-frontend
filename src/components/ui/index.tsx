@@ -31,7 +31,7 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        "flex flex-col",
+        "section-heading reveal-on-scroll flex flex-col",
         isCenter ? "items-center text-center" : "items-start text-left",
         isCenter && "mx-auto",
         maxWidthClass,
@@ -43,7 +43,7 @@ export function SectionHeader({
           className={cn(
             "mb-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.16em] border",
             light
-              ? "border-[#e5e5e3] bg-white text-[#c47a3a]"
+              ? "border-[#dfc5ac] bg-white text-[#85451f]"
               : "border-[rgba(232,160,100,0.25)] bg-[#2a1f14] text-[#e8a064]"
           )}
         >
@@ -61,7 +61,7 @@ export function SectionHeader({
       {body && (
         <p
           className={cn(
-            "mt-4 text-sm sm:text-base lg:text-lg leading-relaxed font-light text-pretty",
+            "mt-4 text-base lg:text-lg leading-relaxed text-pretty",
             light ? "text-[#525252]" : "text-[#A7B0BC]"
           )}
         >
@@ -86,7 +86,7 @@ export function Badge({ children, className, light = false }: BadgeProps) {
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] leading-normal",
         light
-          ? "border border-[#e5e5e3] bg-white text-[#c47a3a]"
+          ? "border border-[#dfc5ac] bg-white text-[#85451f]"
           : "border border-[rgba(232,160,100,0.25)] bg-[#2a1f14] text-[#e8a064]",
         className
       )}

@@ -28,6 +28,7 @@ const hasLocalNodeModules = fs.existsSync(path.resolve(projectDir, "node_modules
 const turbopackRoot = hasLocalNodeModules ? projectDir : path.resolve(projectDir, "..");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   turbopack: {
     root: turbopackRoot,
   },
@@ -35,6 +36,8 @@ const nextConfig: NextConfig = {
   compress: true,
   productionBrowserSourceMaps: false,
   images: {
+    // The Worker has no Images binding. Serve originals without routing through /_next/image.
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
@@ -102,6 +105,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: "/api/contracts/:path*",
+        destination: `${backendUrl}/api/v1/contract-review/:path*`,
+      },
+      {
         source: "/api/v1/:path*",
         destination: `${backendUrl}/api/v1/:path*`,
       },
@@ -162,7 +169,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: `default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; media-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; font-src 'self' data: https:; connect-src 'self' ${backendUrl} https://api.axivontech.in ${mediaUrl} https://media.axivontech.in http://localhost:5000 https:; frame-src 'self' ${mediaUrl} https://media.axivontech.in https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors 'none';`,
+            value: `default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; media-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; font-src 'self' data: https:; connect-src 'self' ${backendUrl} https://api.axivontech.in ${mediaUrl} https://media.axivontech.in http://localhost:5000 https:; frame-src 'self' ${mediaUrl} https://media.axivontech.in https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors 'none';`,
           },
           {
             key: "X-Content-Type-Options",
@@ -175,10 +182,6 @@ const nextConfig: NextConfig = {
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
-          },
-          {
-            key: "X-XSS-Protection",
-            value: "1; mode=block",
           },
           {
             key: "Strict-Transport-Security",

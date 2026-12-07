@@ -1,5 +1,7 @@
 "use client";
 
+import { useMotionPreference } from "@/hooks/useMotionPreference";
+
 import React, {
   useRef,
   useEffect,
@@ -13,7 +15,6 @@ import {
   useSpring,
   useTransform,
   useInView,
-  useReducedMotion,
   AnimatePresence,
 } from "framer-motion";
 import {
@@ -826,7 +827,7 @@ function SectionHeader({
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 export default function ServiceBenefits({ service }: ServiceBenefitsProps) {
-  const prefersReducedMotion = useReducedMotion() ?? false;
+  const prefersReducedMotion = useMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const isHeaderInView = useInView(headerRef, { once: true, margin: "-80px" });

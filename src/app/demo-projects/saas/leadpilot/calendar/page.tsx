@@ -80,7 +80,7 @@ export default function LeadPilotCalendarPage() {
         map[d.expectedCloseDate].push({
           type: "deal",
           title: `Close Target: ${d.name}`,
-          subtitle: `$${d.estimatedValue.toLocaleString()} · ${d.stage}`,
+          subtitle: `$${d.estimatedValue.toLocaleString("en-US")} · ${d.stage}`,
         });
       }
     });

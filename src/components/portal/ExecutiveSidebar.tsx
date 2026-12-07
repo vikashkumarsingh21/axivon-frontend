@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { 
@@ -126,7 +127,7 @@ function SidebarInner({ pathname, onClose }: SidebarInnerProps) {
 
       {/* Footer Profile & Logout */}
       <div className="p-3.5 border-t border-[#1E2530] bg-[#0B0D10]/50">
-        <form action="/api/v1/auth/logout" method="POST">
+        <SignOutForm>
           <button
             type="submit"
             className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-[#7E8997] hover:text-red-400 hover:bg-red-500/10 hover:border-red-500/20 border border-transparent transition-all text-xs font-semibold"
@@ -134,7 +135,7 @@ function SidebarInner({ pathname, onClose }: SidebarInnerProps) {
             <LogOut className="w-4 h-4 text-[#566171] group-hover:text-red-400" />
             <span>Sign Out</span>
           </button>
-        </form>
+        </SignOutForm>
       </div>
     </div>
   );
