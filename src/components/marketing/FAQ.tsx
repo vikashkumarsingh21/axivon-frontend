@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, m, useReducedMotion, type Variants } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Plus, Minus } from "lucide-react";
 import { SectionHeader } from "@/components/ui";
 
@@ -53,21 +53,6 @@ const FAQ_ITEMS: FAQItem[] = [
   },
 ];
 
-const headerVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" as any } },
-};
-
-const listVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: "easeOut" as any } },
-};
-
 function FAQRow({
   item,
   index,
@@ -84,10 +69,10 @@ function FAQRow({
   const panelId = `faq-panel-${index}`;
 
   return (
-    <m.div variants={itemVariants} className="reveal-on-scroll">
+    <div className="reveal-on-scroll">
       <div
-        className={`bg-[#141414] border rounded-xl overflow-hidden transition-all duration-200 ${
-          isOpen ? "border-[rgba(232,160,100,0.25)] shadow-md" : "border-[#262626] hover:border-[#303030]"
+        className={`bg-studio-panel border rounded-xl overflow-hidden transition-all duration-200 ${
+          isOpen ? "border-[rgba(232,160,100,0.25)] shadow-md" : "border-studio-line hover:border-[#303030]"
         }`}
       >
         <h3>
@@ -101,12 +86,12 @@ function FAQRow({
           >
             <span
               className={`text-base font-semibold transition-colors duration-200 sm:text-lg ${
-                isOpen ? "text-[#e8a064]" : "text-[#d4d4d4] hover:text-[#e8a064]"
+                isOpen ? "text-studio-accent" : "text-[#d4d4d4] hover:text-studio-accent"
               }`}
             >
               {item.question}
             </span>
-            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1c1c1e] text-[#a1a1aa] border border-[#262626]">
+            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1c1c1e] text-studio-muted border border-studio-line">
               <Plus
                 className={`absolute h-4 w-4 transition-transform duration-200 ${
                   isOpen ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"
@@ -134,14 +119,14 @@ function FAQRow({
               transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: "easeOut" as any }}
               className="overflow-hidden"
             >
-              <p className="px-6 pb-6 text-base leading-relaxed text-[#a1a1aa] sm:px-7 sm:pb-7">
+              <p className="px-6 pb-6 text-base leading-relaxed text-studio-muted sm:px-7 sm:pb-7">
                 {item.answer}
               </p>
             </m.div>
           )}
         </AnimatePresence>
       </div>
-    </m.div>
+    </div>
   );
 }
 
@@ -162,35 +147,23 @@ export default function FAQ({ faqs }: FAQProps = {}) {
   };
 
   return (
-    <section className="bg-[#0f0f0f] py-14 sm:py-20 lg:py-32 relative">
+    <section className="py-14 sm:py-20 lg:py-32 relative">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Section header */}
-        <m.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.4 }}
-          variants={headerVariants}
-          className="mx-auto mb-10 sm:mb-16 max-w-2xl text-center"
-        >
+        <div className="mx-auto mb-10 sm:mb-16 max-w-2xl text-center">
           <SectionHeader
             overline="Got Questions?"
             heading={
               <>
-                Frequently Asked <span className="text-gradient-amber">Questions</span>
+                Frequently Asked <span className="text-studio-accent">Questions</span>
               </>
             }
             body="Everything you need to know about working with Axivon Technologies."
           />
-        </m.div>
+        </div>
 
         {/* FAQ accordion */}
-        <m.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          variants={listVariants}
-          className="mx-auto flex max-w-3xl flex-col gap-4"
-        >
+        <div className="mx-auto flex max-w-3xl flex-col gap-4">
           {items.map((item, index) => (
             <FAQRow
               key={item.question}
@@ -200,7 +173,7 @@ export default function FAQ({ faqs }: FAQProps = {}) {
               onToggle={handleToggle}
             />
           ))}
-        </m.div>
+        </div>
       </div>
     </section>
   );

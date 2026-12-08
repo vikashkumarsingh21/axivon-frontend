@@ -33,10 +33,10 @@ export function getSessionSecretKey(): Uint8Array | null {
  * and falls back to the authoritative backend `/api/v1/auth/session` endpoint if missing/mismatched.
  */
 export async function verifySessionToken(
-  sessionCookie: string
+  sessionCookie: string, authoritative = false
 ): Promise<VerifiedSessionPayload | null> {
   const key = getSessionSecretKey();
-  if (key) {
+  if (key && !authoritative) {
     try {
       const { payload } = await jwtVerify(sessionCookie, key, {
         algorithms: ["HS256"],

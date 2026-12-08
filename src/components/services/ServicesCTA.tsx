@@ -1,37 +1,17 @@
 "use client";
 
-import React, { useRef } from "react";
-import { m, useInView, useReducedMotion } from "framer-motion";
+import React from "react";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 export default function ServicesCTA() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-50px" });
-  const shouldReduceMotion = useReducedMotion();
-
-  const fadeUp = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 16 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
-      transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] as any } 
-    },
-  };
 
   return (
-    <section ref={sectionRef} className="bg-[#0f0f0f] py-20 sm:py-32">
+    <section className="py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <m.div
-          initial="hidden"
-          animate={isInView || shouldReduceMotion ? "visible" : "hidden"}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.08 } },
-          }}
-          className="reveal-on-scroll relative rounded-[2rem] overflow-hidden border border-[#2a2a2a] bg-[#141414]"
-        >
+        <div className="reveal-on-scroll relative rounded-[2rem] overflow-hidden border border-studio-line bg-studio-panel">
           {/* Background Image */}
           <div className="absolute inset-0 z-0">
             <Image
@@ -46,37 +26,37 @@ export default function ServicesCTA() {
 
           {/* Content */}
           <div className="relative z-10 p-10 sm:p-16 lg:p-24 max-w-3xl">
-            <m.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
               Not sure what you need yet?
-            </m.h2>
-            
-            <m.p variants={fadeUp} className="mt-6 text-lg text-[#a1a1aa] leading-relaxed max-w-xl">
+            </h2>
+
+            <p className="mt-6 text-lg text-studio-muted leading-relaxed max-w-xl">
               Tell us about the problem you're trying to solve. We can help define the right technology approach and architecture before you commit.
-            </m.p>
-            
-            <m.div variants={fadeUp} className="mt-10 flex flex-wrap gap-4">
-              <Link 
+            </p>
+
+            <div className="mt-10 flex flex-wrap gap-4">
+              <Link
                 href="/contact"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-8 py-4 text-sm font-semibold text-[#0f0f0f] transition-colors hover:bg-[#d4915c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414]"
               >
                 Start a Conversation
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
-              <Link 
+              <Link
                 href="/pricing"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white/5 border border-white/10 px-8 py-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] backdrop-blur-sm"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-studio-panel border border-studio-line px-8 py-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414]"
               >
                 Explore Packages &amp; Pricing
               </Link>
-              <Link 
+              <Link
                 href="/portfolio"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-transparent px-6 py-4 text-sm font-medium text-[#A7B0BC] transition-colors hover:text-white hover:border-white/20"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-transparent px-6 py-4 text-sm font-medium text-studio-muted transition-colors hover:text-white hover:border-white/20"
               >
                 View Our Work
               </Link>
-            </m.div>
+            </div>
           </div>
-        </m.div>
+        </div>
       </div>
     </section>
   );

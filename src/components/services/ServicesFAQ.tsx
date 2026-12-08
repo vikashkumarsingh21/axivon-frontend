@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { m, useInView, AnimatePresence, useReducedMotion } from "framer-motion";
+import React, { useState } from "react";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import type { FaqItem } from "@/lib/content/content-db";
 
@@ -37,8 +37,6 @@ interface ServicesFAQProps {
 }
 
 export default function ServicesFAQ({ faqs }: ServicesFAQProps = {}) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-50px" });
   const shouldReduceMotion = useReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -52,39 +50,31 @@ export default function ServicesFAQ({ faqs }: ServicesFAQProps = {}) {
       : FAQS;
 
   return (
-    <section ref={sectionRef} className="bg-[#111111] py-20 sm:py-32">
+    <section className="py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <m.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={isInView || shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center mb-16 reveal-on-scroll"
-        >
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#f4f4f5]">
+        <div className="text-center mb-16 reveal-on-scroll">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-studio-ink">
             Frequently Asked Questions
           </h2>
-        </m.div>
+        </div>
 
         <div className="space-y-4">
           {displayedFaqs.map((faq, index) => {
             const isOpen = openIndex === index;
-            const delay = Math.min(index * 0.04, 0.2);
+
             return (
-              <m.div
+              <div
                 key={index}
-                initial={{ opacity: 0, y: 12 }}
-                animate={isInView || shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-                transition={{ duration: 0.26, delay: shouldReduceMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
-                className="reveal-on-scroll border border-[#2a2a2a] bg-[#141414] rounded-xl overflow-hidden"
+                className="reveal-on-scroll border border-studio-line bg-studio-panel rounded-xl overflow-hidden"
               >
                 <button
                   onClick={() => setOpenIndex(isOpen ? null : index)}
                   className="flex w-full items-center justify-between p-6 text-left focus:outline-none focus-visible:bg-[#1a1a1a]"
                   aria-expanded={isOpen}
                 >
-                  <span className="text-base font-medium text-[#f4f4f5] pr-8">{faq.question}</span>
+                  <span className="text-base font-medium text-studio-ink pr-8">{faq.question}</span>
                   <ChevronDown
-                    className={`h-5 w-5 text-[#a1a1aa] transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-[#e8a064]" : ""}`}
+                    className={`h-5 w-5 text-studio-muted transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-studio-accent" : ""}`}
                     aria-hidden
                   />
                 </button>
@@ -96,13 +86,13 @@ export default function ServicesFAQ({ faqs }: ServicesFAQProps = {}) {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: "easeOut" as any }}
                     >
-                      <div className="px-6 pb-6 text-sm text-[#a1a1aa] leading-relaxed border-t border-[#2a2a2a] pt-4">
+                      <div className="px-6 pb-6 text-sm text-studio-muted leading-relaxed border-t border-studio-line pt-4">
                         {faq.answer}
                       </div>
                     </m.div>
                   )}
                 </AnimatePresence>
-              </m.div>
+              </div>
             );
           })}
         </div>

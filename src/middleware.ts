@@ -243,16 +243,16 @@ export async function middleware(req: any) {
   if (pathname === "/login" || pathname === "/app/login") {
     const hasLogoutParam =
       req.nextUrl.searchParams.get("logged_out") === "1" ||
-      req.nextUrl.searchParams.get("logout") === "true" ||
+      ["true", "1"].includes(req.nextUrl.searchParams.get("logout") || "") ||
       req.nextUrl.searchParams.get("expired") === "1" ||
-      req.nextUrl.searchParams.get("session_expired") === "true" ||
+      ["true", "1"].includes(req.nextUrl.searchParams.get("session_expired") || "") ||
       req.nextUrl.searchParams.get("session_missing") === "1" ||
       req.nextUrl.searchParams.get("error") === "account_suspended";
 
     if (!hasLogoutParam) {
       const sessionCookie = req.cookies.get("axivon_session")?.value;
       if (sessionCookie) {
-        const payload = await verifySessionToken(sessionCookie);
+        const payload = await verifySessionToken(sessionCookie, true);
         if (!payload) {
           const res = NextResponse.next({ request: { headers: requestHeaders } });
           clearSessionCookie(res, req);

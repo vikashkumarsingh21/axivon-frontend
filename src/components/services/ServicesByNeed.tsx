@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef } from "react";
-import { m, useInView, useReducedMotion } from "framer-motion";
+import React from "react";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -39,61 +39,38 @@ const BUSINESS_NEEDS = [
 ];
 
 export default function ServicesByNeed() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-50px" });
-  const shouldReduceMotion = useReducedMotion();
-
-  const fadeUp = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 16 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] as any } },
-  };
 
   return (
-    <section ref={sectionRef} className="bg-[#0f0f0f] py-20 sm:py-32">
+    <section className="py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <m.div
-          initial="hidden"
-          animate={isInView || shouldReduceMotion ? "visible" : "hidden"}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.05 } },
-          }}
-          className="text-center mb-16"
-        >
-          <m.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
             Not sure what you need?
-          </m.h2>
-          <m.p variants={fadeUp} className="text-[#a1a1aa] text-lg">
+          </h2>
+          <p className="text-studio-muted text-lg">
             Find the right technical approach based on the business problem you're trying to solve.
-          </m.p>
-        </m.div>
+          </p>
+        </div>
 
-        <m.div
-          initial="hidden"
-          animate={isInView || shouldReduceMotion ? "visible" : "hidden"}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.05 } },
-          }}
-          className="flex flex-col gap-4"
-        >
+        <div className="flex flex-col gap-4">
           {BUSINESS_NEEDS.map((need, index) => (
-            <m.div key={index} variants={fadeUp} className="reveal-on-scroll">
-              <Link 
+            <div key={index} className="reveal-on-scroll">
+              <Link
                 href={need.href}
-                className="group flex flex-col sm:flex-row sm:items-center justify-between p-6 sm:p-8 rounded-2xl bg-[#141414] border border-[#2a2a2a] hover:border-[#e8a064] hover:bg-[#1a1a1a] transition-all duration-300"
+                prefetch={false}
+                className="service-depth group flex flex-col sm:flex-row sm:items-center gap-4 justify-between p-6 sm:p-8 rounded-2xl bg-studio-panel border border-studio-line hover:border-[#e8a064] hover:bg-[#1a1a1a] transition-all duration-300"
               >
-                <div className="mb-4 sm:mb-0">
+                <div className="min-w-0">
                   <p className="text-lg font-medium text-white mb-1">"{need.statement}"</p>
                 </div>
-                <div className="flex items-center gap-3 text-[#e8a064] font-semibold text-sm shrink-0">
+                <div className="flex items-center gap-3 text-studio-accent font-semibold text-sm sm:max-w-[45%]">
                   {need.solution}
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
                 </div>
               </Link>
-            </m.div>
+            </div>
           ))}
-        </m.div>
+        </div>
       </div>
     </section>
   );

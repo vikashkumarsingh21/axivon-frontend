@@ -3,6 +3,7 @@
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import ServicesMenu from "./ServicesMenu";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -197,8 +198,8 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         scrolled
-          ? "border-b border-[#262626] bg-[#0f0f0f]/95 backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
-          : "border-b border-transparent bg-[#0f0f0f]/90 backdrop-blur-xl"
+          ? "border-b border-[#262626] bg-[#1c1b19] shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+          : "border-b border-transparent bg-[#1c1b19]"
       }`}
     >
       <div className="scroll-progress-bar" aria-hidden="true" />
@@ -227,6 +228,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
           }}
         >
           {navLinks.map((link) => {
+            if (link.href === "/services") return <ServicesMenu key={pathname + link.href} />;
             if (link.hasDropdown) {
               return (
                 <li
@@ -284,7 +286,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 6, scale: 0.98 }}
                         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute left-0 top-full mt-2 w-80 rounded-2xl border border-[#262626] bg-[#141414] p-2.5 shadow-[0_16px_36px_rgba(0,0,0,0.6)] backdrop-blur-2xl z-50"
+                        className="absolute left-0 top-full mt-2 w-80 rounded-2xl border border-[#262626] bg-[#141414] p-2.5 shadow-[0_16px_36px_rgba(0,0,0,0.6)] z-50"
                         role="menu"
                         aria-orientation="vertical"
                         aria-label="Portfolio submenu"
@@ -407,7 +409,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
             onClick={() => trackCtaClick("Get Free Quote", "header_desktop")}
             whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-            className="hidden rounded-full bg-[#e8a064] px-5 py-2.5 text-sm font-semibold tracking-tight text-[#0f0f0f] shadow-[0_4px_16px_rgba(232,160,100,0.25)] transition-colors hover:bg-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:inline-flex"
+            className="hidden rounded-full bg-[#e8a064] px-5 py-2.5 text-sm font-semibold tracking-tight text-[#0f0f0f] shadow-[0_2px_0_#6b4633] transition-colors hover:bg-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:inline-flex"
           >
             Get Free Quote
           </m.a>
@@ -416,7 +418,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
           <Link
             href="/contact#contact-form"
             onClick={() => trackCtaClick("Get Quote", "header_mobile")}
-            className="inline-flex xl:hidden items-center justify-center rounded-full bg-[#e8a064] px-3.5 py-2 text-xs font-bold tracking-tight text-[#0f0f0f] shadow-[0_2px_12px_rgba(232,160,100,0.25)] hover:bg-[#f0b07a] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/50 whitespace-nowrap min-h-[40px] sm:min-h-[44px]"
+            className="inline-flex xl:hidden items-center justify-center rounded-full bg-[#e8a064] px-3.5 py-2 text-xs font-bold tracking-tight text-[#0f0f0f] shadow-[0_2px_0_#6b4633] hover:bg-[#f0b07a] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/50 whitespace-nowrap min-h-[40px] sm:min-h-[44px]"
             aria-label="Get Free Project Quote"
           >
             Get Quote
@@ -472,12 +474,6 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
             className="fixed inset-0 top-0 z-[70] overscroll-contain flex flex-col bg-[#0f0f0f] xl:hidden overflow-y-auto"
             style={{ height: "100dvh" }}
           >
-            {/* Subtle ambient glow */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute right-0 top-0 h-80 w-80 rounded-full bg-[radial-gradient(ellipse,_rgba(232,160,100,0.06),_transparent_70%)]"
-            />
-
             {/* Top bar inside overlay (matches header) */}
             <div className="flex items-center justify-between px-4 py-3 sm:px-6 shrink-0">
               <Link
@@ -513,9 +509,10 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
               initial="closed"
               animate="open"
               exit="closed"
-              className="flex flex-1 flex-col justify-center gap-1 px-6 sm:px-10 py-6"
+              className="flex flex-1 flex-col justify-start gap-1 px-6 sm:px-10 py-6"
             >
               {mobileNavLinks.map((link) => {
+                if (link.href === "/services") return <ServicesMenu key={link.href} mobile onNavigate={() => setIsOpen(false)} />;
                 if (link.hasDropdown) {
                   return (
                     <m.li key={link.href} variants={mobileLinkItemVariants} className="flex flex-col">
@@ -624,7 +621,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                     trackCtaClick("Get Free Quote", "header_mobile_drawer");
                     setIsOpen(false);
                   }}
-                  className="flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-6 py-4 text-base font-semibold text-[#0f0f0f] shadow-[0_4px_16px_rgba(232,160,100,0.25)] transition-colors hover:bg-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
+                  className="flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-6 py-4 text-base font-semibold text-[#0f0f0f] shadow-[0_2px_0_#6b4633] transition-colors hover:bg-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
                 >
                   Get Free Quote
                 </Link>

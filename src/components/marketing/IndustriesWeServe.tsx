@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { m, useReducedMotion, type Variants } from "framer-motion";
+
 import {
   School,
   GraduationCap,
@@ -63,32 +63,7 @@ const INDUSTRIES: Industry[] = [
   { icon: Lightbulb, label: "Startups", description: "MVPs and growth-ready products" },
 ];
 
-const headerVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" as any } },
-};
-
-const gridVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } },
-};
-
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.35, ease: "easeOut" as any },
-  },
-};
-
-const imageVariants: Variants = {
-  hidden: { opacity: 0, x: 24 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.5, ease: "easeOut" as any } },
-};
-
 export default function IndustriesWeServe({ industries }: IndustriesWeServeProps = {}) {
-  const shouldReduceMotion = useReducedMotion();
 
   const displayIndustries: Industry[] =
     industries && industries.length > 0
@@ -100,87 +75,56 @@ export default function IndustriesWeServe({ industries }: IndustriesWeServeProps
       : INDUSTRIES;
 
   return (
-    <section className="bg-[#0f0f0f] py-14 sm:py-20 lg:py-28 relative">
-      {/* Ambient soft glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-0 right-0 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,_rgba(232,160,100,0.04),_transparent_70%)]"
-      />
+    <section className="py-14 sm:py-20 lg:py-28 relative">
 
       <div className="mx-auto max-w-7xl px-6 lg:px-10 relative">
         {/* Two-column layout: industries grid + editorial image */}
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-12 xl:gap-16 items-start">
           {/* Left — section header + industry grid */}
           <div>
-            <m.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.4 }}
-              variants={headerVariants}
-              className="mb-12"
-            >
+            <div className="mb-12">
               <SectionHeader
                 overline="Where We Work"
                 heading={
                   <>
-                    Industries We <span className="text-gradient-amber">Serve</span>
+                    Industries We <span className="text-studio-accent">Serve</span>
                   </>
                 }
                 body="Delivering future-ready digital solutions across key sectors to build growth, trust, and operational efficiency."
               />
-            </m.div>
+            </div>
 
             {/* Industry cards */}
-            <m.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.1 }}
-              variants={gridVariants}
-              className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3"
-            >
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
               {displayIndustries.map((industry) => {
                 const Icon = industry.icon;
                 return (
-                  <m.div
+                  <div
                     key={industry.label}
-                    variants={cardVariants}
-                    whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                    transition={{ duration: 0.2 }}
-                    className="reveal-on-scroll group flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#141414] p-4 transition-all duration-200 hover:border-[rgba(232,160,100,0.25)] hover:bg-[#1c1c1e] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+                    className="reveal-on-scroll group flex flex-col gap-3 rounded-xl border border-studio-line bg-studio-panel p-4 transition-all duration-200 hover:border-[rgba(232,160,100,0.25)] hover:bg-[#1c1c1e]"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1c1c1e] text-[#71717a] transition-all duration-200 group-hover:scale-110 group-hover:bg-[#2a1f14] group-hover:text-[#e8a064]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1c1c1e] text-studio-muted transition-all duration-200 group-hover:scale-110 group-hover:bg-[#2a1f14] group-hover:text-studio-accent">
                       <Icon className="h-5 w-5" strokeWidth={1.75} />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-[#f4f4f5] group-hover:text-[#e8a064] transition-colors leading-snug">
+                      <p className="text-sm font-semibold text-studio-ink group-hover:text-studio-accent transition-colors leading-snug">
                         {industry.label}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#71717a] leading-relaxed">
+                      <p className="mt-0.5 text-xs text-studio-muted leading-relaxed">
                         {industry.description}
                       </p>
                     </div>
-                  </m.div>
+                  </div>
                 );
               })}
-            </m.div>
+            </div>
           </div>
 
           {/* Right — editorial workplace image + callout */}
-          <m.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={imageVariants}
-            className="reveal-on-scroll relative lg:sticky lg:top-28"
-          >
-            {/* Glow */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -inset-4 rounded-[2.5rem] bg-[radial-gradient(ellipse,_rgba(232,160,100,0.06),_transparent_70%)] blur-2xl"
-            />
+          <div className="reveal-on-scroll relative lg:sticky lg:top-28">
 
             {/* Image */}
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-[#262626] shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-studio-line">
               <Image
                 src="/assets/images/agency/team-collaboration.jpg"
                 alt="Cross-industry technology collaboration"
@@ -192,11 +136,11 @@ export default function IndustriesWeServe({ industries }: IndustriesWeServeProps
               <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f]/75 via-transparent to-transparent" />
 
               {/* Bottom callout on image */}
-              <div className="absolute bottom-4 left-4 right-4 rounded-xl border border-[#262626]/80 bg-[#141414]/85 p-4 backdrop-blur-md">
-                <p className="text-sm font-semibold text-[#f4f4f5]">
+              <div className="absolute bottom-4 left-4 right-4 rounded-xl border border-studio-line/80 bg-[#292622] p-4">
+                <p className="text-sm font-semibold text-studio-ink">
                   {displayIndustries.length} Industry Verticals
                 </p>
-                <p className="mt-1 text-xs text-[#71717a] leading-relaxed">
+                <p className="mt-1 text-xs text-studio-muted leading-relaxed">
                   From education to healthcare, retail to real estate — we build digital products that fit your sector.
                 </p>
               </div>
@@ -211,10 +155,10 @@ export default function IndustriesWeServe({ industries }: IndustriesWeServeProps
               ].map(({ value, label }) => (
                 <div
                   key={label}
-                  className="flex flex-col items-center gap-1 rounded-xl border border-[#262626] bg-[#141414] py-4 text-center"
+                  className="flex flex-col items-center gap-1 rounded-xl border border-studio-line bg-studio-panel py-4 text-center"
                 >
-                  <span className="text-xl font-bold text-[#f4f4f5]">{value}</span>
-                  <span className="text-[10px] uppercase tracking-wide text-[#71717a]">{label}</span>
+                  <span className="text-xl font-bold text-studio-ink">{value}</span>
+                  <span className="text-[10px] uppercase tracking-wide text-studio-muted">{label}</span>
                 </div>
               ))}
             </div>
@@ -223,13 +167,13 @@ export default function IndustriesWeServe({ industries }: IndustriesWeServeProps
             <div className="mt-6 flex justify-center lg:justify-start">
                <Link
                  href="/industries"
-                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1c1c1e] border border-[#303030] text-[#f4f4f5] text-sm font-semibold hover:border-[#e8a064]/50 hover:text-[#e8a064] transition-all duration-200"
+                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1c1c1e] border border-[#303030] text-studio-ink text-sm font-semibold hover:border-[#e8a064]/50 hover:text-studio-accent transition-all duration-200"
                >
                  View All Industry Solutions
                  <ArrowRight className="w-4 h-4" />
                </Link>
             </div>
-          </m.div>
+          </div>
         </div>
       </div>
     </section>

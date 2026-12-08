@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef } from "react";
-import { m, useInView, useReducedMotion } from "framer-motion";
+import React from "react";
+
 import { Search, PenTool, LayoutTemplate, Terminal, TestTube2, Rocket } from "lucide-react";
 
 const PROCESS_STEPS = [
@@ -38,62 +38,38 @@ const PROCESS_STEPS = [
 ];
 
 export default function HowWeWork() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-50px" });
-  const shouldReduceMotion = useReducedMotion();
-
-  const fadeUp = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 16 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] as any } },
-  };
 
   return (
-    <section ref={sectionRef} className="bg-[#111111] py-20 sm:py-32 border-y border-[#1e1e1e]">
+    <section className="py-14 sm:py-20 lg:py-24 border-y border-studio-line">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <m.div
-          initial="hidden"
-          animate={isInView || shouldReduceMotion ? "visible" : "hidden"}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.05 } },
-          }}
-          className="text-center max-w-2xl mx-auto mb-16 md:mb-24"
-        >
-          <m.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+        <div className="text-center max-w-2xl mx-auto mb-16 md:mb-24">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
             How We Work
-          </m.h2>
-          <m.p variants={fadeUp} className="text-[#a1a1aa] text-lg">
+          </h2>
+          <p className="text-studio-muted text-lg">
             A structured, transparent engineering process designed to eliminate risk and deliver predictable outcomes.
-          </m.p>
-        </m.div>
+          </p>
+        </div>
 
-        <m.div
-          initial="hidden"
-          animate={isInView || shouldReduceMotion ? "visible" : "hidden"}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.04, delayChildren: 0.1 } },
-          }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16 relative"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16 relative">
           {PROCESS_STEPS.map((step, index) => {
             const Icon = step.icon;
             const stepNumber = String(index + 1).padStart(2, "0");
-            
+
             return (
-              <m.div key={step.title} variants={fadeUp} className="reveal-on-scroll relative flex flex-col items-center text-center">
+              <div key={step.title} className="reveal-on-scroll relative flex flex-col items-center text-center">
                 <span className="absolute -top-10 left-1/2 -translate-x-1/2 text-[120px] font-bold text-white/5 select-none z-0">
                   {stepNumber}
                 </span>
-                <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#1a1a1a] border border-[#2a2a2a] mb-6 shadow-xl">
-                  <Icon className="h-7 w-7 text-[#e8a064]" aria-hidden />
+                <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#1a1a1a] border border-studio-line mb-6 shadow-xl">
+                  <Icon className="h-7 w-7 text-studio-accent" aria-hidden />
                 </div>
                 <h3 className="relative z-10 text-xl font-semibold text-white mb-3">{step.title}</h3>
-                <p className="relative z-10 text-sm text-[#a1a1aa] max-w-xs leading-relaxed">{step.description}</p>
-              </m.div>
+                <p className="relative z-10 text-sm text-studio-muted max-w-xs leading-relaxed">{step.description}</p>
+              </div>
             );
           })}
-        </m.div>
+        </div>
       </div>
     </section>
   );

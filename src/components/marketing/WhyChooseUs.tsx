@@ -1,7 +1,5 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { m, useInView, useReducedMotion, type Variants } from "framer-motion";
 import {
   Users,
   Layers,
@@ -69,91 +67,43 @@ const FEATURES: Feature[] = [
 ];
 
 const STATS: Stat[] = [
-  { 
-    end: COMPANY_STATS.projectsDelivered.numericValue,  
-    suffix: COMPANY_STATS.projectsDelivered.suffix ?? "",  
+  {
+    end: COMPANY_STATS.projectsDelivered.numericValue,
+    suffix: COMPANY_STATS.projectsDelivered.suffix ?? "",
     label: COMPANY_STATS.projectsDelivered.label,
     staticDisplay: COMPANY_STATS.projectsDelivered.value,
   },
-  { 
-    end: COMPANY_STATS.coreServices.numericValue,   
-    suffix: COMPANY_STATS.coreServices.suffix ?? "",  
+  {
+    end: COMPANY_STATS.coreServices.numericValue,
+    suffix: COMPANY_STATS.coreServices.suffix ?? "",
     label: COMPANY_STATS.coreServices.label,
     staticDisplay: COMPANY_STATS.coreServices.value,
   },
-  { 
-    end: 24,  
-    suffix: "/7", 
+  {
+    end: 24,
+    suffix: "/7",
     label: COMPANY_STATS.support.label,
     staticDisplay: COMPANY_STATS.support.value,
   },
-  { 
-    end: COMPANY_STATS.codeQuality.numericValue, 
-    suffix: COMPANY_STATS.codeQuality.suffix ?? "",  
+  {
+    end: COMPANY_STATS.codeQuality.numericValue,
+    suffix: COMPANY_STATS.codeQuality.suffix ?? "",
     label: COMPANY_STATS.codeQuality.label,
     staticDisplay: COMPANY_STATS.codeQuality.value,
   },
 ];
 
-const headerVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as any } },
-};
-
-const gridVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.08 } },
-};
-
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.42, ease: "easeOut" as any } },
-};
-
 // ── Count-up (safely defaults to final verified value for SSR & crawlers) ──
 
-function useCountUp(end: number, startWhen: boolean, shouldAnimate: boolean, duration = 0.38) {
-  // Initialize with 'end' so SSR, crawlers, and initial renders NEVER show 0
-  const [value, setValue] = useState(end);
-
-  useEffect(() => {
-    if (!startWhen || !shouldAnimate) return;
-
-    // Start snappy 350–400ms count-up on first intersection
-    setValue(0);
-    let startTime: number | null = null;
-    let raf = 0;
-
-    const step = (ts: number) => {
-      if (startTime === null) startTime = ts;
-      const progress = Math.min((ts - startTime) / (duration * 1000), 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.floor(eased * end));
-      if (progress < 1) { 
-        raf = requestAnimationFrame(step); 
-      } else { 
-        setValue(end); 
-      }
-    };
-
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [startWhen, end, duration, shouldAnimate]);
-
-  return value;
-}
-
-function StatItem({ end, suffix, label, staticDisplay, isInView, shouldReduceMotion }: Stat & { isInView: boolean; shouldReduceMotion: boolean }) {
-  const isStatic = staticDisplay === "24/7";
-  const count = useCountUp(end, isInView, !shouldReduceMotion && !isStatic, 0.38);
-  const displayString = isStatic ? staticDisplay : `${count}${suffix}`;
+function StatItem({ end, suffix, label, staticDisplay }: Stat) {
+  const displayString = staticDisplay || `${end}${suffix}`;
 
   return (
     <div className="flex flex-col items-center justify-center gap-1.5 px-6 py-8 text-center">
-      <span className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-[#e8a064]">
+      <span className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-studio-accent">
         {displayString}
       </span>
-      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7E8997]">
+      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-studio-muted">
         {label}
       </span>
     </div>
@@ -165,25 +115,22 @@ function StatItem({ end, suffix, label, staticDisplay, isInView, shouldReduceMot
 function FeatureCard({ feature }: { feature: Feature }) {
   const Icon = feature.icon;
   return (
-    <div className="reveal-on-scroll group flex h-full flex-col rounded-2xl border border-[#262626] bg-[#141414] p-6 transition-all duration-200 hover:border-[rgba(232,160,100,0.25)] hover:bg-[#1c1c1e]">
-      <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#1c1c1e] text-[#A7B0BC] transition-colors duration-200 group-hover:bg-[#2a1f14] group-hover:text-[#e8a064]">
+    <div className="reveal-on-scroll group flex h-full flex-col rounded-2xl border border-studio-line bg-studio-panel p-6 transition-all duration-200 hover:border-[rgba(232,160,100,0.25)] hover:bg-[#1c1c1e]">
+      <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#1c1c1e] text-studio-muted transition-colors duration-200 group-hover:bg-[#2a1f14] group-hover:text-studio-accent">
         <Icon className="h-5 w-5" strokeWidth={1.8} />
       </div>
-      <h3 className="font-heading mb-2 text-base sm:text-lg font-bold tracking-tight text-[#F3F5F7] group-hover:text-[#e8a064] transition-colors">
+      <h3 className="font-heading mb-2 text-base sm:text-lg font-bold tracking-tight text-studio-ink group-hover:text-studio-accent transition-colors">
         {feature.title}
       </h3>
-      <p className="text-sm leading-relaxed text-[#A7B0BC] font-light text-pretty">{feature.description}</p>
+      <p className="text-sm leading-relaxed text-studio-muted font-light text-pretty">{feature.description}</p>
     </div>
   );
 }
 
 export default function WhyChooseUs() {
-  const shouldReduceMotion = useReducedMotion();
-  const statsRef = useRef<HTMLDivElement>(null);
-  const isStatsInView = useInView(statsRef, { once: true, amount: 0.4 });
 
   return (
-    <section className="bg-[#0f0f0f] py-14 sm:py-20 lg:py-28">
+    <section className="py-14 sm:py-20 lg:py-28">
       {/* Horizontal rule */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="mb-14 sm:mb-20 lg:mb-24 h-px w-full bg-gradient-to-r from-transparent via-[#262626] to-transparent" />
@@ -191,20 +138,14 @@ export default function WhyChooseUs() {
         {/* Two-column layout: left heading, right features */}
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-[0.85fr_1.15fr]">
           {/* Left: sticky header */}
-          <m.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.4 }}
-            variants={headerVariants}
-            className="flex flex-col items-start"
-          >
+          <div className="flex flex-col items-start">
             <SectionHeader
               overline="Why Axivon"
               heading={
                 <>
                   Built for businesses that
                   {" "}
-                  <span className="text-gradient-amber">demand results.</span>
+                  <span className="text-studio-accent">demand results.</span>
                 </>
               }
               body="We combine modern engineering with business clarity — so every product we ship is fast, usable, and built to grow."
@@ -213,34 +154,16 @@ export default function WhyChooseUs() {
             />
 
             {/* Stats panel */}
-            <m.div
-              ref={statsRef}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, ease: "easeOut" as any, delay: 0.2 }}
-              className="mt-12 w-full overflow-hidden rounded-2xl border border-[#262626] bg-[#141414]"
-            >
+            <div className="mt-12 w-full overflow-hidden rounded-2xl border border-studio-line bg-studio-panel">
               <div className="grid grid-cols-2 divide-x divide-y divide-[#262626]">
                 {STATS.map((stat) => (
-                  <StatItem 
-                    key={stat.label} 
-                    {...stat} 
-                    isInView={isStatsInView} 
-                    shouldReduceMotion={shouldReduceMotion ?? false} 
-                  />
+                  <StatItem key={stat.label} {...stat} />
                 ))}
               </div>
-            </m.div>
+            </div>
 
             {/* Authentic Engineering Team Visual */}
-            <m.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, ease: "easeOut" as any, delay: 0.3 }}
-              className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#262626] bg-[#141414]"
-            >
+            <div className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-studio-line bg-studio-panel">
               <Image
                 src="/assets/images/why-choose-us/engineering-team-workspace.jpg"
                 alt="Axivon Technologies authentic engineering team collaborating"
@@ -249,33 +172,24 @@ export default function WhyChooseUs() {
                 className="object-cover object-center opacity-80 transition-opacity duration-300 hover:opacity-95"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-lg bg-[#0f0f0f]/80 px-3 py-2 text-[11px] font-medium text-[#a1a1aa] backdrop-blur-md">
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-lg bg-[#0f0f0f]/80 px-3 py-2 text-[11px] font-medium text-studio-muted">
                 <span>Human-Led Digital Craft</span>
-                <span className="text-[#e8a064]">Direct Collaboration</span>
+                <span className="text-studio-accent">Direct Collaboration</span>
               </div>
-            </m.div>
-          </m.div>
+            </div>
+          </div>
 
           {/* Right: feature grid */}
-          <m.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.08 }}
-            variants={gridVariants}
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-          >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {FEATURES.map((feature) => (
-              <m.div
+              <div
                 key={feature.title}
-                variants={cardVariants}
-                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                transition={{ duration: 0.2 }}
                 className="h-full"
               >
                 <FeatureCard feature={feature} />
-              </m.div>
+              </div>
             ))}
-          </m.div>
+          </div>
         </div>
       </div>
     </section>

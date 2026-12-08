@@ -38,7 +38,7 @@ export default async function ServicesPage() {
   ]);
 
   return (
-    <main className="bg-[#0f0f0f] overflow-hidden">
+    <div className="studio-page">
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "https://axivontech.in" },
@@ -75,6 +75,6 @@ export default async function ServicesPage() {
 
       {/* 10 - Final Conversion CTA */}
       <ServicesCTA />
-    </main>
+    </div>
   );
 }

@@ -1,62 +1,47 @@
 "use client";
 
-import React, { useRef } from "react";
-import { m, useInView, useReducedMotion } from "framer-motion";
+import React from "react";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { portfolioProjects } from "@/data/portfolio";
 
 export default function RelatedWork() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-50px" });
-  const shouldReduceMotion = useReducedMotion();
 
   // Select 3 relevant projects from actual portfolio data
   const relatedProjects = portfolioProjects.slice(0, 3);
 
-  const fadeUp = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 16 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] as any } },
-  };
-
   return (
-    <section ref={sectionRef} className="bg-[#0f0f0f] py-20 sm:py-32 border-t border-[#1e1e1e]">
+    <section className="py-14 sm:py-20 lg:py-24 border-t border-studio-line">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <m.div
-          initial="hidden"
-          animate={isInView || shouldReduceMotion ? "visible" : "hidden"}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.05 } },
-          }}
-        >
+        <div>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-16">
             <div className="max-w-2xl">
-              <m.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
                 Selected Work
-              </m.h2>
-              <m.p variants={fadeUp} className="text-[#a1a1aa] text-lg">
+              </h2>
+              <p className="text-studio-muted text-lg">
                 See how we've applied our engineering capabilities to solve real business challenges.
-              </m.p>
+              </p>
             </div>
-            <m.div variants={fadeUp} className="shrink-0">
-              <Link 
+            <div className="shrink-0">
+              <Link
                 href="/portfolio"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#e8a064]"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-studio-accent"
               >
                 View Full Portfolio
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
-            </m.div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {relatedProjects.map((project, index) => {
-              const delay = Math.min(index * 0.05, 0.2);
+
               return (
-                <m.div key={project.slug} variants={fadeUp} className="reveal-on-scroll group flex flex-col">
-                  <Link href={`/portfolio/${project.slug}`} className="block overflow-hidden rounded-2xl border border-[#2a2a2a] bg-[#141414] aspect-[4/3] relative mb-6">
+                <div key={project.slug} className="reveal-on-scroll group flex flex-col">
+                  <Link href={`/portfolio/${project.slug}`} className="block overflow-hidden rounded-2xl border border-studio-line bg-studio-panel aspect-[4/3] relative mb-6">
                     {project.heroImage ? (
                       <Image
                         src={project.heroImage}
@@ -74,22 +59,22 @@ export default function RelatedWork() {
                   </Link>
                   <div className="flex flex-col flex-grow">
                     <div className="mb-2 flex items-center gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[#e8a064]">{project.category}</span>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-studio-accent">{project.category}</span>
                     </div>
                     <h3 className="text-xl font-semibold text-white mb-3">
-                      <Link href={`/portfolio/${project.slug}`} className="hover:text-[#e8a064] transition-colors">
+                      <Link href={`/portfolio/${project.slug}`} className="hover:text-studio-accent transition-colors">
                         {project.title}
                       </Link>
                     </h3>
-                    <p className="text-sm text-[#a1a1aa] line-clamp-2 leading-relaxed">
+                    <p className="text-sm text-studio-muted line-clamp-2 leading-relaxed">
                       {project.seoDescription}
                     </p>
                   </div>
-                </m.div>
+                </div>
               );
             })}
           </div>
-        </m.div>
+        </div>
       </div>
     </section>
   );

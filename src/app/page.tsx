@@ -50,7 +50,7 @@ export default async function Home() {
   ]);
 
   return (
-    <>
+    <div className="studio-page">
       <HomeFAQSchema faqs={faqs} />
       {content.sectionsVisibility.hero && <Hero content={content.hero} />}
       <HomeTrustStrip />
@@ -62,6 +62,6 @@ export default async function Home() {
       {content.sectionsVisibility.reviews && <ClientReviews />}
       {content.sectionsVisibility.faq && <FAQ faqs={faqs} />}
       {content.sectionsVisibility.cta && <CTA content={content.closingCta} />}
-    </>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import { getBackendBaseUrl } from "@/lib/api-url";
 
 /**
@@ -49,16 +50,7 @@ class MobileApiClient {
   private defaultTimeoutMs: number = 15000; // 15 seconds default timeout
 
   constructor() {
-    // 1. Resolve base URL: In WebView/browser, relative URL "" automatically hits host origin
-    // In external or standalone test environments, NEXT_PUBLIC_API_BASE_URL can override.
-    const configuredBase = getBackendBaseUrl();
-    
-    // In production, ensure HTTPS if an absolute URL is specified
-    if (configuredBase.startsWith("http://") && process.env.NODE_ENV === "production") {
-      this.baseUrl = configuredBase.replace("http://", "https://");
-    } else {
-      this.baseUrl = configuredBase;
-    }
+    this.baseUrl = typeof window === "undefined" ? getBackendBaseUrl() : getClientApiUrl("/").slice(0, -1);
   }
 
   /**
@@ -117,7 +109,6 @@ class MobileApiClient {
     const headers: Record<string, string> = {
       Accept: "application/json",
       "X-Requested-With": "AxivonApp",
-      "X-Axivon-Client": "AndroidMobileApp/1.0.0",
       ...(customHeaders as Record<string, string>),
     };
 

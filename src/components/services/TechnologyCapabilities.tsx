@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
-import { m, useInView, useReducedMotion } from "framer-motion";
+import React from "react";
 
 const TECH_CATEGORIES = [
   {
@@ -23,39 +22,24 @@ const TECH_CATEGORIES = [
 ];
 
 export default function TechnologyCapabilities() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-50px" });
-  const shouldReduceMotion = useReducedMotion();
-
-  const fadeUp = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 16 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] as any } },
-  };
 
   return (
-    <section ref={sectionRef} className="bg-[#0f0f0f] py-20 sm:py-32">
+    <section className="py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <m.div
-          initial="hidden"
-          animate={isInView || shouldReduceMotion ? "visible" : "hidden"}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.05 } },
-          }}
-        >
+        <div>
           <div className="mb-16">
-            <m.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
               Technology Capabilities
-            </m.h2>
-            <m.p variants={fadeUp} className="text-[#a1a1aa] text-lg max-w-2xl">
+            </h2>
+            <p className="text-studio-muted text-lg max-w-2xl">
               We select the right tools for the job. Our engineers are proficient in modern, enterprise-grade technologies that ensure performance, security, and scale.
-            </m.p>
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {TECH_CATEGORIES.map((category) => (
-              <m.div key={category.title} variants={fadeUp} className="reveal-on-scroll flex flex-col">
-                <h3 className="text-sm font-semibold uppercase tracking-widest text-[#e8a064] mb-6 border-b border-[#1e1e1e] pb-4">
+              <div key={category.title} className="reveal-on-scroll flex flex-col">
+                <h3 className="text-sm font-semibold uppercase tracking-widest text-studio-accent mb-6 border-b border-studio-line pb-4">
                   {category.title}
                 </h3>
                 <ul className="flex flex-col gap-3">
@@ -65,10 +49,10 @@ export default function TechnologyCapabilities() {
                     </li>
                   ))}
                 </ul>
-              </m.div>
+              </div>
             ))}
           </div>
-        </m.div>
+        </div>
       </div>
     </section>
   );

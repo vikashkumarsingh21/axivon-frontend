@@ -1,7 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { m, type Variants } from "framer-motion";
 import {
   Globe,
   Sprout,
@@ -18,15 +16,7 @@ import Link from "next/link";
 import { SectionHeader } from "@/components/ui";
 import type { PortfolioProject } from "@/data/portfolio/types";
 import { normalizeExternalUrl } from "@/lib/utils/url";
-import { PortfolioStaticFallback, type StickyProjectDeckProps } from "./StickyProjectDeck";
-
-const StickyProjectDeck = dynamic<StickyProjectDeckProps>(
-  () => import("./StickyProjectDeck"),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+import StickyProjectDeck from "./StickyProjectDeck";
 
 interface Project {
   id: string;
@@ -143,28 +133,13 @@ const PROJECTS: Project[] = [
   },
 ];
 
-const headerVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as any } },
-};
-
-const gridVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
-};
-
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" as any } },
-};
-
 export default function Portfolio({ projects }: PortfolioProps = {}) {
   const displayedProjects: Project[] =
     projects && projects.length > 0
       ? projects.slice(0, 6).map((p) => {
           const staticMatch = PROJECTS.find((sp) => sp.id === p.id || sp.id === p.slug);
           return {
-            id: p.id || p.slug,
+            id: p.slug || p.id,
             title: p.title,
             category: p.category,
             industry: p.industry || staticMatch?.industry,
@@ -172,7 +147,7 @@ export default function Portfolio({ projects }: PortfolioProps = {}) {
             description: p.shortDescription || staticMatch?.description || "",
             status: (p.status === "Live" ? "Live" : p.status === "In Development" ? "In Development" : "Completed") as any,
             technologies: p.technologies && p.technologies.length > 0 ? p.technologies : staticMatch?.technologies || [],
-            liveUrl: normalizeExternalUrl(p.liveUrl) || staticMatch?.liveUrl || "https://axivontech.in",
+            liveUrl: normalizeExternalUrl(p.liveUrl) || staticMatch?.liveUrl || "",
             githubUrl: normalizeExternalUrl(p.githubUrl) || staticMatch?.githubUrl || "https://github.com/vikashkumarsingh21/Axivontech",
             icon: staticMatch?.icon || Building2,
             image:
@@ -185,28 +160,22 @@ export default function Portfolio({ projects }: PortfolioProps = {}) {
       : PROJECTS;
 
   return (
-    <section id="portfolio" className="relative bg-[#0f0f0f] py-14 sm:py-20 lg:py-28 border-t border-[#1f1f1f]">
+    <section id="portfolio" className="relative py-14 sm:py-20 lg:py-28 border-t border-studio-line">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         {/* Section header */}
-        <m.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={headerVariants}
-          className="mx-auto mb-10 sm:mb-16 max-w-2xl text-center"
-        >
+        <div className="mx-auto mb-10 sm:mb-16 max-w-2xl text-center">
           <SectionHeader
             overline="Case Studies & Work"
             heading={
               <>
-                Featured <span className="text-gradient-amber">Engineered Projects</span>
+                Featured <span className="text-studio-accent">Engineered Projects</span>
               </>
             }
             body="Explore verified digital products designed, built, and shipped by Axivon Technologies. Each solution addresses specific business and technical challenges."
           />
-        </m.div>
+        </div>
 
-        {/* Featured Projects Sticky-Stack Deck with Static Fallback */}
+        {/* Featured project cards */}
         <div className="relative">
           <StickyProjectDeck projects={displayedProjects} />
         </div>
@@ -215,9 +184,9 @@ export default function Portfolio({ projects }: PortfolioProps = {}) {
         <div className="mt-14 text-center">
           <Link
             href="/portfolio"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#2e2e2e] bg-[#141414] px-7 py-3.5 text-sm font-semibold text-[#d4d4d4] transition-all hover:border-[#e8a064]/50 hover:bg-[#1c1c1e] hover:text-[#e8a064]"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#2e2e2e] bg-studio-panel px-7 py-3.5 text-sm font-semibold text-[#d4d4d4] transition-all hover:border-[#e8a064]/50 hover:bg-[#1c1c1e] hover:text-studio-accent"
           >
-            <span>Explore Complete Portfolio (6 Live Projects)</span>
+            <span>Explore all projects</span>
             <ExternalLink className="h-4 w-4" />
           </Link>
         </div>
