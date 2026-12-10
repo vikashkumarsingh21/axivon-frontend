@@ -683,6 +683,16 @@ export function CertificateDocumentsSection({
             <strong>Internship Offer Letter</strong>
             <small>Ref: {data.offerLetter.referenceCode}</small>
             <p>Issued {dayLabel(data.offerLetter.issuedAt)}</p>
+            {data.offerLetter.fileUrl && (
+              <a
+                href={data.offerLetter.fileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.linkBtn}
+              >
+                Open Official PDF
+              </a>
+            )}
             <button
               type="button"
               className={styles.secondaryBtn}

@@ -208,7 +208,12 @@ export interface ReferralData {
 
 export interface DocumentsData {
   profile: InternProfile;
-  offerLetter: { ready: boolean; referenceCode: string; issuedAt: string };
+  offerLetter: {
+    ready: boolean;
+    referenceCode: string;
+    issuedAt: string;
+    fileUrl?: string | null;
+  };
   workbook: {
     ready: boolean;
     entriesCount: number;

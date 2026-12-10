@@ -5,6 +5,10 @@ import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import {
+  OfferLetterModal,
+  type OfferCandidate,
+} from "@/components/admin/OfferLetterModal";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Users, Search, Filter, RefreshCw, AlertCircle, Loader2,
@@ -68,6 +72,8 @@ export default function AdminApplicationsPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState<"all" | "shortlisted" | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [offerCandidates, setOfferCandidates] = useState<OfferCandidate[] | null>(null);
 
   const handleExportExcel = async (scope: "all" | "shortlisted") => {
     setExporting(scope);
@@ -251,6 +257,26 @@ export default function AdminApplicationsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {selectedIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const chosen = applications
+                    .filter((a) => selectedIds.includes(a.id))
+                    .map((a) => ({
+                      candidateName: a.fullName,
+                      candidateEmail: a.email,
+                      designation: a.job?.title || a.jobTitle,
+                      applicationId: a.id,
+                    }));
+                  if (chosen.length) setOfferCandidates(chosen);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#A65336] hover:bg-[#8E452C] text-white transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                Send Offer Letter ({selectedIds.length})
+              </button>
+            )}
             <button
               type="button"
               disabled={exporting !== null}
@@ -381,6 +407,23 @@ export default function AdminApplicationsPage() {
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-white/[0.07] bg-[#0B0C0F]/50 text-[#7E8997] font-semibold uppercase tracking-wider text-[10px]">
+                    <th className="px-3 py-3.5 w-8">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all"
+                        checked={
+                          applications.length > 0 &&
+                          selectedIds.length === applications.length
+                        }
+                        onChange={(e) =>
+                          setSelectedIds(
+                            e.target.checked
+                              ? applications.map((a) => a.id)
+                              : [],
+                          )
+                        }
+                      />
+                    </th>
                     <th className="px-5 py-3.5">Candidate Details</th>
                     <th className="px-4 py-3.5">Position Applied</th>
                     <th className="px-4 py-3.5">Location & Exp</th>
@@ -398,6 +441,24 @@ export default function AdminApplicationsPage() {
                         onClick={() => openReviewDrawer(app)}
                         className="hover:bg-[#1B222B]/50 transition-colors cursor-pointer group"
                       >
+                        {/* Selection Checkbox */}
+                        <td
+                          className="px-3 py-4"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${app.fullName}`}
+                            checked={selectedIds.includes(app.id)}
+                            onChange={(e) =>
+                              setSelectedIds((prev) =>
+                                e.target.checked
+                                  ? [...prev, app.id]
+                                  : prev.filter((x) => x !== app.id),
+                              )
+                            }
+                          />
+                        </td>
                         {/* Candidate Details */}
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
@@ -735,6 +796,24 @@ export default function AdminApplicationsPage() {
                   <span className="text-xs text-emerald-400 font-medium">
                     {notesSavedSuccess ? "✓ Review updated successfully!" : ""}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOfferCandidates([
+                        {
+                          candidateName: selectedApp.fullName,
+                          candidateEmail: selectedApp.email,
+                          designation: selectedApp.job?.title || selectedApp.jobTitle,
+                          applicationId: selectedApp.id,
+                        },
+                      ])
+                    }
+                    className="px-4 py-2 bg-[#A65336] hover:bg-[#8E452C] text-white font-semibold rounded-xl text-xs flex items-center gap-1.5 transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5" /> Offer Letter
+                  </button>
+                  <span className="hidden">
+                  </span>
 
                   <button
                     onClick={handleUpdateReview}
@@ -757,6 +836,18 @@ export default function AdminApplicationsPage() {
           )}
         </AnimatePresence>
 
+        {offerCandidates && (
+          <OfferLetterModal
+            candidates={offerCandidates}
+            onClose={() => setOfferCandidates(null)}
+            onSent={(res) => {
+              const sentCount = res.filter((r) => r.status === "SENT").length;
+              toast.success(`Offer letter dispatch: ${sentCount}/${res.length} sent.`);
+              setSelectedIds([]);
+              void fetchApplications();
+            }}
+          />
+        )}
         {/* Delete Confirmation */}
         <AnimatePresence>
           {deleteId && (

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   dayLabel,
@@ -9,12 +10,23 @@ import {
   type InternProfile,
 } from "@/lib/intern-api";
 import styles from "@/components/intern/workspace.module.css";
+import {
+  OfferLetterModal,
+  type OfferCandidate,
+} from "@/components/admin/OfferLetterModal";
 
 interface AdminInternRow extends InternProfile {
+  portfolio?: { slug: string; published: boolean } | null;
+  latestOfferLetter?: {
+    certificateCode: string;
+    issuedAt: string;
+    fileUrl: string | null;
+  } | null;
   metrics?: {
     totalPoints: number;
     verifiedTasks: number;
     totalTasks: number;
+    completionPct: number;
     currentStreak: number;
     earnedBadgesCount: number;
   };
@@ -41,19 +53,41 @@ interface AdminWorkReport {
   status: string;
 }
 
+function sequentialState(tasks: Assignment[], task: Assignment): string {
+  const curriculum = tasks.filter((t) => t.position >= 1);
+  const blocked = curriculum.some(
+    (t) =>
+      t.position < task.position &&
+      !t.attempts.some((a) => a.kind === "WORK" && a.status === "VERIFIED"),
+  );
+  if (blocked) return "LOCKED";
+  const work = task.attempts.find((a) => a.kind === "WORK")?.status;
+  if (work) return work;
+  return task.startedAt ? "IN_PROGRESS" : "AVAILABLE";
+}
+
 export default function Internships() {
   const [people, setPeople] = useState<AdminInternRow[]>([]);
   const [id, setId] = useState("");
   const [tasks, setTasks] = useState<Assignment[]>([]);
   const [attendance, setAttendance] = useState<AdminShift[]>([]);
   const [reports, setReports] = useState<AdminWorkReport[]>([]);
-  const [tab, setTab] = useState<
-    "tasks" | "presence" | "attendance" | "reports" | "completion"
-  >("tasks");
+  const [section, setSection] = useState<
+    "overview" | "tasks" | "verify" | "offers"
+  >("overview");
+  const [verifySub, setVerifySub] = useState<
+    "submissions" | "milestones" | "attendance" | "reports" | "completion"
+  >("submissions");
+  const [showEnroll, setShowEnroll] = useState(false);
+  const [search, setSearch] = useState("");
+  const [selectedOfferIds, setSelectedOfferIds] = useState<string[]>([]);
   const [page, setPage] = useState(0);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [offerCandidates, setOfferCandidates] = useState<
+    OfferCandidate[] | null
+  >(null);
   const base = "admin/internships";
 
   const refresh = useCallback(async () => {
@@ -69,9 +103,7 @@ export default function Internships() {
   }, [refresh]);
 
   const fetchInternDetails = useCallback(async () => {
-    if (!id) {
-      return { tasks: [], attendance: [], reports: [] };
-    }
+    if (!id) return { tasks: [], attendance: [], reports: [] };
     const [t, a, r] = await Promise.all([
       internApi<Assignment[]>(`${base}/${id}/submissions`),
       internApi<AdminShift[]>(`${base}/${id}/attendance`),
@@ -147,270 +179,486 @@ export default function Internships() {
       t.attempts.some((a) => a.kind === "WORK" && a.status === "VERIFIED"),
     );
 
+  const filteredPeople = people.filter((p) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return `${p.user.name} ${p.user.email} ${p.track} ${p.user.status}`
+      .toLowerCase()
+      .includes(q);
+  });
+
+  const pendingSubmissionsCount = curriculumTasks.reduce(
+    (sum, t) =>
+      sum + t.attempts.filter((a) => a.status === "SUBMITTED").length,
+    0,
+  );
+  const pendingMilestonesCount = (milestoneContainer?.attempts || []).filter(
+    (a) => a.status === "SUBMITTED",
+  ).length;
+
   return (
     <main className={styles.admin}>
-      <h1>Internships Admin</h1>
+      <div className={styles.row} style={{ borderBottom: 0, paddingTop: 0 }}>
+        <div>
+          <small className={styles.kicker}>Axivon Admin Console</small>
+          <h1 style={{ marginBottom: 4 }}>Intern Management</h1>
+          <p className={styles.metaText}>
+            Unified workspace for intern overview, sequential tasks &amp; gate
+            rules, verification queues, completion lock, and offer letters.
+          </p>
+        </div>
+        <button
+          type="button"
+          className={showEnroll ? styles.secondaryBtn : styles.accentBtn}
+          onClick={() => setShowEnroll((v) => !v)}
+        >
+          {showEnroll ? "Close Enroll Form" : "+ Enroll Intern"}
+        </button>
+      </div>
+
       {notice && (
         <p className={styles.alertCard} role="status">
           {notice}
         </p>
       )}
 
-      <section>
-        <h2>Enroll a workforce account</h2>
-        <p>
-          Enrollment assigns the intern role in place of ordinary employee
-          access and signs the account out of existing sessions.
-        </p>
-        <form onSubmit={(e) => void submitForm(e, base, "Intern enrolled.")}>
-          <label>
-            Account email
-            <input name="email" type="email" required />
-          </label>
-          <label>
-            Program or track
-            <input name="track" required maxLength={120} />
-          </label>
-          <label>
-            Start date
-            <input name="startsAt" type="date" required />
-          </label>
-          <label>
-            End date
-            <input name="endsAt" type="date" required />
-          </label>
-          <button disabled={busy}>Enroll intern</button>
-        </form>
-      </section>
-
-      <section>
-        <h2>Select Intern & Review Queue</h2>
-        <label>
-          Intern
-          <select
-            disabled={busy}
-            value={id}
-            onChange={(e) => setId(e.target.value)}
+      <div className={styles.tabs}>
+        {(
+          [
+            ["overview", `1. Interns & Work Overview (${people.length})`],
+            ["tasks", "2. Assign Tasks & Gate Rules"],
+            [
+              "verify",
+              `3. Verify Work & Proofs (${pendingSubmissionsCount + pendingMilestonesCount})`,
+            ],
+            ["offers", "4. Offer Letters"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className={section === key ? styles.tabBtnActive : styles.tabBtn}
+            onClick={() => setSection(key)}
           >
-            {!people.length && (
-              <option value="">No enrollments on this page</option>
-            )}
-            {people.map((p) => (
-              <option key={p.userId} value={p.userId}>
-                {p.user.name} · {p.track} · {p.user.status} (
-                {p.metrics?.verifiedTasks ?? 0}/{p.metrics?.totalTasks ?? 0}{" "}
-                tasks · {p.metrics?.totalPoints ?? 0} pts)
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className={styles.inlineLinks} style={{ marginTop: 10 }}>
-          {page > 0 && (
-            <button type="button" onClick={() => setPage(page - 60)}>
-              Previous page
-            </button>
-          )}
-          {people.length === 60 && (
-            <button type="button" onClick={() => setPage(page + 60)}>
-              Next page
-            </button>
-          )}
-        </div>
-      </section>
+            {label}
+          </button>
+        ))}
+      </div>
 
-      {person && ready && (
-        <>
-          <section>
-            <div className={styles.row}>
-              <div>
-                <small>
-                  {person.track} · {dayLabel(person.startsAt)} –{" "}
-                  {dayLabel(person.endsAt)}
-                </small>
-                <h2>
-                  {person.user.name} ({person.user.email})
-                </h2>
-              </div>
-              <span
-                className={`${styles.badgePill} ${person.user.status === "COMPLETED" ? styles.badgePillAccent : ""}`}
-              >
-                {person.user.status}
-              </span>
+      {showEnroll && (
+        <section>
+          <h2>Enroll a Workforce Account as Intern</h2>
+          <p className={styles.metaText}>
+            Enrollment assigns the INTERN role and signs the account out of
+            existing sessions.
+          </p>
+          <form
+            onSubmit={(e) =>
+              void submitForm(e, base, "Intern enrolled.").then(() =>
+                setShowEnroll(false),
+              )
+            }
+          >
+            <label>
+              Account email
+              <input name="email" type="email" required />
+            </label>
+            <label>
+              Program or track
+              <input name="track" required maxLength={120} />
+            </label>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <label>
+                Start date
+                <input name="startsAt" type="date" required />
+              </label>
+              <label>
+                End date
+                <input name="endsAt" type="date" required />
+              </label>
             </div>
+            <button disabled={busy}>Enroll intern</button>
+          </form>
+        </section>
+      )}
 
-            <div className={styles.statsGrid}>
-              <div className={styles.statCard}>
-                <small>Points</small>
-                <div className={styles.statValue}>
-                  {person.metrics?.totalPoints ?? 0}
-                </div>
-              </div>
-              <div className={styles.statCard}>
-                <small>Tasks Verified</small>
-                <div className={styles.statValue}>
-                  {person.metrics?.verifiedTasks ?? 0}/
-                  {person.metrics?.totalTasks ?? 0}
-                </div>
-              </div>
-              <div className={styles.statCard}>
-                <small>Streak</small>
-                <div className={styles.statValue}>
-                  {person.metrics?.currentStreak ?? 0}d
-                </div>
-              </div>
-              <div className={styles.statCard}>
-                <small>Attendance / Reports</small>
-                <div className={styles.statValue}>
-                  {attendance.length} / {reports.length}
-                </div>
-              </div>
-            </div>
+      {section === "overview" && (
+        <section>
+          <div className={styles.row}>
+            <h2>All Enrolled Interns ({filteredPeople.length})</h2>
+            <input
+              type="search"
+              placeholder="Search name, email, track, or status…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{ maxWidth: 320 }}
+            />
+          </div>
 
-            <div className={styles.tabs}>
-              {(
-                [
-                  ["tasks", "Tasks & Submissions"],
-                  ["presence", "Presence & Milestones"],
-                  ["attendance", "Attendance"],
-                  ["reports", "Work Reports"],
-                  ["completion", "Status & Completion"],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  className={tab === key ? styles.tabBtnActive : styles.tabBtn}
-                  onClick={() => setTab(key)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {tab === "tasks" && (
-            <>
-              <section>
-                <h2>Ordered Curriculum Tasks ({curriculumTasks.length})</h2>
-                {!curriculumTasks.length && <p>No tasks assigned yet.</p>}
-                {curriculumTasks.map((t) => (
-                  <div key={t.id} className={styles.entry}>
-                    <h3>
-                      Task {t.position} · {t.title}
-                    </h3>
-                    <p className={styles.brief}>{t.brief}</p>
-                    {t.dueDate && <small>Due {dayLabel(t.dueDate)}</small>}
-                    {!t.attempts.length && <small>No submissions yet.</small>}
-                    {t.attempts.map((a) => (
-                      <div key={a.id} className={styles.entry}>
-                        <strong>
-                          {a.kind === "PROOF"
-                            ? "Presence Proof Gate"
-                            : "Technical Work"}{" "}
-                          · {statusLabel(a.status)}
-                        </strong>
-                        <small>{dayLabel(a.submittedAt)}</small>
-                        <p>
-                          {a.channel ? `[${a.channel}] ` : ""}
-                          {a.notes}
-                        </p>
-                        <div className={styles.inlineLinks}>
-                          {a.url && (
-                            <a href={a.url} target="_blank" rel="noreferrer">
-                              Primary URL
-                            </a>
-                          )}
-                          {a.liveUrl && (
-                            <a
-                              href={a.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Live URL
-                            </a>
-                          )}
-                          {a.documentUrl && (
-                            <a
-                              href={a.documentUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Doc URL
-                            </a>
-                          )}
-                        </div>
-                        {a.feedback && <p>Feedback: {a.feedback}</p>}
-                        {a.status === "SUBMITTED" &&
-                          person.user.status === "ACTIVE" && (
-                            <form
-                              onSubmit={(e) =>
-                                void submitForm(
-                                  e,
-                                  `${base}/${id}/submissions/${a.id}/review`,
-                                  "Review saved.",
-                                )
-                              }
-                            >
-                              <label>
-                                Decision
-                                <select name="status">
-                                  <option value="VERIFIED">
-                                    Verify submission
-                                  </option>
-                                  <option value="CHANGES_REQUESTED">
-                                    Request changes
-                                  </option>
-                                </select>
-                              </label>
-                              <label>
-                                Feedback (required for changes requested)
-                                <textarea name="feedback" maxLength={2000} />
-                              </label>
-                              <button disabled={busy}>Save review</button>
-                            </form>
-                          )}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </section>
-
-              {person.user.status === "ACTIVE" && (
-                <section>
-                  <h2>Assign Task {curriculumTasks.length + 1}</h2>
-                  <form
-                    onSubmit={(e) =>
-                      void submitForm(
-                        e,
-                        `${base}/${id}/tasks`,
-                        "Task assigned.",
-                      )
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Intern</th>
+                  <th>Track &amp; Dates</th>
+                  <th>Progress</th>
+                  <th>Points / Streak</th>
+                  <th>Portfolio</th>
+                  <th>Offer Letter</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredPeople.map((p) => (
+                  <tr
+                    key={p.userId}
+                    style={
+                      p.userId === id ? { background: "#F6EBE4" } : undefined
                     }
                   >
-                    <label>
-                      Title
-                      <input required name="title" maxLength={160} />
-                    </label>
-                    <label>
-                      Brief, requirements and resources
-                      <textarea required name="brief" maxLength={8000} />
-                    </label>
-                    <label>
-                      Due date (optional)
-                      <input type="date" name="dueDate" />
-                    </label>
-                    <button disabled={busy}>Append task</button>
-                  </form>
-                </section>
-              )}
-            </>
+                    <td>
+                      <strong>{p.user.name}</strong>
+                      <small>{p.user.email}</small>
+                    </td>
+                    <td>
+                      <div>{p.track}</div>
+                      <small>
+                        {dayLabel(p.startsAt)} – {dayLabel(p.endsAt)}
+                      </small>
+                    </td>
+                    <td>
+                      <strong>{p.metrics?.completionPct ?? 0}%</strong>
+                      <small>
+                        {p.metrics?.verifiedTasks ?? 0}/
+                        {p.metrics?.totalTasks ?? 0} tasks
+                      </small>
+                    </td>
+                    <td>
+                      <strong>{p.metrics?.totalPoints ?? 0} pts</strong>
+                      <small>{p.metrics?.currentStreak ?? 0}d streak</small>
+                    </td>
+                    <td>
+                      {p.portfolio?.published ? (
+                        <Link
+                          href={`/portfolio/intern/${p.portfolio.slug}`}
+                          target="_blank"
+                        >
+                          Published ↗
+                        </Link>
+                      ) : (
+                        <small>Draft</small>
+                      )}
+                    </td>
+                    <td>
+                      {p.latestOfferLetter ? (
+                        <small>{p.latestOfferLetter.certificateCode}</small>
+                      ) : (
+                        <small>Not sent</small>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`${styles.badgePill} ${p.user.status === "COMPLETED" ? styles.badgePillAccent : ""}`}
+                      >
+                        {p.user.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div className={styles.inlineLinks}>
+                        <button
+                          type="button"
+                          className={styles.secondaryBtn}
+                          onClick={() => {
+                            setId(p.userId);
+                            setSection("verify");
+                          }}
+                        >
+                          Inspect &amp; Verify
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.accentBtn}
+                          onClick={() =>
+                            setOfferCandidates([
+                              {
+                                candidateName: p.user.name,
+                                candidateEmail: p.user.email,
+                                designation: p.track,
+                                startDate: p.startsAt,
+                                endDate: p.endsAt,
+                                userId: p.userId,
+                              },
+                            ])
+                          }
+                        >
+                          Offer Letter
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className={styles.inlineLinks} style={{ marginTop: 12 }}>
+            {page > 0 && (
+              <button type="button" onClick={() => setPage(page - 60)}>
+                Previous page
+              </button>
+            )}
+            {people.length === 60 && (
+              <button type="button" onClick={() => setPage(page + 60)}>
+                Next page
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {section !== "overview" && section !== "offers" && (
+        <section>
+          <div className={styles.row}>
+            <label style={{ minWidth: 320, flex: 1 }}>
+              Active Intern
+              <select
+                disabled={busy}
+                value={id}
+                onChange={(e) => setId(e.target.value)}
+              >
+                {!people.length && (
+                  <option value="">No enrollments found</option>
+                )}
+                {people.map((p) => (
+                  <option key={p.userId} value={p.userId}>
+                    {p.user.name} · {p.track} · {p.user.status} (
+                    {p.metrics?.verifiedTasks ?? 0}/
+                    {p.metrics?.totalTasks ?? 0} tasks ·{" "}
+                    {p.metrics?.totalPoints ?? 0} pts)
+                  </option>
+                ))}
+              </select>
+            </label>
+            {person && (
+              <div className={styles.inlineLinks}>
+                <span
+                  className={`${styles.badgePill} ${person.user.status === "COMPLETED" ? styles.badgePillAccent : ""}`}
+                >
+                  {person.user.status}
+                </span>
+                <button
+                  type="button"
+                  className={styles.accentBtn}
+                  onClick={() =>
+                    setOfferCandidates([
+                      {
+                        candidateName: person.user.name,
+                        candidateEmail: person.user.email,
+                        designation: person.track,
+                        startDate: person.startsAt,
+                        endDate: person.endsAt,
+                        userId: person.userId,
+                      },
+                    ])
+                  }
+                >
+                  Generate &amp; Send Offer Letter
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {section === "tasks" && person && ready && (
+        <>
+          <section>
+            <h2>Sequential Curriculum &amp; Gate Rules</h2>
+            <p className={styles.metaText}>
+              Tasks unlock strictly in order (Task N+1 remains LOCKED until Task
+              N is VERIFIED). Task 3 enforces a mandatory Presence/Marketing
+              Proof Gate (<code>LINKEDIN</code>, <code>BLOG_POST</code>,{" "}
+              <code>BACKLINK</code>, <code>MAPS_AUDIT</code>,{" "}
+              <code>OUTREACH</code>) before GitHub submission opens.
+            </p>
+            {!curriculumTasks.length && <p>No tasks assigned yet.</p>}
+            {curriculumTasks.map((t) => {
+              const seq = sequentialState(tasks, t);
+              const proofStatus =
+                t.attempts.find((a) => a.kind === "PROOF")?.status ||
+                "REQUIRED";
+              return (
+                <div key={t.id} className={styles.entry}>
+                  <div className={styles.row}>
+                    <div>
+                      <small>
+                        Task {t.position} ·{" "}
+                        {t.dueDate ? `Due ${dayLabel(t.dueDate)}` : "No due date"}
+                        {t.position === 3
+                          ? ` · Presence Gate: ${statusLabel(proofStatus)}`
+                          : ""}
+                      </small>
+                      <strong>{t.title}</strong>
+                      <p className={styles.brief}>{t.brief}</p>
+                    </div>
+                    <span className={styles.badgePill}>{statusLabel(seq)}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+
+          {person.user.status === "ACTIVE" ? (
+            <section>
+              <h2>Assign Task {curriculumTasks.length + 1}</h2>
+              <form
+                onSubmit={(e) =>
+                  void submitForm(
+                    e,
+                    `${base}/${id}/tasks`,
+                    "Task assigned.",
+                  )
+                }
+              >
+                <label>
+                  Title
+                  <input required name="title" maxLength={160} />
+                </label>
+                <label>
+                  Brief, deliverables, requirements &amp; reference links
+                  <textarea required name="brief" maxLength={8000} />
+                </label>
+                <label>
+                  Due date (optional)
+                  <input type="date" name="dueDate" />
+                </label>
+                <button disabled={busy}>
+                  Assign Task {curriculumTasks.length + 1}
+                </button>
+              </form>
+            </section>
+          ) : (
+            <section className={styles.banner}>
+              <strong>Internship Completed</strong>
+              <p>
+                Reopen the internship to ACTIVE in the Verify tab to assign new
+                tasks.
+              </p>
+            </section>
+          )}
+        </>
+      )}
+
+      {section === "verify" && person && ready && (
+        <>
+          <div className={styles.tabs}>
+            {(
+              [
+                ["submissions", `Task & Gate Submissions (${pendingSubmissionsCount})`],
+                ["milestones", `Program Milestones F0-F3 (${pendingMilestonesCount})`],
+                ["attendance", `Attendance (${attendance.length})`],
+                ["reports", `Work Reports (${reports.length})`],
+                ["completion", `Status (${person.user.status})`],
+              ] as const
+            ).map(([k, lbl]) => (
+              <button
+                key={k}
+                type="button"
+                className={verifySub === k ? styles.tabBtnActive : styles.tabBtn}
+                onClick={() => setVerifySub(k)}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+
+          {verifySub === "submissions" && (
+            <section>
+              <h2>Verify Task Submissions &amp; Task 3 Gate Proofs</h2>
+              {!curriculumTasks.length && <p>No tasks assigned yet.</p>}
+              {curriculumTasks.map((t) => (
+                <div key={t.id} className={styles.entry}>
+                  <h3>
+                    Task {t.position} · {t.title}
+                  </h3>
+                  {!t.attempts.length && <small>No submissions yet.</small>}
+                  {t.attempts.map((a) => (
+                    <div key={a.id} className={styles.entry}>
+                      <strong>
+                        {a.kind === "PROOF"
+                          ? "Presence Proof Gate"
+                          : "Technical Work"}{" "}
+                        · {statusLabel(a.status)}
+                      </strong>
+                      <small>{dayLabel(a.submittedAt)}</small>
+                      <p>
+                        {a.channel ? `[${a.channel}] ` : ""}
+                        {a.notes}
+                      </p>
+                      <div className={styles.inlineLinks}>
+                        {a.url && (
+                          <a href={a.url} target="_blank" rel="noreferrer">
+                            Primary URL
+                          </a>
+                        )}
+                        {a.liveUrl && (
+                          <a href={a.liveUrl} target="_blank" rel="noreferrer">
+                            Live URL
+                          </a>
+                        )}
+                        {a.documentUrl && (
+                          <a
+                            href={a.documentUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Doc URL
+                          </a>
+                        )}
+                      </div>
+                      {a.feedback && <p>Feedback: {a.feedback}</p>}
+                      {a.status === "SUBMITTED" &&
+                        person.user.status === "ACTIVE" && (
+                          <form
+                            onSubmit={(e) =>
+                              void submitForm(
+                                e,
+                                `${base}/${id}/submissions/${a.id}/review`,
+                                "Review saved.",
+                              )
+                            }
+                          >
+                            <label>
+                              Decision
+                              <select name="status">
+                                <option value="VERIFIED">
+                                  Verify submission
+                                </option>
+                                <option value="CHANGES_REQUESTED">
+                                  Request changes
+                                </option>
+                              </select>
+                            </label>
+                            <label>
+                              Feedback (required for changes requested)
+                              <textarea name="feedback" maxLength={2000} />
+                            </label>
+                            <button disabled={busy}>Save review</button>
+                          </form>
+                        )}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </section>
           )}
 
-          {tab === "presence" && (
+          {verifySub === "milestones" && (
             <section>
-              <h2>Program Milestones & Presence Proofs</h2>
+              <h2>Program Milestones (F0–F3)</h2>
               {!milestoneContainer?.attempts.length && (
-                <p>No standalone milestone submissions yet.</p>
+                <p>No milestone submissions yet.</p>
               )}
               {(milestoneContainer?.attempts || []).map((a) => (
                 <div key={a.id} className={styles.entry}>
@@ -457,22 +705,17 @@ export default function Internships() {
             </section>
           )}
 
-          {tab === "attendance" && (
+          {verifySub === "attendance" && (
             <section>
               <h2>Attendance Records ({attendance.length})</h2>
               {!attendance.length && <p>No attendance records yet.</p>}
               {attendance.map((s) => (
                 <div key={s.id} className={styles.entry}>
-                  <div className={styles.row}>
-                    <div>
-                      <strong>{dayLabel(s.date)}</strong>
-                      <small>
-                        Status: {s.status} ·{" "}
-                        {s.checkOutAt ? "Checked out" : "Open shift"}
-                      </small>
-                      {s.notes && <p>Notes: {s.notes}</p>}
-                    </div>
-                  </div>
+                  <strong>{dayLabel(s.date)}</strong>
+                  <small>
+                    Status: {s.status} ·{" "}
+                    {s.checkOutAt ? "Checked out" : "Open shift"}
+                  </small>
                   <form
                     onSubmit={(e) =>
                       void submitForm(
@@ -518,7 +761,7 @@ export default function Internships() {
             </section>
           )}
 
-          {tab === "reports" && (
+          {verifySub === "reports" && (
             <section>
               <h2>Daily Work Reports ({reports.length})</h2>
               {!reports.length && <p>No work reports submitted yet.</p>}
@@ -532,13 +775,6 @@ export default function Internships() {
                       </small>
                       <strong>{r.summary}</strong>
                       <p>{r.workPerformed}</p>
-                      {(r.tasksCompleted || r.challenges || r.nextSteps) && (
-                        <small>
-                          {[r.tasksCompleted, r.challenges, r.nextSteps]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </small>
-                      )}
                     </div>
                     <button
                       type="button"
@@ -571,15 +807,13 @@ export default function Internships() {
             </section>
           )}
 
-          {tab === "completion" && (
+          {verifySub === "completion" && (
             <section>
-              <h2>Internship Status & Completion Control</h2>
+              <h2>Internship Status &amp; Completion Lock</h2>
               <p>
-                Current status: <strong>{person.user.status}</strong>. When
-                marked <strong>COMPLETED</strong>, the intern keeps read-only
-                access to records, portfolio, and documents, while all write
-                actions return HTTP 403 (&quot;Your internship is
-                completed&quot;).
+                Current status: <strong>{person.user.status}</strong>. Marking{" "}
+                <strong>COMPLETED</strong> enforces read-only access (&quot;Your
+                internship is completed&quot;) on all intern write APIs.
               </p>
               {person.user.status === "ACTIVE" ? (
                 allTasksVerified ? (
@@ -597,7 +831,7 @@ export default function Internships() {
                       verified and the internship is complete.
                     </label>
                     <button disabled={busy} className={styles.accentBtn}>
-                      Complete internship
+                      Mark Internship COMPLETED
                     </button>
                   </form>
                 ) : (
@@ -619,12 +853,150 @@ export default function Internships() {
                     )
                   }
                 >
-                  Reopen internship to ACTIVE
+                  Reopen Internship to ACTIVE
                 </button>
               )}
             </section>
           )}
         </>
+      )}
+
+      {section === "offers" && (
+        <section>
+          <div className={styles.row}>
+            <div>
+              <h2>Offer Letters Center</h2>
+              <p className={styles.metaText}>
+                Select one or more interns to preview and send official Axivon
+                Technologies Offer Letter PDFs directly via company email.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={!selectedOfferIds.length}
+              className={styles.accentBtn}
+              onClick={() => {
+                const chosen = people
+                  .filter((p) => selectedOfferIds.includes(p.userId))
+                  .map((p) => ({
+                    candidateName: p.user.name,
+                    candidateEmail: p.user.email,
+                    designation: p.track,
+                    startDate: p.startsAt,
+                    endDate: p.endsAt,
+                    userId: p.userId,
+                  }));
+                if (chosen.length) setOfferCandidates(chosen);
+              }}
+            >
+              Generate &amp; Send Offer Letter ({selectedOfferIds.length})
+            </button>
+          </div>
+
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>
+                    <input
+                      type="checkbox"
+                      aria-label="Select all interns"
+                      checked={
+                        people.length > 0 &&
+                        selectedOfferIds.length === people.length
+                      }
+                      onChange={(e) =>
+                        setSelectedOfferIds(
+                          e.target.checked ? people.map((p) => p.userId) : [],
+                        )
+                      }
+                    />
+                  </th>
+                  <th>Intern</th>
+                  <th>Track / Designation</th>
+                  <th>Tenure</th>
+                  <th>Latest Offer Letter</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {people.map((p) => (
+                  <tr key={p.userId}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${p.user.name}`}
+                        checked={selectedOfferIds.includes(p.userId)}
+                        onChange={(e) =>
+                          setSelectedOfferIds((prev) =>
+                            e.target.checked
+                              ? [...prev, p.userId]
+                              : prev.filter((x) => x !== p.userId),
+                          )
+                        }
+                      />
+                    </td>
+                    <td>
+                      <strong>{p.user.name}</strong>
+                      <small>{p.user.email}</small>
+                    </td>
+                    <td>{p.track}</td>
+                    <td>
+                      {dayLabel(p.startsAt)} – {dayLabel(p.endsAt)}
+                    </td>
+                    <td>
+                      {p.latestOfferLetter ? (
+                        <div>
+                          <strong>{p.latestOfferLetter.certificateCode}</strong>
+                          <small>
+                            Sent {dayLabel(p.latestOfferLetter.issuedAt)}
+                          </small>
+                        </div>
+                      ) : (
+                        <small>Not sent yet</small>
+                      )}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className={styles.secondaryBtn}
+                        onClick={() =>
+                          setOfferCandidates([
+                            {
+                              candidateName: p.user.name,
+                              candidateEmail: p.user.email,
+                              designation: p.track,
+                              startDate: p.startsAt,
+                              endDate: p.endsAt,
+                              userId: p.userId,
+                            },
+                          ])
+                        }
+                      >
+                        Preview &amp; Send
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {offerCandidates && (
+        <OfferLetterModal
+          candidates={offerCandidates}
+          onClose={() => setOfferCandidates(null)}
+          onSent={(res) => {
+            const sentCount = res.filter((r) => r.status === "SENT").length;
+            setNotice(
+              `Offer letter dispatch: ${sentCount}/${res.length} sent.`,
+            );
+            setSelectedOfferIds([]);
+            void refresh();
+          }}
+        />
       )}
     </main>
   );
