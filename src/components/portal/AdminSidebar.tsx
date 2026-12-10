@@ -190,6 +190,7 @@ function SidebarInner({ pathname, onClose }: SidebarInnerProps) {
         { name: "Leave", href: "/admin/leave", icon: Coffee },
         { name: "Work Reports", href: "/admin/work-reports", icon: FileText },
         { name: "Calendar", href: "/admin/calendar", icon: Calendar },
+        { name: "Internships", href: "/admin/internships", icon: Award },
         { name: "Certificates", href: "/admin/certificates", icon: Award },
       ],
     },

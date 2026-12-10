@@ -10,7 +10,7 @@ import {
   Users, Search, Filter, RefreshCw, AlertCircle, Loader2,
   ExternalLink, FileText, CheckCircle2, Clock, Star,
   X, MessageSquare, ArrowLeft, Trash2, Mail, Phone,
-  MapPin, Globe, Link2, ChevronRight, Save
+  MapPin, Globe, Link2, ChevronRight, Save, Download
 } from "lucide-react";
 
 interface Application {
@@ -67,6 +67,53 @@ export default function AdminApplicationsPage() {
   // Delete modal
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState<"all" | "shortlisted" | null>(null);
+
+  const handleExportExcel = async (scope: "all" | "shortlisted") => {
+    setExporting(scope);
+    try {
+      const url = new URL(
+        "/api/v1/admin/careers/applications/export",
+        window.location.origin,
+      );
+      url.searchParams.set("scope", scope);
+      url.searchParams.set("type", "INTERNSHIP");
+      if (jobFilter !== "ALL") url.searchParams.set("jobId", jobFilter);
+      if (scope === "all" && statusFilter !== "ALL") {
+        url.searchParams.set("status", statusFilter);
+      }
+      if (search.trim()) url.searchParams.set("search", search.trim());
+
+      const res = await fetch(url.toString(), { credentials: "include" });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(
+          errBody?.message || `Export failed (HTTP ${res.status})`,
+        );
+      }
+      const blob = await res.blob();
+      const disposition = res.headers.get("content-disposition") || "";
+      const match = /filename="([^"]+)"/i.exec(disposition);
+      const filename =
+        match?.[1] ||
+        (scope === "shortlisted"
+          ? "axivon-shortlisted-internship-applicants.xlsx"
+          : "axivon-internship-applicants.xlsx");
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objUrl);
+      toast.success("Excel export downloaded.");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to export Excel file.");
+    } finally {
+      setExporting(null);
+    }
+  };
 
   const fetchApplications = useCallback(async () => {
     setLoading(true);
@@ -203,7 +250,33 @@ export default function AdminApplicationsPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={exporting !== null}
+              onClick={() => void handleExportExcel("all")}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#18191D] hover:bg-[#23252B] border border-white/[0.1] text-[#E5E7EB] disabled:opacity-50 transition-colors"
+            >
+              {exporting === "all" ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              All Internship Applicants (.xlsx)
+            </button>
+            <button
+              type="button"
+              disabled={exporting !== null}
+              onClick={() => void handleExportExcel("shortlisted")}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#22252A] hover:bg-[#2B2F36] border border-emerald-500/30 text-emerald-300 disabled:opacity-50 transition-colors"
+            >
+              {exporting === "shortlisted" ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              Shortlisted / Selected (.xlsx)
+            </button>
             <Link
               href="/admin/careers"
               className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#111215] hover:bg-[#1B222B] border border-white/[0.07] text-[#A7B0BC] hover:text-white transition-all shadow-xs"

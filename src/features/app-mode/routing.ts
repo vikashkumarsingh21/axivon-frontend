@@ -41,6 +41,7 @@ export const ALLOWED_PREFIX_APP_ROUTES = [
   "/admin",
   "/executive",
   "/employee",
+  "/intern",
   "/broker",
   "/client",
   "/manager",

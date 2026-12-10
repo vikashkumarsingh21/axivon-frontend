@@ -32,6 +32,7 @@ export function isPortalOrStandaloneRoute(pathname: string | null): boolean {
     "/app",
     "/admin",
     "/employee",
+    "/intern",
     "/broker",
     "/executive",
     "/client",

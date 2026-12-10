@@ -142,7 +142,9 @@ export async function middleware(req: any) {
     isAnalyticsApiRoute ||
     isGeneralAuthApiRoute;
 
+  const isInternRoute = pathname === '/intern' || pathname.startsWith('/intern/');
   const isProtectedRoute =
+    isInternRoute ||
     isEmployeeRoute ||
     isAdminRoute ||
     isExecutiveRoute ||
@@ -310,6 +312,7 @@ export async function middleware(req: any) {
         return NextResponse.redirect(new URL(resolveRoleDashboardUrl(role), req.url));
       }
 
+      if (isInternRoute && role !== "INTERN") return NextResponse.redirect(new URL(resolveRoleDashboardUrl(role), req.url));
       const getRoleRedirectUrl = (userRole: string) => {
         const target = resolveRoleDashboardUrl(userRole);
         if (target === pathname || pathname.startsWith(target)) {

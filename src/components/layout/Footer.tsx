@@ -33,6 +33,7 @@ const COMPANY_LINKS: FooterLink[] = [
   { label: "Business Partner", href: "/business-partner" },
   { label: "Download Application", href: "/download" },
   { label: "Team Login", href: "/login" },
+  { label: "Intern Portal", href: "/intern/dashboard" },
 ];
 
 const LEGAL_LINKS: FooterLink[] = [
