@@ -69,7 +69,7 @@ export async function fetchCachedJson<T = unknown>(
         ? AbortSignal.timeout(timeoutMs)
         : undefined;
     const res = await fetch(resolvedUrl, {
-      ...(credentials ? { credentials } : {}),
+      ...(credentials ? { credentials, cache: "no-store" as RequestCache } : {}),
       ...(headers ? { headers } : {}),
       ...(signal ? { signal } : {}),
     });

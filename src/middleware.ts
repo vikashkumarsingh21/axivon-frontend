@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   verifySessionToken,
+  verifySessionTokenDetailed,
   clearSessionCookie,
 } from "./lib/auth/session-edge";
 import {
@@ -86,9 +87,9 @@ export async function middleware(req: any) {
   const isBrokerRoute = pathname.startsWith("/broker");
   const isBrokerApiRoute = pathname.startsWith("/api/v1/broker");
 
-  // Protect /partner-portal and /business-partner routes (except public apply)
+  // Protect /partner-portal and /business-partner/dashboard routes (keep public landing/apply/policy/activate open)
   const isPartnerPortalRoute = pathname.startsWith("/partner-portal") && !pathname.startsWith("/partner-portal/apply");
-  const isBusinessPartnerRoute = pathname.startsWith("/business-partner");
+  const isBusinessPartnerRoute = pathname.startsWith("/business-partner/dashboard");
   const isPartnerPortalApiRoute = pathname.startsWith("/api/partner-portal") && !pathname.startsWith("/api/partner-portal/apply");
 
   // Protect /client routes (except unauthenticated activation flow)
@@ -254,12 +255,17 @@ export async function middleware(req: any) {
     if (!hasLogoutParam) {
       const sessionCookie = req.cookies.get("axivon_session")?.value;
       if (sessionCookie) {
-        const payload = await verifySessionToken(sessionCookie, true);
-        if (!payload) {
+        const result = await verifySessionTokenDetailed(sessionCookie, true);
+        if (result.status === "invalid") {
           const res = NextResponse.next({ request: { headers: requestHeaders } });
           clearSessionCookie(res, req);
           return res;
         }
+        if (result.status === "transient_error") {
+          // Do not wipe cookie on temporary backend timeout/5xx
+          return NextResponse.next({ request: { headers: requestHeaders } });
+        }
+        const payload = result.payload;
         const role = normalizeRole(payload.role);
         const targetUrl = payload.mustChangePassword
           ? "/auth/change-password"
@@ -280,10 +286,15 @@ export async function middleware(req: any) {
     }
 
     try {
-      const payload = await verifySessionToken(sessionCookie);
-      if (!payload) {
+      const result = await verifySessionTokenDetailed(sessionCookie);
+      if (result.status === "transient_error") {
+        // Keep the user's cookie intact on transient backend errors; let page/API retry cleanly
+        return NextResponse.next({ request: { headers: requestHeaders } });
+      }
+      if (result.status !== "valid") {
         throw new Error("Invalid or expired session");
       }
+      const payload = result.payload;
 
       // Role based checks with canonical role normalization
       const role = normalizeRole(payload.role);

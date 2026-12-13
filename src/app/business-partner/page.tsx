@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PartnerApplicationForm from "@/components/partner-application/PartnerApplicationForm";
 import { 
   ArrowRight, 
   Briefcase, 
@@ -49,36 +50,30 @@ export default function BusinessPartnerPage() {
     <main className="bg-[#0a0a0a] text-white selection:bg-[#C2A878] selection:text-[#0a0a0a] min-h-screen font-sans">
       
       {/* 01 — HERO */}
-      <section className="relative w-full min-h-[85vh] flex items-center pt-24 pb-16 overflow-hidden border-b border-white/[0.05]">
-        <div className="absolute inset-0 z-0 bg-[#0a0a0a]">
-          {/* Subtle background element */}
-          <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-[#C2A878]/5 rounded-full blur-[120px]" />
-          <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] bg-white/[0.02] rounded-full blur-[100px]" />
-        </div>
-
-        <div className="container relative z-10 mx-auto px-6 lg:px-12">
+      <section className="relative w-full min-h-[75vh] flex items-center pt-24 pb-16 border-b border-white/[0.08] bg-[#0e0e0e]">
+        <div className="container mx-auto px-6 lg:px-12">
           <div className="max-w-4xl">
             <p className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-6 flex items-center gap-3">
               <span className="w-8 h-px bg-[#C2A878]/50" />
               AXIVON Partner Ecosystem
             </p>
-            <h1 className="text-5xl md:text-6xl lg:text-[4.5rem] font-heading font-extrabold leading-[1.08] tracking-tight mb-8 text-balance">
+            <h1 className="text-5xl md:text-6xl lg:text-[4.25rem] font-heading font-extrabold leading-[1.08] tracking-tight mb-8 text-balance text-white">
               Become an AXIVON <br className="hidden md:block" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500">Business Partner</span>
+              <span className="text-[#C2A878]">Business Partner</span>
             </h1>
             <p className="text-lg md:text-xl text-[#A7B0BC] max-w-2xl leading-relaxed font-normal mb-10 text-pretty">
               Connect businesses with the right technology solutions and build long-term opportunities with AXIVON.
             </p>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
               <Link
-                href="/business-partner/apply"
-                className="bg-[#C2A878] text-[#1a1a1a] px-8 py-4 rounded-xl font-semibold tracking-tight hover:bg-white transition-colors duration-300 shadow-lg shadow-[#C2A878]/20"
+                href="#apply"
+                className="bg-[#C2A878] text-[#1a1a1a] px-8 py-4 rounded-xl font-semibold tracking-tight hover:bg-[#d4bc8e] transition-colors duration-200"
               >
-                Become a Partner
+                Apply Now
               </Link>
               <Link
                 href="#how-it-works"
-                className="text-[#A7B0BC] hover:text-[#F3F5F7] flex items-center gap-2 transition-colors duration-300 font-mono tracking-widest text-xs font-semibold uppercase"
+                className="text-[#A7B0BC] hover:text-[#F3F5F7] flex items-center gap-2 transition-colors duration-200 font-mono tracking-widest text-xs font-semibold uppercase"
               >
                 How It Works <ArrowRight className="w-4 h-4" />
               </Link>
@@ -524,25 +519,33 @@ export default function BusinessPartnerPage() {
         </div>
       </section>
 
-      {/* BP-0105 — APPLICATION CTA & POLICY LINKS */}
-      <section className="reveal-on-scroll py-20 sm:py-24 lg:py-32 bg-[#C2A878] text-[#0a0a0a]">
-        <div className="container mx-auto px-6 lg:px-12 text-center">
-          <h2 className="text-4xl md:text-5xl font-heading font-extrabold mb-8 max-w-3xl mx-auto leading-tight text-balance">
-            Ready to build opportunities with AXIVON Technologies?
-          </h2>
-          <Link
-            href="/business-partner/apply"
-            className="inline-flex items-center gap-3 bg-[#0a0a0a] text-white px-8 py-4 rounded-xl font-semibold tracking-tight hover:bg-[#1a1a1a] transition-colors duration-300 mb-12 shadow-xl"
-          >
-            Apply to Become an AXIVON Business Partner <ArrowRight className="w-4 h-4" />
-          </Link>
-          
-          <div className="flex flex-wrap items-center justify-center gap-6 text-sm font-semibold text-[#1a1a1a]">
-            <Link href="/terms-and-conditions" className="hover:underline">Terms & Conditions</Link>
+      {/* BP-0105 — APPLICATION FORM & POLICY LINKS */}
+      <section id="apply" className="py-16 sm:py-24 bg-[#121212] border-t border-white/10">
+        <div className="container mx-auto px-6 lg:px-12 max-w-4xl">
+          <div className="mb-10">
+            <p className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-3">
+              Partner Onboarding
+            </p>
+            <h2 className="text-3xl md:text-4xl font-heading font-extrabold text-white mb-3">
+              Apply to Become an AXIVON Business Partner
+            </h2>
+            <p className="text-[#A7B0BC] text-sm leading-relaxed">
+              Submit your application below. Our partnerships team reviews every submission and activates approved accounts with full Partner Portal access.
+            </p>
+          </div>
+
+          <div className="border border-white/10 bg-[#0c0c0c] rounded-xl p-6 md:p-10">
+            <PartnerApplicationForm />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-6 text-sm font-medium text-[#A7B0BC] mt-10">
+            <Link href="/terms-and-conditions" className="hover:text-white transition-colors">Terms &amp; Conditions</Link>
             <span>•</span>
-            <Link href="/privacy-policy" className="hover:underline">Privacy Policy</Link>
+            <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
             <span>•</span>
-            <Link href="/business-partner/policy" className="hover:underline">Partner & Referral Policy</Link>
+            <Link href="/business-partner/policy" className="hover:text-white transition-colors">Partner &amp; Referral Policy</Link>
+            <span>•</span>
+            <Link href="/login" className="hover:text-white transition-colors">Approved Partner Sign-In</Link>
           </div>
         </div>
       </section>

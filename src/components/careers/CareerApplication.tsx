@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   User,
   Mail,
@@ -17,9 +17,7 @@ import {
   AlertCircle,
   Sparkles,
   Info,
-  Upload,
-  Check,
-  FileCheck
+  Check
 } from "lucide-react";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
@@ -77,12 +75,6 @@ export default function CareerApplication({
     resumeFileName: "",
     coverLetter: "",
   });
-
-  const [resumeMode, setResumeMode] = useState<"upload" | "link">("upload");
-  const [uploadingResume, setUploadingResume] = useState(false);
-  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -150,49 +142,6 @@ export default function CareerApplication({
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploadingResume(true);
-    setUploadError(null);
-    setUploadSuccess(null);
-
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const res = await fetch(getClientApiUrl("/api/v1/public/careers/upload-resume"), {
-        method: "POST",
-        body: formData,
-      });
-
-      const parsed = await parseApiResponse(res);
-      if (!parsed.ok) {
-        throw new Error(parsed.errorMessage || "File upload failed.");
-      }
-
-      const data = parsed.data || parsed.raw;
-      setForm((prev) => ({
-        ...prev,
-        resumeUrl: data.url,
-        resumeFileName: data.filename || file.name,
-      }));
-      setUploadSuccess(file.name);
-      if (fieldErrors.resumeUrl) {
-        setFieldErrors((prev) => {
-          const next = { ...prev };
-          delete next.resumeUrl;
-          return next;
-        });
-      }
-    } catch (err: any) {
-      setUploadError(err.message || "Could not upload file.");
-    } finally {
-      setUploadingResume(false);
-    }
-  };
-
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
 
@@ -215,12 +164,9 @@ export default function CareerApplication({
     }
 
     if (!form.resumeUrl.trim()) {
-      errors.resumeUrl =
-        resumeMode === "upload"
-          ? "Please upload your resume file (PDF or DOCX)."
-          : "Please provide a public Google Drive or portfolio resume link.";
-    } else if (resumeMode === "link" && !/^https?:\/\//i.test(form.resumeUrl.trim())) {
-      errors.resumeUrl = "Resume link must start with http:// or https:// (e.g. Google Drive, Dropbox, Notion).";
+      errors.resumeUrl = "Please provide your Google Drive resume link.";
+    } else if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(form.resumeUrl.trim())) {
+      errors.resumeUrl = "Please enter a valid Google Drive link (https://drive.google.com/...).";
     }
 
     setFieldErrors(errors);
@@ -280,7 +226,6 @@ export default function CareerApplication({
         resumeFileName: "",
         coverLetter: "",
       });
-      setUploadSuccess(null);
     } catch (err: unknown) {
       const cleanErr = getErrorMessage(err);
       console.error("[Career Application Form]", cleanErr);
@@ -477,100 +422,28 @@ export default function CareerApplication({
             </div>
 
             {/* Row 4: Resume Submission (Direct Upload OR Drive Link) */}
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-medium text-[#A7B0BC]">
-                  Resume / CV <span className="text-red-400">*</span>
-                </label>
-                <div className="flex items-center gap-2 text-[11px]">
-                  <button
-                    type="button"
-                    onClick={() => setResumeMode("upload")}
-                    className={`px-2.5 py-1 rounded-lg border font-medium transition-all ${
-                      resumeMode === "upload"
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                        : "text-[#7E8997] border-transparent hover:text-white"
-                    }`}
-                  >
-                    File Upload (PDF/DOC)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setResumeMode("link")}
-                    className={`px-2.5 py-1 rounded-lg border font-medium transition-all ${
-                      resumeMode === "link"
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                        : "text-[#7E8997] border-transparent hover:text-white"
-                    }`}
-                  >
-                    Google Drive Link
-                  </button>
-                </div>
+            <div className="space-y-2 pt-2">
+              <label className="block text-xs font-medium text-[#A7B0BC]">
+                Resume / CV (Google Drive Link) <span className="text-red-400">*</span>
+              </label>
+              <div className="relative">
+                <Link2 className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="url"
+                  required
+                  value={form.resumeUrl}
+                  onChange={(e) => handleInputChange("resumeUrl", e.target.value)}
+                  placeholder="https://drive.google.com/file/d/..."
+                  className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border ${
+                    fieldErrors.resumeUrl ? "border-red-500" : "border-[#29313B]"
+                  } text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors`}
+                />
               </div>
-
-              {resumeMode === "upload" ? (
-                <div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".pdf,.doc,.docx"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                  <div
-                    onClick={() => fileInputRef.current?.click()}
-                    className={`p-5 rounded-2xl border-2 border-dashed ${
-                      fieldErrors.resumeUrl
-                        ? "border-red-500/50 bg-red-500/5"
-                        : uploadSuccess
-                        ? "border-emerald-500/40 bg-emerald-500/5"
-                        : "border-[#29313B] bg-[#10151B] hover:border-emerald-500/40"
-                    } flex flex-col items-center justify-center text-center cursor-pointer transition-all`}
-                  >
-                    {uploadingResume ? (
-                      <div className="flex items-center gap-2 text-xs text-emerald-400">
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        <span>Uploading resume securely...</span>
-                      </div>
-                    ) : uploadSuccess ? (
-                      <div className="flex items-center gap-2 text-xs text-emerald-400 font-semibold">
-                        <FileCheck className="w-5 h-5" />
-                        <span>{uploadSuccess} attached!</span>
-                        <span className="text-[10px] text-[#7E8997] underline ml-2">Click to replace</span>
-                      </div>
-                    ) : (
-                      <>
-                        <Upload className="w-5 h-5 text-[#7E8997] mb-2" />
-                        <p className="text-xs font-semibold text-white">Click or drag resume file here</p>
-                        <p className="text-[10px] text-[#7E8997] mt-0.5">Supports PDF, DOC, DOCX up to 10MB</p>
-                      </>
-                    )}
-                  </div>
-                  {uploadError && <p className="text-[11px] text-red-400 mt-1">{uploadError}</p>}
-                  {fieldErrors.resumeUrl && <p className="text-[11px] text-red-400 mt-1">{fieldErrors.resumeUrl}</p>}
-                </div>
-              ) : (
-                <div>
-                  <div className="relative">
-                    <Link2 className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="url"
-                      required
-                      value={form.resumeUrl}
-                      onChange={(e) => handleInputChange("resumeUrl", e.target.value)}
-                      placeholder="https://drive.google.com/file/d/... or Dropbox link"
-                      className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border ${
-                        fieldErrors.resumeUrl ? "border-red-500" : "border-[#29313B]"
-                      } text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors`}
-                    />
-                  </div>
-                  <p className="text-[11px] text-[#7E8997] mt-1.5 flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 text-[#D6B779] shrink-0" />
-                    <span>Please ensure link sharing permissions are set to &quot;Anyone with the link can view&quot;.</span>
-                  </p>
-                  {fieldErrors.resumeUrl && <p className="text-[11px] text-red-400 mt-1">{fieldErrors.resumeUrl}</p>}
-                </div>
-              )}
+              <p className="text-[11px] text-[#7E8997] flex items-center gap-1.5">
+                <Info className="w-3.5 h-3.5 text-[#D6B779] shrink-0" />
+                <span>Upload your resume to Google Drive and set sharing to &quot;Anyone with the link can view&quot;.</span>
+              </p>
+              {fieldErrors.resumeUrl && <p className="text-[11px] text-red-400 mt-1">{fieldErrors.resumeUrl}</p>}
             </div>
 
             {/* Row 5: Profile Links */}
