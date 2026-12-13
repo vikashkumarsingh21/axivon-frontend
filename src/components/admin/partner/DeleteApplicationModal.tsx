@@ -60,8 +60,10 @@ export function DeleteApplicationModal({
       setError(null);
 
       const res = await fetch(
-        getClientApiUrl(`/api/v1/admin/business-partner/applications/${application.id}`),
-        { credentials: "include",
+        `/api/v1/admin/business-partner/applications/${application.id}`,
+        {
+          credentials: "include",
+          cache: "no-store",
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

@@ -45,9 +45,10 @@ export function BulkDeleteApplicationsModal({
       setError(null);
 
       const res = await fetch(
-        getClientApiUrl("/api/v1/admin/business-partner/applications/bulk-delete"),
+        "/api/v1/admin/business-partner/applications/bulk-delete",
         {
         credentials: "include",
+        cache: "no-store",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

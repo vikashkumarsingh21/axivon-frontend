@@ -127,12 +127,10 @@ export function CreatePartnerLoginModal({
         setEmailChecking(true);
         const appIdParam = application?.id ? `&applicationId=${encodeURIComponent(application.id)}` : "";
         const res = await fetch(
-          getClientApiUrl(
-            `/api/v1/admin/business-partner/applications/check-email?email=${encodeURIComponent(
-              testEmail.trim()
-            )}${appIdParam}`
-          ),
-          { credentials: "include" }
+          `/api/v1/admin/business-partner/applications/check-email?email=${encodeURIComponent(
+            testEmail.trim()
+          )}${appIdParam}`,
+          { credentials: "include", cache: "no-store" }
         );
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || "Failed to verify email");
@@ -198,8 +196,10 @@ export function CreatePartnerLoginModal({
       const apiMode = mode === "ACTIVATION_LINK" ? "ACTIVATION_LINK" : "DIRECT_PASSWORD";
 
       const res = await fetch(
-        getClientApiUrl(`/api/v1/admin/business-partner/applications/${application.id}/create-account`),
-        { credentials: "include",
+        `/api/v1/admin/business-partner/applications/${application.id}/create-account`,
+        {
+          credentials: "include",
+          cache: "no-store",
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
