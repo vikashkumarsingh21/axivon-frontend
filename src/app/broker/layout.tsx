@@ -8,7 +8,11 @@ import { BrokerMobileBottomNav } from "@/components/broker/BrokerMobileBottomNav
 import { PortalAIAssistant } from "@/components/ai/PortalAIAssistant";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { useAppMode } from "@/features/app-mode/useAppMode";
-import { fetchCachedJson } from "@/lib/public-api-cache";
+import { fetchCachedJson, getClientApiUrl } from "@/lib/public-api-cache";
+import {
+  PartnerOnboardingGate,
+  type OnboardingStatusData,
+} from "@/components/broker/PartnerOnboardingGate";
 
 interface BrokerProfileState {
   name: string;
@@ -25,6 +29,8 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
   const [isChecking, setIsChecking] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [pendingActionsCount, setPendingActionsCount] = useState(0);
+  const [onboardingGate, setOnboardingGate] =
+    useState<OnboardingStatusData | null>(null);
   const [brokerInfo, setBrokerInfo] = useState<BrokerProfileState>({
     name: "Partner",
     email: "",
@@ -32,10 +38,30 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
 
   const checkProfile = useCallback(async () => {
     try {
-      const json = await fetchCachedJson<any>("/api/v1/broker/profile", {
-        ttlMs: 120_000,
-        credentials: "include",
-      });
+      const [statusRes, json] = await Promise.all([
+        fetch(getClientApiUrl("/api/v1/broker/onboarding/status"), {
+          credentials: "include",
+          cache: "no-store",
+        }),
+        fetchCachedJson<any>("/api/v1/broker/profile", {
+          ttlMs: 120_000,
+          credentials: "include",
+        }),
+      ]);
+      if (statusRes.status === 401) {
+        router.push("/login?expired=1");
+        return;
+      }
+      if (statusRes.status === 403) {
+        router.push("/login?error=account_suspended");
+        return;
+      }
+      if (statusRes.ok) {
+        const statusJson = await statusRes.json().catch(() => null);
+        if (statusJson?.data) {
+          setOnboardingGate(statusJson.data as OnboardingStatusData);
+        }
+      }
       const profile = json?.data?.profile;
       const brokerProfile = profile?.brokerProfile;
       const referralCode = brokerProfile?.referralCode;
@@ -49,29 +75,12 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
         onboardingCompleted: isCompleted,
       });
 
-      // Compute uncompleted onboarding steps as pending action badge
       if (profile?.onboarding?.checklist) {
         const checklist = profile.onboarding.checklist;
         const uncompleted = Object.values(checklist).filter((v) => !v).length;
         setPendingActionsCount(uncompleted);
       }
 
-      // Onboarding gate logic:
-      // Pages that remain accessible regardless of onboarding state
-      const openPages = [
-        "/broker/onboarding",
-        "/broker/profile",
-        "/broker/support",
-        "/broker/notifications",
-      ];
-      const isCurrentPageOpen = openPages.some((p) => pathname === p || pathname?.startsWith(`${p}/`));
-
-      if (!isCompleted && !isCurrentPageOpen) {
-        router.replace("/broker/onboarding");
-        return;
-      }
-
-      // If completed and still on onboarding page, redirect to dashboard
       if (isCompleted && pathname === "/broker/onboarding") {
         router.replace("/broker/dashboard");
         return;
@@ -106,6 +115,13 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
           <div className="h-2.5 w-48 bg-[#171A1F] rounded mx-auto" />
         </div>
       </div>
+    );
+  }
+
+  // Strict non-skippable 3-step onboarding gate + Step 4 confirmation popup
+  if (onboardingGate && onboardingGate.currentStep !== "COMPLETED") {
+    return (
+      <PartnerOnboardingGate status={onboardingGate} onUpdated={checkProfile} />
     );
   }
 

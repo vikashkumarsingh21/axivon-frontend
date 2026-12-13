@@ -247,6 +247,91 @@ export default function AdminDashboard() {
           </Link>
         </div>
 
+        {/* Partner Onboarding Overview Strip */}
+        <div className="bg-[#111215] border border-white/[0.07] rounded-xl p-5 mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
+                Partner Onboarding Overview
+              </h2>
+              <p className="text-[11px] text-neutral-500 mt-0.5">
+                Track 3-step onboarding gates (Password, KYC + Agreement, ₹499 Razorpay Fee)
+              </p>
+            </div>
+            <Link
+              href="/admin/business-partners"
+              className="text-xs font-semibold text-[#C2A878] hover:underline"
+            >
+              Manage Business Partners →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Link
+              href="/admin/business-partners?filter=PENDING_PASSWORD"
+              className="bg-[#0B0C0F] hover:bg-[#16181D] border border-white/[0.07] rounded-lg p-3.5 transition-colors"
+            >
+              <div className="text-[11px] text-neutral-400">Password Changed</div>
+              <div className="text-xl font-semibold text-white tabular-nums mt-1">
+                {loading ? "—" : data?.partnerOnboardingSummary?.passwordChangedCount ?? 0}
+                <span className="text-xs text-neutral-500 font-normal ml-1.5">
+                  / {data?.partnerOnboardingSummary?.totalPartners ?? 0}
+                </span>
+              </div>
+              <div className="text-[11px] text-amber-300 mt-1">
+                {data?.partnerOnboardingSummary?.pendingPasswordCount ?? 0} pending
+              </div>
+            </Link>
+
+            <Link
+              href="/admin/business-partners?filter=PENDING_KYC"
+              className="bg-[#0B0C0F] hover:bg-[#16181D] border border-white/[0.07] rounded-lg p-3.5 transition-colors"
+            >
+              <div className="text-[11px] text-neutral-400">KYC + Agreement</div>
+              <div className="text-xl font-semibold text-white tabular-nums mt-1">
+                {loading ? "—" : data?.partnerOnboardingSummary?.kycSubmittedCount ?? 0}
+                <span className="text-xs text-neutral-500 font-normal ml-1.5">
+                  / {data?.partnerOnboardingSummary?.totalPartners ?? 0}
+                </span>
+              </div>
+              <div className="text-[11px] text-amber-300 mt-1">
+                {data?.partnerOnboardingSummary?.pendingKycCount ?? 0} pending
+              </div>
+            </Link>
+
+            <Link
+              href="/admin/business-partners?filter=PENDING_PAYMENT"
+              className="bg-[#0B0C0F] hover:bg-[#16181D] border border-white/[0.07] rounded-lg p-3.5 transition-colors"
+            >
+              <div className="text-[11px] text-neutral-400">₹499 Razorpay Fee</div>
+              <div className="text-xl font-semibold text-white tabular-nums mt-1">
+                {loading ? "—" : data?.partnerOnboardingSummary?.feePaidCount ?? 0}
+                <span className="text-xs text-neutral-500 font-normal ml-1.5">
+                  / {data?.partnerOnboardingSummary?.totalPartners ?? 0}
+                </span>
+              </div>
+              <div className="text-[11px] text-amber-300 mt-1">
+                {data?.partnerOnboardingSummary?.pendingFeeCount ?? 0} pending
+              </div>
+            </Link>
+
+            <Link
+              href="/admin/business-partners?filter=ACTIVE"
+              className="bg-[#0B0C0F] hover:bg-[#16181D] border border-white/[0.07] rounded-lg p-3.5 transition-colors"
+            >
+              <div className="text-[11px] text-neutral-400">Account Open / Active</div>
+              <div className="text-xl font-semibold text-emerald-400 tabular-nums mt-1">
+                {loading ? "—" : data?.partnerOnboardingSummary?.activeAccountsCount ?? 0}
+                <span className="text-xs text-neutral-500 font-normal ml-1.5">
+                  / {data?.partnerOnboardingSummary?.totalPartners ?? 0}
+                </span>
+              </div>
+              <div className="text-[11px] text-neutral-400 mt-1">
+                {data?.partnerOnboardingSummary?.onboardingPendingCount ?? 0} locked in gate
+              </div>
+            </Link>
+          </div>
+        </div>
+
         {/* Commercial, Lead Source, KYC & 48h Payout Command Strip */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
           <div className="bg-[#111215] border border-white/[0.07] rounded-xl p-4 space-y-1.5">

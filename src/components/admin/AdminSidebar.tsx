@@ -148,6 +148,11 @@ function SidebarInner({ pathname, onClose }: SidebarInnerProps) {
           isHighlight: true,
         },
         {
+          name: "Business Partners",
+          href: "/admin/business-partners",
+          icon: UserCheck,
+        },
+        {
           name: "Applications",
           href: "/admin/business-partners/applications",
           icon: UserPlus,

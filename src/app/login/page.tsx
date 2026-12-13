@@ -312,10 +312,13 @@ export default function LoginPage() {
       }
 
       const responseData = parsed.data as any;
+      const resolvedRole = String(responseData?.user?.role || "EMPLOYEE").toUpperCase();
       const targetUrl =
         responseData?.mustChangePassword || responseData?.user?.mustChangePassword
-          ? "/auth/change-password"
-          : resolveRoleDashboardUrl(responseData?.user?.role || "EMPLOYEE");
+          ? resolvedRole === "BUSINESS_PARTNER" || resolvedRole === "BROKER"
+            ? "/broker/onboarding"
+            : "/auth/change-password"
+          : resolveRoleDashboardUrl(resolvedRole);
 
       invalidateApiCache("/api/v1/auth/session");
 

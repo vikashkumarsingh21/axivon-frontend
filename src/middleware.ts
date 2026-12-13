@@ -268,7 +268,9 @@ export async function middleware(req: any) {
         const payload = result.payload;
         const role = normalizeRole(payload.role);
         const targetUrl = payload.mustChangePassword
-          ? "/auth/change-password"
+          ? role === "BUSINESS_PARTNER"
+            ? "/broker/onboarding"
+            : "/auth/change-password"
           : resolveRoleDashboardUrl(role);
         return NextResponse.redirect(new URL(targetUrl, req.url));
       }
@@ -302,10 +304,15 @@ export async function middleware(req: any) {
 
       // ── Forced First-Login Password Change Gate ──
       if (mustChangePassword) {
+        const isPartnerGate =
+          role === "BUSINESS_PARTNER" &&
+          (pathname.startsWith("/broker/onboarding") ||
+            pathname.startsWith("/api/v1/broker/onboarding") ||
+            pathname.startsWith("/api/v1/broker/profile"));
         const isAllowedPasswordChangeApi = pathname === "/api/v1/auth/change-password";
         const isLogout = pathname === "/api/v1/auth/logout" || pathname === "/logout";
 
-        if (!isChangePasswordRoute && !isAllowedPasswordChangeApi && !isLogout) {
+        if (!isChangePasswordRoute && !isAllowedPasswordChangeApi && !isLogout && !isPartnerGate) {
           if (isProtectedApiRoute) {
             return NextResponse.json(
               {
@@ -316,7 +323,11 @@ export async function middleware(req: any) {
               { status: 403 }
             );
           }
-          return NextResponse.redirect(new URL("/auth/change-password", req.url));
+          const target =
+            role === "BUSINESS_PARTNER"
+              ? "/broker/onboarding"
+              : "/auth/change-password";
+          return NextResponse.redirect(new URL(target, req.url));
         }
       } else if (isChangePasswordRoute) {
         // If password is already changed, send user to their dashboard
