@@ -1,6 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { jwtVerify } from "jose";
-import { env } from "../env";
 import { getBackendBaseUrl } from "../api-url";
 import { SESSION_CONFIG } from "../../config/app";
 
@@ -18,52 +16,7 @@ export type SessionVerifyResult =
   | { status: "invalid" }
   | { status: "transient_error" };
 
-export function getSessionSecretKey(): Uint8Array | null {
-  const configured = process.env.SESSION_SECRET?.trim() || "";
-  if (configured.length >= SESSION_CONFIG.MIN_SECRET_LENGTH) {
-    return new TextEncoder().encode(configured);
-  }
-  if (process.env.NODE_ENV === "production") {
-    return null;
-  }
-  const devSecret =
-    env.SESSION_SECRET && env.SESSION_SECRET.length >= SESSION_CONFIG.MIN_SECRET_LENGTH
-      ? env.SESSION_SECRET
-      : "development_session_secret_at_least_32_chars_long_placeholder";
-  return new TextEncoder().encode(devSecret);
-}
-
-/**
- * Verifies `axivon_session` locally with HMAC-SHA256 when `SESSION_SECRET` is configured,
- * and falls back to the authoritative backend `/api/v1/auth/session` endpoint if missing/mismatched.
- * Distinguishes explicit 401/403 invalidation from transient network/5xx/timeout errors so
- * temporary backend blips never wipe a user's valid session cookie.
- */
-export async function verifySessionTokenDetailed(
-  sessionCookie: string,
-  authoritative = false,
-): Promise<SessionVerifyResult> {
-  const key = getSessionSecretKey();
-  if (key && !authoritative) {
-    try {
-      const { payload } = await jwtVerify(sessionCookie, key, {
-        algorithms: ["HS256"],
-      });
-      if (payload?.userId) {
-        return {
-          status: "valid",
-          payload: {
-            userId: String(payload.userId),
-            role: String(payload.role || "EMPLOYEE"),
-            mustChangePassword: Boolean(payload.mustChangePassword),
-          },
-        };
-      }
-    } catch {
-      // Fall through to backend verification in case frontend/backend SESSION_SECRET drifted
-    }
-  }
-
+export async function verifySessionTokenDetailed(sessionCookie: string): Promise<SessionVerifyResult> {
   try {
     const backendUrl = getBackendBaseUrl();
     const signal =
@@ -121,14 +74,6 @@ export async function verifySessionTokenDetailed(
   } catch {
     return { status: "transient_error" };
   }
-}
-
-export async function verifySessionToken(
-  sessionCookie: string,
-  authoritative = false,
-): Promise<VerifiedSessionPayload | null> {
-  const result = await verifySessionTokenDetailed(sessionCookie, authoritative);
-  return result.status === "valid" ? result.payload : null;
 }
 
 export function clearSessionCookie(res: NextResponse, req: NextRequest): void {

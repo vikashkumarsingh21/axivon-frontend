@@ -36,7 +36,6 @@ interface ApplicationFormData {
   github: string;
   portfolio: string;
   resumeUrl: string;
-  resumeFileName?: string;
   coverLetter: string;
 }
 
@@ -72,7 +71,6 @@ export default function CareerApplication({
     github: "",
     portfolio: "",
     resumeUrl: "",
-    resumeFileName: "",
     coverLetter: "",
   });
 
@@ -223,8 +221,7 @@ export default function CareerApplication({
         github: "",
         portfolio: "",
         resumeUrl: "",
-        resumeFileName: "",
-        coverLetter: "",
+            coverLetter: "",
       });
     } catch (err: unknown) {
       const cleanErr = getErrorMessage(err);
@@ -421,7 +418,7 @@ export default function CareerApplication({
               </div>
             </div>
 
-            {/* Row 4: Resume Submission (Direct Upload OR Drive Link) */}
+            {/* Row 4: Google Drive resume link */}
             <div className="space-y-2 pt-2">
               <label className="block text-xs font-medium text-[#A7B0BC]">
                 Resume / CV (Google Drive Link) <span className="text-red-400">*</span>

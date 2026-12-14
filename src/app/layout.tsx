@@ -166,7 +166,7 @@ export default async function RootLayout({
         {appModeActive && <AppModeInit />}
         {!isApp && <PortalAppPromptWrapper />}
         <ToastProvider />
-        <NextTopLoader color="#10B981" showSpinner={false} />
+        <NextTopLoader shadow={false} color="#a16945" showSpinner={false} />
 
         {/* Public marketing schemas, navbar, widgets & footer strictly excluded from App & Portals */}
         {!isAppOrPortal && <OrganizationSchema />}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export interface OfferCandidate {
@@ -56,8 +56,12 @@ export function OfferLetterModal({
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<DispatchResult[] | null>(null);
 
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+
   async function handlePreview() {
     if (!candidates.length) return;
+    setPreviewUrl(null);
     setPreviewing(true);
     setError(null);
     try {
@@ -72,8 +76,8 @@ export function OfferLetterModal({
             candidateName: first.candidateName,
             candidateEmail: first.candidateEmail,
             designation: candidates.length === 1 ? designation : first.designation || designation,
-            startDate,
-            endDate,
+            startDate: candidates.length === 1 ? startDate : first.startDate?.slice(0, 10) || startDate,
+            endDate: candidates.length === 1 ? endDate : first.endDate?.slice(0, 10) || endDate,
             issueDate,
             ...(referenceNumber.trim()
               ? { referenceNumber: referenceNumber.trim() }
@@ -91,7 +95,7 @@ export function OfferLetterModal({
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
-      window.open(url, "_blank", "noopener,noreferrer");
+      setPreviewUrl(url);
     } catch (e: any) {
       setError(e?.message || "Preview failed");
     } finally {
@@ -108,8 +112,8 @@ export function OfferLetterModal({
         candidateName: c.candidateName,
         candidateEmail: c.candidateEmail,
         designation: candidates.length === 1 ? designation : c.designation || designation,
-        startDate: c.startDate?.slice(0, 10) || startDate,
-        endDate: c.endDate?.slice(0, 10) || endDate,
+        startDate: candidates.length === 1 ? startDate : c.startDate?.slice(0, 10) || startDate,
+        endDate: candidates.length === 1 ? endDate : c.endDate?.slice(0, 10) || endDate,
         issueDate,
         ...(referenceNumber.trim() && candidates.length === 1
           ? { referenceNumber: referenceNumber.trim() }
@@ -474,6 +478,8 @@ export function OfferLetterModal({
               >
                 {previewing ? "Generating preview…" : "Preview PDF"}
               </button>
+              {previewUrl && <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="underline">Open generated PDF</a>}
+
               <button
                 type="submit"
                 disabled={busy || previewing}

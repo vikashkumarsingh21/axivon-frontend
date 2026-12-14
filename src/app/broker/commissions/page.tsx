@@ -375,7 +375,7 @@ export default function BrokerCommissionsPage() {
         <BrokerCard
           title="Commission Yield Estimator"
           subtitle="Model potential partner revenues based on proposed enterprise project budgets."
-          className="animate-fadeIn border-[#C2A878]/30 bg-gradient-to-r from-[#C2A878]/10 via-[#111317] to-[#111317]"
+          className="animate-fadeIn border-[#C2A878]/30 bg-[#222220]"
           action={
             <button
               onClick={() => setShowEstimator(false)}

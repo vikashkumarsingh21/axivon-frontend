@@ -21,11 +21,6 @@ export default function CareersHero({ settings, openingsCount }: CareersHeroProp
 
   return (
     <section className="relative pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-[#1E2530] bg-[#0B0D10] overflow-hidden">
-      {/* Subtle background ambient glow (static CSS, GPU-accelerated, zero CPU overhead) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(16,185,129,0.08),transparent)]"
-      />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto text-center">

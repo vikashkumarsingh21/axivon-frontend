@@ -93,28 +93,31 @@ export async function openVaultDocument(
       ? `${resolved}${resolved.includes("?") ? "&" : "?"}download=1`
       : resolved;
 
-  const res = await fetch(targetUrl, {
-    method: "GET",
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    const errJson = await res.json().catch(() => null);
-    throw new Error(errJson?.message || "Unable to access private document.");
+  const preview = options?.download ? null : window.open("about:blank", "_blank");
+  if (preview) preview.opener = null;
+  let blob: Blob;
+  try {
+    const res = await fetch(targetUrl, { method: "GET", credentials: "include" });
+    if (!res.ok) throw new Error("Unable to access private document.");
+    blob = await res.blob();
+    if (preview && !["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(blob.type.toLowerCase())) {
+      throw new Error("This document format cannot be previewed.");
+    }
+  } catch (error) {
+    preview?.close();
+    throw error;
   }
-
-  const blob = await res.blob();
   const objectUrl = URL.createObjectURL(blob);
 
-  if (options?.download) {
+  if (!preview) {
     const a = document.createElement("a");
     a.href = objectUrl;
-    a.download = options.filename || "document";
+    a.download = options?.filename || "document";
     document.body.appendChild(a);
     a.click();
     a.remove();
   } else {
-    window.open(objectUrl, "_blank", "noopener,noreferrer");
+    preview.location.replace(objectUrl);
   }
 
   setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);

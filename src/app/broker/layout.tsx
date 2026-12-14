@@ -8,7 +8,7 @@ import { BrokerMobileBottomNav } from "@/components/broker/BrokerMobileBottomNav
 import { PortalAIAssistant } from "@/components/ai/PortalAIAssistant";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { useAppMode } from "@/features/app-mode/useAppMode";
-import { fetchCachedJson, getClientApiUrl } from "@/lib/public-api-cache";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import {
   PartnerOnboardingGate,
   type OnboardingStatusData,
@@ -38,31 +38,24 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
 
   const checkProfile = useCallback(async () => {
     try {
-      const [statusRes, json] = await Promise.all([
-        fetch(getClientApiUrl("/api/v1/broker/onboarding/status"), {
-          credentials: "include",
-          cache: "no-store",
-        }),
-        fetchCachedJson<any>("/api/v1/broker/profile", {
-          ttlMs: 120_000,
-          credentials: "include",
-        }),
-      ]);
+      const statusRes = await fetch(getClientApiUrl("/api/v1/broker/onboarding/status"), {
+        credentials: "include", cache: "no-store",
+      });
       if (statusRes.status === 401) {
-        router.push("/login?expired=1");
+        setOnboardingGate(null);
+        router.replace("/login?expired=1");
         return;
       }
-      if (statusRes.status === 403) {
-        router.push("/login?error=account_suspended");
-        return;
-      }
-      if (statusRes.ok) {
-        const statusJson = await statusRes.json().catch(() => null);
-        if (statusJson?.data) {
-          setOnboardingGate(statusJson.data as OnboardingStatusData);
-        }
-      }
-      const profile = json?.data?.profile;
+      if (!statusRes.ok) throw new Error("Could not load partner status.");
+      const { data: gate } = await statusRes.json();
+      if (!gate?.currentStep) throw new Error("Partner status unavailable.");
+      setOnboardingGate(gate);
+      if (gate.currentStep !== "COMPLETED") return;
+      const response = await fetch(getClientApiUrl("/api/v1/broker/profile"), {
+        credentials: "include", cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Could not load partner profile.");
+      const profile = (await response.json())?.data?.profile;
       const brokerProfile = profile?.brokerProfile;
       const referralCode = brokerProfile?.referralCode;
       const isCompleted = profile?.onboarding?.isCompleted;
@@ -85,17 +78,8 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
         router.replace("/broker/dashboard");
         return;
       }
-    } catch (err: any) {
-      const msg = err instanceof Error ? err.message : "";
-      if (msg.includes("403")) {
-        router.push("/login?error=account_suspended");
-        return;
-      }
-      if (msg.includes("401")) {
-        router.push("/login?expired=1");
-        return;
-      }
-      console.error("Failed to check broker profile status:", err);
+    } catch {
+      setOnboardingGate(null);
     } finally {
       setIsChecking(false);
     }
@@ -105,16 +89,12 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
     checkProfile();
   }, [checkProfile]);
 
-  // Loading shimmer placeholder (avoids infinite circular spinner)
-  if (isChecking) {
+  if (isChecking || !onboardingGate) {
     return (
-      <div className="min-h-screen bg-[#0A0B0D] flex items-center justify-center p-6 select-none">
-        <div className="w-full max-w-sm rounded-xl border border-[#22262D] bg-[#111317] p-6 text-center space-y-4 animate-pulse">
-          <div className="w-10 h-10 rounded-lg bg-[#171A1F] mx-auto border border-[#22262D]" />
-          <div className="h-4 w-32 bg-[#171A1F] rounded mx-auto" />
-          <div className="h-2.5 w-48 bg-[#171A1F] rounded mx-auto" />
-        </div>
-      </div>
+      <main className="min-h-screen grid place-content-center gap-4 bg-stone-50 text-stone-900">
+        <p role="status">{isChecking ? "Checking partner account…" : "Your partner status could not be loaded."}</p>
+        {!isChecking && <button type="button" onClick={() => { setIsChecking(true); void checkProfile(); }}>Retry</button>}
+      </main>
     );
   }
 

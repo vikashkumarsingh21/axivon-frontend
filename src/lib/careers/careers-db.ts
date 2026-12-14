@@ -1,5 +1,6 @@
 import { HIRING_PROCESS_STAGES, CANDIDATE_FAQS, WHY_WORK_PILLARS, CAREERS_PAGE_STATS } from "@/data/careers";
 import { getBackendBaseUrl } from "@/lib/api-url";
+import { handleContentFetchFallback } from "@/lib/content/fetch-guard";
 import { cache } from "react";
 
 const DEFAULT_SETTINGS = {
@@ -64,10 +65,13 @@ export const isCareersPageEnabled = cache(async (): Promise<boolean> => {
       signal: AbortSignal.timeout(2000),
     });
     if (!res.ok) throw new Error(`Careers settings returned HTTP ${res.status}`);
-    const enabled = Boolean((await res.json())?.setting?.careersPageEnabled);
+    const { setting } = await res.json();
+    const enabled = setting === null ? false : setting?.careersPageEnabled;
+    if (typeof enabled !== "boolean") throw new Error("Unexpected careers settings response");
     cachedCareersEnabled = { value: enabled, expiresAt: Date.now() + 60_000 };
     return enabled;
-  } catch {
+  } catch (err) {
+    handleContentFetchFallback("careers-db:isCareersPageEnabled", err);
     cachedCareersEnabled = { value: false, expiresAt: Date.now() + 15_000 };
     return false;
   }
@@ -87,9 +91,10 @@ export async function getPublishedJobs(options?: {
     const res = await fetch(`${getApiUrl()}/api/v1/public/careers/jobs`, {
       next: { revalidate: 60 },
     });
-    if (!res.ok) return [];
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    let jobs: any[] = Array.isArray(data?.jobs) ? data.jobs : [];
+    if (!Array.isArray(data?.jobs)) throw new Error("Unexpected careers jobs response");
+    let jobs: any[] = data.jobs;
 
     if (options?.department && options.department !== "All") {
       jobs = jobs.filter((j) => j.department === options.department);
@@ -112,7 +117,7 @@ export async function getPublishedJobs(options?: {
 
     return jobs;
   } catch (error) {
-    console.warn("[getPublishedJobs API Error]:", error);
+    handleContentFetchFallback("careers-db:getPublishedJobs", error);
     return [];
   }
 }
@@ -126,11 +131,12 @@ export async function getPublishedJobBySlug(slug: string): Promise<any | null> {
     const res = await fetch(`${getApiUrl()}/api/v1/public/careers/jobs/${encodeURIComponent(slug)}`, {
       next: { revalidate: 60 },
     });
-    if (!res.ok) return null;
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     return data?.job || null;
   } catch (error) {
-    console.warn("[getPublishedJobBySlug API Error]:", error);
+    handleContentFetchFallback("careers-db:getPublishedJobBySlug", error);
     return null;
   }
 }
@@ -143,17 +149,13 @@ export async function getCareersPageSettings(): Promise<any> {
     const res = await fetch(`${getApiUrl()}/api/v1/public/careers/settings`, {
       next: { revalidate: 60 },
     });
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.setting) {
-        return {
-          ...DEFAULT_SETTINGS,
-          ...data.setting,
-        };
-      }
-    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { setting } = await res.json();
+    if (setting === null) return DEFAULT_SETTINGS;
+    if (!setting || typeof setting !== "object") throw new Error("Unexpected careers settings response");
+    return { ...DEFAULT_SETTINGS, ...setting };
   } catch (error) {
-    console.warn("[getCareersPageSettings API Warning]:", error);
+    handleContentFetchFallback("careers-db:getCareersPageSettings", error);
   }
 
   return DEFAULT_SETTINGS;

@@ -1,6 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import {
-  verifySessionToken,
   verifySessionTokenDetailed,
   clearSessionCookie,
 } from "./lib/auth/session-edge";
@@ -26,7 +25,25 @@ function isScannerOrBlockedPath(pathname: string): boolean {
   );
 }
 
-export async function middleware(req: any) {
+function sessionUnavailable() {
+  return new NextResponse("Session service is temporarily unavailable. Please retry.", {
+    status: 503, headers: { "Cache-Control": "private, no-store", "Retry-After": "5" },
+  });
+}
+
+async function verifyRequestSession(req: NextRequest) {
+  // Raw cookies preserve both the old host-only cookie and the shared domain cookie.
+  const values = (req.headers.get("cookie") || "").split(";")
+    .map((cookie) => cookie.trim()).filter((cookie) => cookie.startsWith("axivon_session="))
+    .map((cookie) => cookie.slice("axivon_session=".length)).filter(Boolean);
+  for (const value of new Set(values)) {
+    const result = await verifySessionTokenDetailed(value);
+    if (result.status !== "invalid") return result;
+  }
+  return { status: "invalid" } as const;
+}
+
+export async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
 
   // Fast-reject vulnerability scanners (/.env, /www/.env, /wp-admin, *.php, etc.)
@@ -84,7 +101,7 @@ export async function middleware(req: any) {
   const isManagerApiRoute = pathname.startsWith("/api/v1/manager");
 
   // Protect /broker routes
-  const isBrokerRoute = pathname.startsWith("/broker");
+  const isBrokerRoute = pathname === "/broker" || pathname.startsWith("/broker/");
   const isBrokerApiRoute = pathname.startsWith("/api/v1/broker");
 
   // Protect /partner-portal and /business-partner/dashboard routes (keep public landing/apply/policy/activate open)
@@ -164,6 +181,8 @@ export async function middleware(req: any) {
   const requestHeaders = new Headers(req.headers);
   requestHeaders.delete("x-user-id");
   requestHeaders.delete("x-user-role");
+  requestHeaders.delete("x-user-name");
+  requestHeaders.delete("x-user-email");
   requestHeaders.delete("x-app-mode");
   requestHeaders.delete("x-axivon-app");
   requestHeaders.delete("x-axivon-app-version");
@@ -228,12 +247,14 @@ export async function middleware(req: any) {
         return NextResponse.redirect(new URL("/app/login", req.url));
       }
 
-      const payload = await verifySessionToken(sessionCookie);
-      if (!payload) {
+      const result = await verifyRequestSession(req);
+      if (result.status === "transient_error") return sessionUnavailable();
+      if (result.status === "invalid") {
         const res = NextResponse.redirect(new URL("/app/login", req.url));
         clearSessionCookie(res, req);
         return res;
       }
+      const payload = result.payload;
       const role = normalizeRole(payload.role);
       const targetUrl = payload.mustChangePassword
         ? "/auth/change-password"
@@ -255,7 +276,7 @@ export async function middleware(req: any) {
     if (!hasLogoutParam) {
       const sessionCookie = req.cookies.get("axivon_session")?.value;
       if (sessionCookie) {
-        const result = await verifySessionTokenDetailed(sessionCookie, true);
+        const result = await verifyRequestSession(req);
         if (result.status === "invalid") {
           const res = NextResponse.next({ request: { headers: requestHeaders } });
           clearSessionCookie(res, req);
@@ -288,10 +309,9 @@ export async function middleware(req: any) {
     }
 
     try {
-      const result = await verifySessionTokenDetailed(sessionCookie);
+      const result = await verifyRequestSession(req);
       if (result.status === "transient_error") {
-        // Keep the user's cookie intact on transient backend errors; let page/API retry cleanly
-        return NextResponse.next({ request: { headers: requestHeaders } });
+        return sessionUnavailable();
       }
       if (result.status !== "valid") {
         throw new Error("Invalid or expired session");
@@ -408,6 +428,10 @@ export async function middleware(req: any) {
       requestHeaders.set("x-user-id", payload.userId as string);
       requestHeaders.set("x-user-role", role);
 
+      if (isAdminRoute || isExecutiveRoute) {
+        requestHeaders.set("x-user-name", encodeURIComponent(payload.userName || ""));
+        requestHeaders.set("x-user-email", encodeURIComponent(payload.userEmail || ""));
+      }
       const res = NextResponse.next({
         request: {
           headers: requestHeaders,

@@ -5,7 +5,6 @@ import { m, useReducedMotion } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import AmbientBackground from "@/components/shared/AmbientBackground";
 
 export default function PortfolioHero() {
   const containerRef = useRef<HTMLElement>(null);
@@ -32,7 +31,6 @@ export default function PortfolioHero() {
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#0f0f0f] to-transparent" />
       </div>
 
-      <AmbientBackground variant="subtle" showParticles={true} />
 
       <div className="relative z-10 flex max-w-4xl flex-col items-center gap-8">
         <m.div 

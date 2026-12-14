@@ -33,6 +33,7 @@ interface AdminPartnerOnboarding {
   onboardingFeePaymentId: string | null;
   completedProjectsCount: number;
   refundableEligible: boolean;
+  refundStatus: string | null;
   currentStep: string;
   accountOpen: boolean;
   accountStatus: string;
@@ -71,6 +72,7 @@ export default function AdminBusinessPartnersPage() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<AdminPartnerOnboarding | null>(null);
   const [remarks, setRemarks] = useState("");
+  const [resetNotice, setResetNotice] = useState("");
   const [savingKyc, setSavingKyc] = useState(false);
 
   useEffect(() => {
@@ -139,6 +141,39 @@ export default function AdminBusinessPartnersPage() {
       );
     } catch (e: any) {
       setError(e?.message || "Could not update KYC status.");
+    } finally {
+      setSavingKyc(false);
+    }
+  }
+
+  async function requestPasswordReset(profileId: string) {
+    setSavingKyc(true);
+    try {
+      const response = await fetch(getClientApiUrl("/api/v1/admin/brokers/" + profileId + "/actions"), {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset_password", mode: "ACTIVATION_LINK" }),
+      });
+      setResetNotice(response.ok ? "Password reset requested. Ask the partner to check their email." : "Could not request a password reset. Please retry.");
+    } catch {
+      setResetNotice("Could not reach the password reset service.");
+    } finally {
+      setSavingKyc(false);
+    }
+  }
+
+  async function requestRefund(partner: AdminPartnerOnboarding) {
+    setSavingKyc(true);
+    setError(null);
+    try {
+      const response = await fetch(getClientApiUrl("/api/v1/admin/business-partners/" + partner.userId + "/onboarding-refund"), {
+        method: "POST", credentials: "include",
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.message || "Could not confirm refund.");
+      setSelected({ ...partner, refundStatus: body.status });
+      await loadPartners();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Refund unavailable.");
     } finally {
       setSavingKyc(false);
     }
@@ -324,7 +359,7 @@ export default function AdminBusinessPartnersPage() {
                         </span>
                         {p.refundableEligible && (
                           <div className="text-[10px] text-[#C2A878] mt-1 font-semibold">
-                            Refund Eligible ({p.completedProjectsCount} project)
+                            {p.refundStatus ? "Refund " + p.refundStatus : "Eligible for refund"}
                           </div>
                         )}
                       </td>
@@ -344,6 +379,7 @@ export default function AdminBusinessPartnersPage() {
                           type="button"
                           onClick={() => {
                             setSelected(p);
+                            setResetNotice("");
                             setRemarks(p.kycRemarks || "");
                           }}
                           className="px-3 py-1.5 rounded-lg bg-[#18191D] hover:bg-[#23252B] border border-white/[0.1] text-white text-xs font-semibold"
@@ -397,6 +433,12 @@ export default function AdminBusinessPartnersPage() {
                   <div className="text-neutral-500 text-[11px]">
                     {fmtDate(selected.passwordChangedAt)}
                   </div>
+                  <button type="button" disabled={savingKyc || selected.userStatus !== "ACTIVE"}
+                    className="mt-2 rounded border px-3 py-2" onClick={() => void requestPasswordReset(selected.id)}>
+                    Request password reset
+                  </button>
+                  {resetNotice && <p role="status">{resetNotice}</p>}
+
                 </div>
                 <div className="bg-[#0B0C0F] border border-white/[0.07] rounded-lg p-3">
                   <div className="text-neutral-400">2. KYC + Agreement</div>
@@ -427,6 +469,17 @@ export default function AdminBusinessPartnersPage() {
                     {selected.refundableEligible
                       ? "Eligible for ₹499 refund"
                       : "Refund unlocks after 1st completed project"}
+                      {selected.refundableEligible && (
+                        <div className="mt-2">
+                          {selected.refundStatus && <p>Refund {selected.refundStatus}</p>}
+                          {selected.refundStatus !== "processed" && (
+                            <button type="button" className="rounded border px-3 py-2" disabled={savingKyc}
+                              onClick={() => void requestRefund(selected)}>
+                              {selected.refundStatus ? "Check refund status" : "Issue ₹499 refund"}
+                            </button>
+                          )}
+                        </div>
+                      )}
                   </div>
                 </div>
               </div>
@@ -436,6 +489,7 @@ export default function AdminBusinessPartnersPage() {
                   <div>
                     <div className="text-xs font-semibold text-white">
                       Uploaded Aadhaar Card Document
+
                     </div>
                     <div className="text-[11px] text-neutral-400">
                       Restricted to authorized ADMIN session
@@ -443,7 +497,7 @@ export default function AdminBusinessPartnersPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => void openVaultDocument(selected.aadhaarImageUrl!)}
+                    onClick={() => void openVaultDocument(selected.aadhaarImageUrl!).catch(() => setError("The Aadhaar image could not be opened. Please retry."))}
                     className="px-3 py-1.5 rounded-lg bg-[#C2A878] text-[#111215] text-xs font-semibold"
                   >
                     View Aadhaar
@@ -451,6 +505,7 @@ export default function AdminBusinessPartnersPage() {
                 </div>
               )}
 
+              {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
               <div className="space-y-2 border-t border-white/[0.08] pt-3">
                 <label className="block text-xs text-neutral-300 font-medium">
                   Admin KYC Remarks

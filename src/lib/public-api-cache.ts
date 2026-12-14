@@ -63,7 +63,7 @@ export async function fetchCachedJson<T = unknown>(
     return existingInFlight as Promise<T>;
   }
 
-  const promise = (async () => {
+  const promise = Promise.resolve().then(async (): Promise<T> => {
     const signal =
       typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
         ? AbortSignal.timeout(timeoutMs)
@@ -77,15 +77,15 @@ export async function fetchCachedJson<T = unknown>(
       throw new Error(`HTTP ${res.status}`);
     }
     const data = (await res.json()) as T;
-    if (ttlMs > 0) {
+    if (ttlMs > 0 && inFlightRequests.get(resolvedUrl) === promise) {
       responseCache.set(resolvedUrl, {
         data,
         expiresAt: Date.now() + ttlMs,
       });
     }
     return data;
-  })().finally(() => {
-    inFlightRequests.delete(resolvedUrl);
+  }).finally(() => {
+    if (inFlightRequests.get(resolvedUrl) === promise) inFlightRequests.delete(resolvedUrl);
   });
 
   inFlightRequests.set(resolvedUrl, promise);
@@ -97,8 +97,12 @@ export async function fetchCachedJson<T = unknown>(
  */
 export function invalidateApiCache(pathOrPrefix?: string): void {
   if (!pathOrPrefix) {
+    inFlightRequests.clear();
     responseCache.clear();
     return;
+  }
+  for (const key of inFlightRequests.keys()) {
+    if (key.includes(pathOrPrefix)) inFlightRequests.delete(key);
   }
   for (const key of responseCache.keys()) {
     if (key.includes(pathOrPrefix)) {
