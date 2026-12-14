@@ -72,7 +72,7 @@ export function CreatePartnerLoginModal({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const [mustChangePassword, setMustChangePassword] = useState(true);
+  const mustChangePassword = true;
   const [partnerType, setPartnerType] = useState("Broker or Referral Agent");
   const [internalNote, setInternalNote] = useState("");
 
@@ -113,7 +113,6 @@ export function CreatePartnerLoginModal({
       setGeneratedPassword(generateStrongPassword(14));
       setManualPassword("");
       setConfirmPassword("");
-      setMustChangePassword(true);
       setPartnerType(application.occupation || "Broker or Referral Agent");
       setInternalNote("");
     }
@@ -777,11 +776,11 @@ export function CreatePartnerLoginModal({
                 <input
                   type="checkbox"
                   checked={mustChangePassword}
-                  onChange={(e) => setMustChangePassword(e.target.checked)}
+                  disabled
                   className="rounded border-white/20 bg-white/5 text-[#C2A878] focus:ring-0 focus:outline-none"
                 />
                 <span className="text-gray-300 text-[11px]">
-                  Require password change at first login (mandatory security recommendation)
+                  Password change required at first login
                 </span>
               </label>
             )}

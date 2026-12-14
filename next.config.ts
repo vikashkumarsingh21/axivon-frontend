@@ -237,4 +237,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function configForPhase(phase: string): NextConfig {
+  if (phase === "phase-production-build") process.env.STRICT_CONTENT_BUILD = "true";
+  return nextConfig;
+}

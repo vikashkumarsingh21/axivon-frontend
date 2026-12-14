@@ -3,7 +3,6 @@
 import { m, useReducedMotion } from "framer-motion";
 import { ArrowDown, LayoutGrid } from "lucide-react";
 import Image from "next/image";
-import AmbientBackground from "@/components/shared/AmbientBackground";
 
 export default function IndustriesHero() {
   const shouldReduceMotion = useReducedMotion();
@@ -23,7 +22,6 @@ export default function IndustriesHero() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#0f0f0f] via-[#0f0f0f]/50 to-transparent" />
       </div>
 
-      <AmbientBackground variant="subtle" showParticles={true} />
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
         <m.div

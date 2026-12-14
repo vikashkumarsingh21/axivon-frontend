@@ -140,7 +140,7 @@ export default function BrokerDocumentsPage() {
       />
 
       {/* Featured Master Partner Agreement Banner */}
-      <div className="p-5 rounded-xl bg-gradient-to-r from-[#C2A878]/15 via-[#171A1F] to-[#111317] border border-[#C2A878]/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-5 rounded-xl bg-[#222220] border border-[#C2A878]/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C2A878] uppercase tracking-wider">

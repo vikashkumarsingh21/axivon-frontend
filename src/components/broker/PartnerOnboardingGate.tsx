@@ -60,16 +60,13 @@ export function PartnerOnboardingGate({
   // Step 2 state
   const [name, setName] = useState(status.profile.name || "");
   const [phone, setPhone] = useState(status.profile.phone || "");
-  const [email, setEmail] = useState(status.profile.email || "");
+  const email = status.profile.email;
   const [aadhaarNumber, setAadhaarNumber] = useState("");
   const [aadhaarImageUrl, setAadhaarImageUrl] = useState(
     status.profile.aadhaarImageUrl || "",
   );
   const [uploadingAadhaar, setUploadingAadhaar] = useState(false);
   const [agreementAccepted, setAgreementAccepted] = useState(false);
-
-  // Step 3 simulated fallback state
-  const [simOrderId, setSimOrderId] = useState<string | null>(null);
 
   const stepIndex =
     status.currentStep === "PASSWORD"
@@ -229,14 +226,13 @@ export function PartnerOnboardingGate({
       }
       const order = body?.data;
       if (body?.alreadyPaid) {
+        setBusy(false);
         await onUpdated();
         return;
       }
 
-      if (order?.isSimulated || !order?.keyId) {
-        setSimOrderId(order?.orderId || `order_sim_${Date.now()}`);
-        setBusy(false);
-        return;
+      if (!order?.keyId || !order.orderId || order.isSimulated) {
+        throw new Error("Razorpay checkout is unavailable. Please retry.");
       }
 
       const loaded = await loadRazorpayScript();
@@ -279,7 +275,7 @@ export function PartnerOnboardingGate({
   async function handleDismissWelcome() {
     setBusy(true);
     try {
-      await fetch(
+      const response = await fetch(
         getClientApiUrl("/api/v1/broker/onboarding/welcome-dismiss"),
         {
           method: "POST",
@@ -288,8 +284,11 @@ export function PartnerOnboardingGate({
           body: JSON.stringify({}),
         },
       );
+      if (!response.ok) throw new Error("Could not save your confirmation. Please retry.");
       invalidateApiCache("/api/v1/broker");
       await onUpdated();
+    } catch {
+      setError("Could not save your confirmation. Please retry.");
     } finally {
       setBusy(false);
     }
@@ -340,7 +339,7 @@ export function PartnerOnboardingGate({
                 display: "block",
               }}
             >
-              Axivon Partner Onboarding · Step {Math.min(stepIndex, 3)} of 3
+              Axivon Partner Onboarding · Step {stepIndex} of 4
             </small>
             <h1
               style={{
@@ -409,10 +408,12 @@ export function PartnerOnboardingGate({
               permanent password before accessing KYC or the Partner Dashboard.
             </p>
             <label style={{ display: "grid", gap: 4, fontWeight: 550 }}>
-              Temporary / Current Password (if issued)
+              Current password
               <input
                 type="password"
-                value={currentPassword}
+                required
+                  autoComplete="current-password"
+                  value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 style={{
                   background: "#FFFDFA",
@@ -520,7 +521,7 @@ export function PartnerOnboardingGate({
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  readOnly
                   style={{
                     background: "#FFFDFA",
                     border: "1px solid #A79A8C",
@@ -596,7 +597,7 @@ export function PartnerOnboardingGate({
                   onChange={(e) => setAgreementAccepted(e.target.checked)}
                 />
                 <span>
-                  I accept the Axivon Business Partner Agreement, confidentiality
+                  I accept the <a href="/business-partner-terms" target="_blank" rel="noopener noreferrer" className="underline">Axivon Business Partner Agreement</a>, confidentiality
                   obligations, and commission terms (v1.0.0).
                 </span>
               </label>
@@ -647,45 +648,6 @@ export function PartnerOnboardingGate({
               </p>
             </div>
 
-            {simOrderId ? (
-              <div
-                style={{
-                  background: "#EAE3D9",
-                  border: "1px solid #CFC6BA",
-                  borderRadius: 8,
-                  padding: 14,
-                  display: "grid",
-                  gap: 10,
-                }}
-              >
-                <small style={{ color: "#4B423B" }}>
-                  Razorpay Sandbox Order Created ({simOrderId})
-                </small>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    void verifyPayment({
-                      razorpay_order_id: simOrderId,
-                      razorpay_payment_id: `pay_sim_${Date.now()}`,
-                      razorpay_signature: "simulated_local_test",
-                    })
-                  }
-                  style={{
-                    background: "#A65336",
-                    color: "#FFFAF4",
-                    border: 0,
-                    borderRadius: 6,
-                    padding: "10px 18px",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    width: "fit-content",
-                  }}
-                >
-                  {busy ? "Verifying…" : "Confirm ₹499 Sandbox Payment"}
-                </button>
-              </div>
-            ) : (
               <button
                 type="button"
                 disabled={busy}
@@ -703,7 +665,7 @@ export function PartnerOnboardingGate({
               >
                 {busy ? "Opening Razorpay…" : "Pay ₹499 via Razorpay"}
               </button>
-            )}
+
           </div>
         )}
 

@@ -16,12 +16,7 @@ export default function CareersCTA({ settings }: CareersCTAProps = {}) {
   return (
     <section className="py-16 sm:py-20 bg-[#0B0D10] border-b border-[#1E2530]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="reveal-on-scroll rounded-3xl bg-gradient-to-r from-[#151A21] via-[#10151B] to-[#151A21] border border-[#29313B] p-8 sm:p-14 text-center relative overflow-hidden">
-          {/* Subtle accent glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[radial-gradient(circle,rgba(16,185,129,0.06),transparent_70%)]"
-          />
+        <div className="reveal-on-scroll rounded-3xl bg-[#20201e] border border-[#29313B] p-8 sm:p-14 text-center relative overflow-hidden">
 
           <div className="relative max-w-2xl mx-auto space-y-4">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10B981]/10 text-[#10B981] text-xs font-semibold uppercase tracking-wider">

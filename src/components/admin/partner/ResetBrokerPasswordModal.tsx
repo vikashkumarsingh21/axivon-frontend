@@ -41,7 +41,7 @@ export function ResetBrokerPasswordModal({
   const [mode, setMode] = useState<"GENERATE" | "MANUAL" | "ACTIVATION_LINK">("GENERATE");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [mustChangePassword, setMustChangePassword] = useState(true);
+  const mustChangePassword = true;
   const [submitting, setSubmitting] = useState(false);
 
   // Success view state
@@ -64,7 +64,6 @@ export function ResetBrokerPasswordModal({
       setPassword(generateStrongPassword(14));
       setShowPassword(false);
       setMode("GENERATE");
-      setMustChangePassword(true);
       setCreatedCredentials(null);
       setCopiedKey(null);
     }
@@ -421,7 +420,7 @@ export function ResetBrokerPasswordModal({
                     <input
                       type="checkbox"
                       checked={mustChangePassword}
-                      onChange={(e) => setMustChangePassword(e.target.checked)}
+                      disabled
                       className="rounded border-white/20 bg-white/5 text-red-500 focus:ring-0"
                     />
                     <span className="text-xs text-gray-300 font-medium">

@@ -3,7 +3,6 @@
 import React from "react";
 import { m, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import AmbientBackground from "@/components/shared/AmbientBackground";
 
 export default function ContactHero() {
   const shouldReduceMotion = useReducedMotion();
@@ -25,7 +24,6 @@ export default function ContactHero() {
         <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-[#0f0f0f] to-transparent" />
       </div>
 
-      <AmbientBackground variant="subtle" showParticles={true} />
 
       {/* Content - LCP Protected: Renders immediately at opacity: 1 on Frame 0 */}
       <div className="relative z-10 flex max-w-4xl flex-col items-center gap-6">

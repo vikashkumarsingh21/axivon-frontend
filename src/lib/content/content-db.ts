@@ -12,6 +12,7 @@ import {
 } from "@/data/demo-projects";
 import { normalizeExternalUrl } from "@/lib/utils/url";
 import { getBackendBaseUrl } from "@/lib/api-url";
+import { handleContentFetchFallback } from "@/lib/content/fetch-guard";
 import { Building2 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────
@@ -536,14 +537,12 @@ export async function getPublishedFaqs(category?: string, page?: string): Promis
       next: { revalidate: 60 },
       signal: AbortSignal.timeout(2500),
     });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data?.faqs) && data.faqs.length > 0) {
-        return data.faqs;
-      }
-    }
-  } catch {
-    // Fall back to static
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data?.faqs)) throw new Error("Unexpected FAQ response");
+    return data.faqs;
+  } catch (err) {
+    handleContentFetchFallback("content-db:getPublishedFaqs", err);
   }
 
   // Filter default FAQs

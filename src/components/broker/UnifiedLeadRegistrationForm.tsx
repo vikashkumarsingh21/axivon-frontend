@@ -137,6 +137,7 @@ export function UnifiedLeadRegistrationForm() {
   // UI States
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [draftVersion, setDraftVersion] = useState<number | null>(null);
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
   const [activeTab, setActiveTab] = useState<"form" | "review">("form");
@@ -159,6 +160,7 @@ export function UnifiedLeadRegistrationForm() {
           if (draftList.length > 0 && !searchParams.get("name") && !searchParams.get("clientName")) {
             const latest = draftList[0];
             if (latest?.data) {
+              setDraftVersion(latest.version);
               setForm((prev) => ({ ...prev, ...latest.data }));
               if (latest.data.opportunityStage) {
                 setOpportunityStage(latest.data.opportunityStage);
@@ -253,6 +255,7 @@ export function UnifiedLeadRegistrationForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           draftType: "LEAD",
+          expectedVersion: draftVersion ?? 0,
           title: form.leadTitle || form.name || "Untitled Lead",
           data: {
             ...form,
@@ -263,11 +266,13 @@ export function UnifiedLeadRegistrationForm() {
       });
 
       if (res.ok) {
+        const { data } = await res.json();
+        setDraftVersion(data.draft.version);
         setDraftSaved(true);
         toast.success("Lead draft saved securely.");
         setTimeout(() => setDraftSaved(false), 3000);
       } else {
-        toast.error("Could not save draft.");
+        toast.error(res.status === 409 ? "Another tab changed this draft. Copy your edits and reload to review the latest version." : "Could not save draft.");
       }
     } catch {
       toast.error("Network error saving draft.");
@@ -373,7 +378,11 @@ export function UnifiedLeadRegistrationForm() {
       const result = parsed.data || (parsed.raw as any);
 
       // Clean up saved draft upon successful registration
-      fetch("/api/v1/broker/drafts?type=LEAD", { credentials: "include", method: "DELETE" }).catch(() => {});
+      if (draftVersion !== null) {
+        const cleanup = await fetch(`/api/v1/broker/drafts?type=LEAD&version=${draftVersion}`,
+          { credentials: "include", method: "DELETE" }).catch(() => null);
+        if (cleanup?.status === 409) toast.info("The newer draft from your other tab was kept.");
+      }
 
       setSubmittedLead({
         id: result.leadId || "",
@@ -495,7 +504,7 @@ export function UnifiedLeadRegistrationForm() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-gradient-to-b from-[#171A1F] to-[#111317] border border-[#22262D] space-y-3">
+      <div className="p-6 rounded-2xl bg-[#222220] border border-[#22262D] space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">

@@ -381,11 +381,6 @@ export default function LoginPage() {
             : "lg:col-span-5 lg:border-r lg:border-white/[0.06]"
         }`}
       >
-        {/* Very soft neutral top-left studio ambient radial falloff */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_55%_at_18%_-4%,rgba(255,255,255,0.045),transparent_70%)]"
-        />
 
         {/* Mobile Header Bar (<1024px) */}
         <header className="relative z-10 lg:hidden w-full bg-[#0E0F12]/95 border-b border-white/[0.06] px-5 h-14 flex items-center justify-between shrink-0">
