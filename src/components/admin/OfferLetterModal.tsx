@@ -32,25 +32,22 @@ export function OfferLetterModal({
   onSent?: (results: DispatchResult[]) => void;
 }) {
   const todayStr = new Date().toISOString().slice(0, 10);
-  const defaultEnd = new Date(Date.now() + 60 * 86400000)
-    .toISOString()
-    .slice(0, 10);
 
   const [designation, setDesignation] = useState(
     candidates[0]?.designation || "Software Engineering Intern",
   );
   const [startDate, setStartDate] = useState(
-    candidates[0]?.startDate?.slice(0, 10) || todayStr,
+    candidates[0]?.startDate?.slice(0, 10) || "",
   );
   const [endDate, setEndDate] = useState(
-    candidates[0]?.endDate?.slice(0, 10) || defaultEnd,
+    candidates[0]?.endDate?.slice(0, 10) || "",
   );
   const [issueDate, setIssueDate] = useState(todayStr);
   const [referenceNumber, setReferenceNumber] = useState("");
-  const [reportingTo, setReportingTo] = useState("P. Rokhiya Khanam, Co-Founder");
+  const [reportingTo, setReportingTo] = useState("");
   const [duration, setDuration] = useState("");
-  const [workMode, setWorkMode] = useState("Remote");
-  const [stipend, setStipend] = useState("Performance-Based");
+  const [workMode, setWorkMode] = useState(candidates[0]?.applicationId ? "" : "Remote");
+  const [stipend, setStipend] = useState("");
   const [busy, setBusy] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +56,26 @@ export function OfferLetterModal({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
+  function offerPayload(c: OfferCandidate) {
+    return {
+      candidateName: c.candidateName,
+      candidateEmail: c.candidateEmail,
+      designation: candidates.length === 1 ? designation : c.designation || designation,
+      startDate: candidates.length === 1 ? startDate : c.startDate?.slice(0, 10) || startDate,
+      endDate: candidates.length === 1 ? endDate : c.endDate?.slice(0, 10) || endDate,
+      issueDate,
+      ...(referenceNumber.trim() && candidates.length === 1
+        ? { referenceNumber: referenceNumber.trim() }
+        : {}),
+      reportingTo,
+      ...(duration.trim() ? { duration: duration.trim() } : {}),
+      workMode,
+      stipend,
+      ...(c.applicationId ? { applicationId: c.applicationId } : {}),
+      ...(c.userId ? { userId: c.userId } : {}),
+    };
+  }
+
   async function handlePreview() {
     if (!candidates.length) return;
     setPreviewUrl(null);
@@ -66,32 +83,22 @@ export function OfferLetterModal({
     setError(null);
     try {
       const first = candidates[0];
+      if (!startDate || !endDate) throw new Error("Select the offer dates to preview the PDF.");
       const res = await fetch(
         getClientApiUrl("/api/v1/admin/internships/offer-letters/preview"),
         {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            candidateName: first.candidateName,
-            candidateEmail: first.candidateEmail,
-            designation: candidates.length === 1 ? designation : first.designation || designation,
-            startDate: candidates.length === 1 ? startDate : first.startDate?.slice(0, 10) || startDate,
-            endDate: candidates.length === 1 ? endDate : first.endDate?.slice(0, 10) || endDate,
-            issueDate,
-            ...(referenceNumber.trim()
-              ? { referenceNumber: referenceNumber.trim() }
-              : {}),
-            reportingTo,
-            ...(duration.trim() ? { duration: duration.trim() } : {}),
-            workMode,
-            stipend,
-          }),
+          body: JSON.stringify(offerPayload(first)),
         },
       );
       if (!res.ok) {
         const body = await res.json().catch(() => null);
         throw new Error(body?.message || "Failed to generate PDF preview");
+      }
+      if (!res.headers.get("content-type")?.includes("application/pdf")) {
+        throw new Error("The preview did not return a PDF. Sign in again and retry.");
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -108,23 +115,7 @@ export function OfferLetterModal({
     setBusy(true);
     setError(null);
     try {
-      const items = candidates.map((c) => ({
-        candidateName: c.candidateName,
-        candidateEmail: c.candidateEmail,
-        designation: candidates.length === 1 ? designation : c.designation || designation,
-        startDate: candidates.length === 1 ? startDate : c.startDate?.slice(0, 10) || startDate,
-        endDate: candidates.length === 1 ? endDate : c.endDate?.slice(0, 10) || endDate,
-        issueDate,
-        ...(referenceNumber.trim() && candidates.length === 1
-          ? { referenceNumber: referenceNumber.trim() }
-          : {}),
-        reportingTo,
-        ...(duration.trim() ? { duration: duration.trim() } : {}),
-        workMode,
-        stipend,
-        ...(c.applicationId ? { applicationId: c.applicationId } : {}),
-        ...(c.userId ? { userId: c.userId } : {}),
-      }));
+      const items = candidates.map(offerPayload);
       const res = await fetch(
         getClientApiUrl("/api/v1/admin/internships/offer-letters/send"),
         {
@@ -187,7 +178,7 @@ export function OfferLetterModal({
         >
           <div>
             <small style={{ color: "#65584E", display: "block" }}>
-              Axivon HR Automation · {candidates.length}{" "}
+              Axivon HR · {candidates.length}{" "}
               {candidates.length === 1 ? "recipient" : "recipients"}
             </small>
             <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 650 }}>
@@ -262,6 +253,11 @@ export function OfferLetterModal({
                   <strong>{r.candidateName}</strong> ({r.candidateEmail})
                   <div style={{ fontSize: "0.82rem", color: "#65584E" }}>
                     Ref: {r.referenceNumber}
+                    {r.pdfUrl && (
+                      <a href={getClientApiUrl(r.pdfUrl + "?download=1")} className="block underline">
+                        Download issued PDF
+                      </a>
+                    )}
                     {r.error ? ` · ${r.error}` : ""}
                   </div>
                 </div>
@@ -294,6 +290,7 @@ export function OfferLetterModal({
           </div>
         ) : (
           <form
+            onChange={() => setPreviewUrl(null)}
             onSubmit={handleSend}
             style={{ display: "grid", gap: 12 }}
           >
@@ -407,7 +404,7 @@ export function OfferLetterModal({
                 <input
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  placeholder="Auto from dates (e.g. 2 Months)"
+                  placeholder="Optional, e.g. 2 months"
                   maxLength={80}
                   style={{
                     background: "#FFFDFA",
@@ -428,6 +425,7 @@ export function OfferLetterModal({
               <label style={{ display: "grid", gap: 4, fontWeight: 550 }}>
                 Work Mode
                 <input
+                  placeholder="Use job posting if available"
                   value={workMode}
                   onChange={(e) => setWorkMode(e.target.value)}
                   maxLength={80}
@@ -442,6 +440,7 @@ export function OfferLetterModal({
               <label style={{ display: "grid", gap: 4, fontWeight: 550 }}>
                 Stipend / Terms
                 <input
+                  placeholder="Enter the agreed amount or terms"
                   value={stipend}
                   onChange={(e) => setStipend(e.target.value)}
                   maxLength={120}
@@ -478,7 +477,11 @@ export function OfferLetterModal({
               >
                 {previewing ? "Generating preview…" : "Preview PDF"}
               </button>
-              {previewUrl && <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="underline">Open generated PDF</a>}
+              {previewUrl && (
+                <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                  Open preview for {candidates[0].candidateName}
+                </a>
+              )}
 
               <button
                 type="submit"

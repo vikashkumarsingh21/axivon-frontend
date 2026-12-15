@@ -219,6 +219,7 @@ export function CreatePartnerLoginModal({
       }
 
       const accountData = json.data || {};
+      setEmailSent(accountData.emailSent === true);
       setCredentials({
         loginUrl: accountData.loginUrl || `${window.location.origin}/login`,
         email: accountData.email || email.trim(),
@@ -473,7 +474,7 @@ export function CreatePartnerLoginModal({
             {/* Outbound Email Status Notification (Truthful handling - Phase 4) */}
             {credentials.emailConfigured ? (
               <div className="p-3 rounded-xl bg-[#14161B] border border-white/[0.08] text-neutral-300 text-xs flex items-center justify-between">
-                <span>Email service is active. You can send activation details directly.</span>
+                <span>{emailSent ? "The provider accepted the activation email." : "The account is ready. Send the activation email below."}</span>
                 <button
                   type="button"
                   disabled={emailSending || emailSent}

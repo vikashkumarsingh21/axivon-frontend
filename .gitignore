@@ -54,3 +54,6 @@ next-env.d.ts
 !public/downloads/*.apk
 *.aab
 
+# Private agreements are available only through the authenticated API.
+/public/uploads/contracts/
+/public/uploads/test-contracts/

@@ -56,7 +56,7 @@ import { ClientStatus, ProjectStatus, ServiceType } from "@/types/client-enums";
 interface ContractItem {
   id: string;
   signToken?: string | null;
-  status: "DRAFT" | "SENT" | "VIEWED" | "SIGNED" | "DECLINED" | "EXPIRED";
+  status: "DRAFT" | "SENT" | "SENT_FOR_SIGNATURE" | "VIEWED" | "SIGNED" | "DECLINED" | "EXPIRED";
   templateUsed: string;
   pdfUrl: string;
   signedPdfUrl?: string | null;
@@ -223,7 +223,8 @@ export default function ClientDetailPage({
     scope: "",
     startDate: "",
     dueDate: "",
-    paymentTerms: "50% Advance Upon Signing, 30% Milestone Delivery (Alpha/Beta), 20% Upon Final UAT & Source Code Handover.",
+    advanceAmount: "",
+    paymentTerms: "",
   });
   const [submittingContract, setSubmittingContract] = useState(false);
   const [sendingContractId, setSendingContractId] = useState<string | null>(null);
@@ -418,8 +419,8 @@ export default function ClientDetailPage({
       scope: targetProject?.description || "",
       startDate: targetProject?.startDate ? targetProject.startDate.split("T")[0] : "",
       dueDate: targetProject?.dueDate ? targetProject.dueDate.split("T")[0] : "",
-      paymentTerms:
-        "50% Advance Upon Signing, 30% Milestone Delivery (Alpha/Beta), 20% Upon Final UAT & Source Code Handover.",
+      advanceAmount: "",
+      paymentTerms: "",
     });
     setIsContractModalOpen(true);
   };
@@ -438,7 +439,7 @@ export default function ClientDetailPage({
         body: JSON.stringify(contractForm),
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error || "Failed to generate contract");
+      if (!res.ok || !json.success) throw new Error(json.message || json.error || "Failed to generate contract");
 
       setIsContractModalOpen(false);
       setFeedback({
@@ -465,11 +466,11 @@ export default function ClientDetailPage({
         credentials: "include",
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error || "Failed to send contract");
+      if (!res.ok || !json.success) throw new Error(json.message || json.error || "Failed to send contract");
 
       setFeedback({
         type: "success",
-        message: `Contract successfully sent to ${client.email}. Client review link generated and logged.`,
+        message: json.message || `Agreement sent to ${client.email}.`,
       });
       fetchClientDetails();
     } catch (err: any) {
@@ -1015,7 +1016,7 @@ export default function ClientDetailPage({
                         </button>
 
                         {/* Send via Email (if DRAFT or SENT) */}
-                        {(cnt.status === "DRAFT" || cnt.status === "SENT" || cnt.status === "VIEWED") && (
+                        {(cnt.status === "DRAFT" || cnt.status === "SENT" || cnt.status === "SENT_FOR_SIGNATURE" || cnt.status === "VIEWED") && (
                           <button
                             type="button"
                             disabled={sendingContractId === cnt.id}
@@ -1944,11 +1945,13 @@ export default function ClientDetailPage({
                     setContractForm({
                       ...contractForm,
                       projectId: chosenId,
-                      amount: proj?.quotedAmount ? String(proj.quotedAmount) : contractForm.amount,
+                      advanceAmount: "",
+                      paymentTerms: "",
+                      amount: proj?.quotedAmount ? String(proj.quotedAmount) : "",
                       currency: proj?.currency || contractForm.currency,
-                      scope: proj?.description || contractForm.scope,
-                      startDate: proj?.startDate ? proj.startDate.split("T")[0] : contractForm.startDate,
-                      dueDate: proj?.dueDate ? proj.dueDate.split("T")[0] : contractForm.dueDate,
+                      scope: proj?.description || "",
+                      startDate: proj?.startDate ? proj.startDate.split("T")[0] : "",
+                      dueDate: proj?.dueDate ? proj.dueDate.split("T")[0] : "",
                     });
                   }}
                   className="w-full bg-[#18191D] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/20"
@@ -1969,6 +1972,8 @@ export default function ClientDetailPage({
                   <input
                     type="number"
                     required
+                    min="0.01"
+                    step="0.01"
                     value={contractForm.amount}
                     onChange={(e) => setContractForm({ ...contractForm, amount: e.target.value })}
                     placeholder="e.g. 150000"
@@ -2020,9 +2025,23 @@ export default function ClientDetailPage({
               </div>
 
               <div>
-                <label className="block text-neutral-300 font-medium mb-1">Commercial Payment Terms</label>
+                <label className="block text-neutral-300 font-medium mb-3">
+                  Advance due on signing
+                  <input
+                    type="number"
+                    min="0"
+                    max={contractForm.amount}
+                    step="0.01"
+                    placeholder="Default 40% of fee. Enter 0 for no advance."
+                    value={contractForm.advanceAmount}
+                    onChange={(e) => setContractForm({ ...contractForm, advanceAmount: e.target.value })}
+                    className="mt-1 w-full bg-[#18191D] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </label>
+                <label className="block text-neutral-300 font-medium mb-1">Balance and milestone terms</label>
                 <textarea
                   rows={2}
+                  placeholder="Describe when the remaining payments are due"
                   value={contractForm.paymentTerms}
                   onChange={(e) => setContractForm({ ...contractForm, paymentTerms: e.target.value })}
                   className="w-full bg-[#18191D] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-white/20"

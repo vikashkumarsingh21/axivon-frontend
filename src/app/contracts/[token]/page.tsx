@@ -25,6 +25,7 @@ interface ContractData {
   status: "DRAFT" | "SENT" | "VIEWED" | "SIGNED" | "DECLINED" | "EXPIRED";
   templateUsed: string;
   pdfUrl: string;
+  paymentTerms?: string;
   signedPdfUrl?: string | null;
   sentAt?: string | null;
   signedAt?: string | null;
@@ -339,7 +340,7 @@ export default function ContractReviewSignPage({
               <div>
                 <span className="text-[#7E8997]">Payment Milestones:</span>
                 <p className="text-[#A7B0BC] text-xs pt-1">
-                  50% Advance Upon Signing, 30% Milestone Delivery (Alpha/Beta), 20% Upon Final UAT &amp; Handover.
+                  {contract.paymentTerms || "See the payment schedule in the agreement."}
                 </p>
               </div>
             </div>
@@ -351,7 +352,7 @@ export default function ContractReviewSignPage({
           <h2 className="text-xs uppercase tracking-wider font-bold text-[#7E8997]">3. Statement of Work (Scope Summary)</h2>
           <div className="text-xs sm:text-sm text-[#A7B0BC] leading-relaxed whitespace-pre-wrap bg-[#0e1217] p-4 rounded-xl border border-[#1f2530]">
             {contract.project.description ||
-              "Full lifecycle software engineering, UI/UX architecture, responsive frontend, secure backend API integrations, and cloud infrastructure deployment as mutually specified in technical discovery."}
+              "See the scope in the agreement."}
           </div>
         </div>
 

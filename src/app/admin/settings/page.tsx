@@ -93,7 +93,7 @@ export default function AdminSettingsPage() {
             }`}
           >
             <Mail className="w-3.5 h-3.5" />
-            Email &amp; SMTP
+            Email delivery
           </button>
         </div>
       </div>
