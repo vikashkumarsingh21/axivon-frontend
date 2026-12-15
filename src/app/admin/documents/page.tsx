@@ -133,7 +133,7 @@ export default function AdminDocumentsPage() {
 
       {/* Upload Modal */}
       {showUploadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <form onSubmit={handleUpload} className="w-full max-w-lg bg-[#111215] border border-white/[0.08] rounded-2xl p-6 space-y-4 animate-in fade-in">
             <div className="flex justify-between items-center pb-2 border-b border-white/[0.08]">
               <h3 className="text-base font-semibold text-white">Upload New Document</h3>

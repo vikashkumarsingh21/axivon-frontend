@@ -753,7 +753,7 @@ export default function AttendancePage() {
 
       {/* ── Regularization Request Modal ────────────────────────────── */}
       {regModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
           <div className="bg-[#111215] border border-[white/[0.07]] rounded-xl w-full max-w-lg flex flex-col overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[white/[0.07]] bg-[#0E0F12]">
               <div className="flex items-center gap-2">

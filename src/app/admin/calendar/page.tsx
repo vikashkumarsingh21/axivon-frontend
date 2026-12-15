@@ -1319,7 +1319,7 @@ export default function AdminCalendarPage() {
 
       {/* ── CREATE / EDIT HOLIDAY MODAL ─────────────────────────── */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <div className="bg-[#151A21] border border-[#29313B] rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#29313B] pb-3">
               <h3 className="text-base font-bold text-white">
@@ -1417,7 +1417,7 @@ export default function AdminCalendarPage() {
 
       {/* ── DELETE CONFIRMATION MODAL ──────────────────────────── */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <div className="bg-[#151A21] border border-red-500/30 rounded-2xl p-6 w-full max-w-sm space-y-4 shadow-2xl">
             <div className="flex items-center gap-3 text-red-400">
               <AlertCircle className="w-5 h-5 shrink-0" />

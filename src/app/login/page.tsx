@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_CONFIG } from "@/config/contact";
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -67,7 +68,7 @@ export default function LoginPage() {
       }
       if (isSuspended) {
         setError(
-          "Your partner account has been suspended. Please contact AXIVON administration (admin@axivontech.in) for assistance."
+          `Your partner account has been suspended. Please contact AXIVON administration (${CONTACT_CONFIG.email}) for assistance.`
         );
       }
 
@@ -282,7 +283,7 @@ export default function LoginPage() {
         if (parsed.status === 403) {
           setError(
             parsed.errorMessage ||
-              "Your account is inactive or suspended. Please contact AXIVON administration (admin@axivontech.in)."
+              `Your account is inactive or suspended. Please contact AXIVON administration (${CONTACT_CONFIG.email}).`
           );
           return;
         }
@@ -581,7 +582,7 @@ export default function LoginPage() {
                         handleEmailChange((e.target as HTMLInputElement).value)
                       }
                       onAnimationStart={handleAutofillAnimation}
-                      placeholder="you@axivontech.in"
+                      placeholder="Enter email address"
                       autoComplete="username"
                       aria-invalid={!!fieldErrors.email}
                       aria-describedby={

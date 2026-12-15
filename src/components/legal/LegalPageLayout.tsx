@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_CONFIG } from "@/config/contact";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -312,7 +313,7 @@ export default function LegalPageLayout({ policy, relatedPolicies = [] }: LegalP
               <p className="font-semibold text-amber-400 mb-0.5">Corporate Detail Notice</p>
               <p className="text-amber-300/90 text-xs">
                 The following organizational documentation is currently undergoing statutory filing or executive verification:{" "}
-                <strong>{policy.missingDetails.join(", ")}</strong>. Direct inquiries may be addressed to support@axivontech.in.
+                <strong>{policy.missingDetails.join(", ")}</strong>. Direct inquiries may be addressed to {CONTACT_CONFIG.email}.
               </p>
             </div>
           </div>
@@ -339,11 +340,11 @@ export default function LegalPageLayout({ policy, relatedPolicies = [] }: LegalP
               </p>
               <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
                 <a
-                  href="mailto:support@axivontech.in"
+                  href={`mailto:${CONTACT_CONFIG.email}`}
                   className="flex items-center gap-1.5 text-emerald-400 hover:underline"
                 >
                   <Mail className="w-3.5 h-3.5" />
-                  support@axivontech.in
+                  {CONTACT_CONFIG.email}
                 </a>
                 <Link
                   href="/privacy-requests"

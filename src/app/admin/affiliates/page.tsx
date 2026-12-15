@@ -602,7 +602,7 @@ export default function AdminAffiliatesPage() {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <div className="bg-[#111215] border border-white/[0.08] rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-7">
             <div className="flex items-center justify-between pb-4 border-b border-white/[0.07]">
               <div>
@@ -812,7 +812,7 @@ export default function AdminAffiliatesPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <div className="bg-[#111215] border border-white/[0.08] rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <h3 className="text-base font-bold text-white">Delete Affiliate Resource?</h3>
             <p className="text-xs text-neutral-400 mt-2 leading-relaxed">

@@ -291,7 +291,7 @@ export function ExportPartnersModal({
   const currentColumnsList = activeType === "APPLICATIONS" ? APPLICATION_COLUMNS : CONFIRMED_PARTNER_COLUMNS;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-[#111215] border border-white/10 rounded-xl w-full max-w-4xl max-h-[90dvh] flex flex-col shadow-2xl text-white">
         {/* Modal Header */}
         <div className="p-5 border-b border-white/10 flex items-center justify-between shrink-0">

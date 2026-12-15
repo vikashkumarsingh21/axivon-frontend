@@ -945,7 +945,7 @@ export default function AdminProjectDetailPage({
 
       {/* CREATE MILESTONE MODAL */}
       {isMilestoneModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#111215] border border-white/10 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
@@ -1044,7 +1044,7 @@ export default function AdminProjectDetailPage({
 
       {/* ISSUE PAYMENT REQUEST MODAL */}
       {isPaymentModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#111215] border border-white/10 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
@@ -1191,7 +1191,7 @@ export default function AdminProjectDetailPage({
 
       {/* MARK CASH PAID CONFIRMATION MODAL */}
       {cashModalOpen && selectedCashPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#111215] border border-white/10 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
               <h2 className="text-base font-bold text-white flex items-center gap-2">

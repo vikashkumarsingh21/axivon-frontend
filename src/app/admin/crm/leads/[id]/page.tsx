@@ -791,7 +791,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
 
       {/* Schedule Follow-up Modal */}
       {isFollowUpOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#141414] border border-white/10 rounded-2xl w-full max-w-md p-6 space-y-4">
             <h2 className="text-lg font-bold text-white">Schedule Follow-up</h2>
             <form onSubmit={handleFollowUpSubmit} className="space-y-3">
@@ -839,7 +839,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
 
       {/* Convert to Client Modal */}
       {isConvertOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#141414] border border-white/10 rounded-2xl w-full max-w-md p-6 space-y-4">
             <h2 className="text-lg font-bold text-white">Convert Lead to Client</h2>
             <p className="text-xs text-gray-400">This will convert lead <b>{lead.leadCode}</b> into a Client profile.</p>
@@ -880,7 +880,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
       )}
       {/* Delete Confirmation Modal */}
       {isDeleteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-150">
           <div className="bg-[#141414] border border-white/10 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">

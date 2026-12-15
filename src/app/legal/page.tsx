@@ -1,3 +1,4 @@
+import { CONTACT_CONFIG } from "@/config/contact";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -74,7 +75,7 @@ export default async function LegalCenterPage() {
               Cookie Preferences
             </Link>
             <a
-              href="mailto:support@axivontech.in"
+              href={`mailto:${CONTACT_CONFIG.email}`}
               className="inline-flex items-center gap-2 px-4 py-2 bg-[#151A21] hover:bg-[#1B222B] text-[#F3F5F7] border border-[#29313B] text-xs font-semibold rounded-xl transition-all"
             >
               <Mail className="w-4 h-4 text-amber-400" />

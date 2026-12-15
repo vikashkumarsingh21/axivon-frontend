@@ -127,7 +127,7 @@ export default function SolaraGallery() {
 
       {/* Lightbox Modal */}
       {selectedPhoto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
           <div className="relative max-w-4xl w-full overflow-hidden rounded-3xl bg-[#faf8f5] border border-[#b57a42]/40 shadow-2xl">
             <button
               onClick={() => setSelectedPhoto(null)}

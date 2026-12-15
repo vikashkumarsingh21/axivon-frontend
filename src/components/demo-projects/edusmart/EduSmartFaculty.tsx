@@ -89,7 +89,7 @@ export default function EduSmartFaculty() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-fac-name"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 sm:p-6 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 sm:p-6"
         >
           <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#D9D1DE] bg-white p-6 sm:p-8 shadow-2xl">
             <button

@@ -1064,7 +1064,7 @@ export default function KnowledgeConsolePage() {
 
       {/* ── MODAL: DOCUMENT UPLOAD & EXTRACTION ───────────────────────────── */}
       {isUploadOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-xl bg-[#12151a] border border-[#222730] rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#222730] pb-4 mb-5">
               <div className="flex items-center gap-2.5">
@@ -1165,7 +1165,7 @@ export default function KnowledgeConsolePage() {
 
       {/* ── MODAL: DOCUMENT EDITOR (CREATE / EDIT) ───────────────────────── */}
       {isEditorOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-2xl bg-[#12151a] border border-[#222730] rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#222730] pb-4 mb-5">
               <h3 className="text-sm font-bold text-white">

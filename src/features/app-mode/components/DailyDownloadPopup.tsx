@@ -214,7 +214,7 @@ export function DailyDownloadPopup({
 
   return (
     <div
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity duration-200"
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/75 transition-opacity duration-200"
       onClick={handleClose}
       aria-hidden="false"
     >

@@ -1,526 +1,157 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowDown, ArrowRight, ChevronDown, GitBranch, Mail, Phone } from "lucide-react";
 import PartnerApplicationForm from "@/components/partner-application/PartnerApplicationForm";
-import { 
-  ArrowRight, 
-  Briefcase, 
-  CheckCircle2, 
-  ChevronDown, 
-  Globe, 
-  Laptop, 
-  LineChart, 
-  Smartphone, 
-  Users,
-  ShieldCheck,
-  Building,
-  GraduationCap,
-  Stethoscope,
-  Utensils,
-  Store,
-  Cpu
-} from "lucide-react";
+import { CONTACT_CONFIG, getEmailMailtoLink, getPhoneTelLink } from "@/config/contact";
+
+const description = "Learn how to join Axivon as a business partner, register a client referral, qualify for the ₹499 fee refund and earn commission.";
 
 export const metadata: Metadata = {
-  title: "AXIVON Business Partner Program | Grow With AXIVON",
-  description: "Join the AXIVON Business Partner Program and connect businesses with technology solutions across web, mobile, AI, software and digital services.",
-  alternates: {
-    canonical: "https://axivontech.in/business-partner",
-  },
-  openGraph: {
-    title: "AXIVON Business Partner Program",
-    description: "Connect businesses with the right technology solutions and build long-term opportunities with AXIVON.",
-    url: "https://axivontech.in/business-partner",
-    siteName: "Axivon Technologies",
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "AXIVON Business Partner Program",
-    description: "Join the AXIVON Business Partner Program.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  title: "Business Partner Programme",
+  description,
+  alternates: { canonical: "https://axivontech.in/business-partner" },
+  openGraph: { title: "Axivon Business Partner Programme", description, url: "https://axivontech.in/business-partner" },
+  twitter: { card: "summary_large_image", title: "Axivon Business Partner Programme", description },
 };
+
+const onboarding = [
+  ["Apply and sign in", "Complete the application below. After approval, sign in with the temporary credentials issued to you."],
+  ["Set your password", "On your first login, replace the temporary password with your own."],
+  ["Verify your identity", "Enter your full name, phone and email. Upload your Aadhaar image in the KYC screen, accept the agreement and submit."],
+  ["Pay the ₹499 onboarding fee", "Use the Razorpay checkout in the portal. Your first referred client’s signed contract qualifies this fee for a one-time refund, with no deadline to bring that client."],
+  ["Open your dashboard", "Close the welcome confirmation. You can now register leads, follow deals and add your bank account or UPI details for payments."],
+];
+
+const services = [
+  ["Websites & online stores", "A retailer wants to take orders online. How does the shop manage stock, payments and delivery today?"],
+  ["Mobile apps & custom software", "A field team records visits on paper. Who enters the information, on which devices, and who needs it next?"],
+  ["Product & UI/UX design", "Customers abandon a booking. On which screen do they stop, and what were they trying to finish?"],
+  ["Digital marketing & SEO", "A business wants more enquiries. Which customers does it want to reach, and how does it measure an enquiry?"],
+  ["AI & workflow automation", "Staff copy the same records into two systems. Which steps repeat, and where does a person need to check the result?"],
+  ["Cloud & connected devices", "A team needs to host an app or collect equipment readings. What is already in place, and who needs access?"],
+];
+
+const dealSteps = [
+  ["You", "Record the need", "With permission, note the contact, decision-maker, current problem, desired result and existing tools. Record any budget or date as the client’s expectation."],
+  ["You", "Register the referral", "Submit the lead through your referral-linked portal form. Your referral ID ties the lead to you so you can track it in the dashboard."],
+  ["You + Axivon", "Meet the client", "Arrange and attend the meeting with senior officers. Introduce the client and their priorities. Senior officers confirm scope, price and delivery dates."],
+  ["Axivon + client", "Sign and pay", "Axivon emails the contract and official 50% advance link to both registered addresses. The client signs and pays. After the advance clears, Axivon handles delivery."],
+];
+
+const frame = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const label = "text-xs font-bold uppercase tracking-[0.16em] text-[#d7bb86]";
+const heading = "font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl";
+const body = "leading-7 text-[#c6c8c8]";
 
 export default function BusinessPartnerPage() {
   return (
-    <main className="bg-[#0a0a0a] text-white selection:bg-[#C2A878] selection:text-[#0a0a0a] min-h-screen font-sans">
-      
-      {/* 01 — HERO */}
-      <section className="relative w-full min-h-[75vh] flex items-center pt-24 pb-16 border-b border-white/[0.08] bg-[#0e0e0e]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="max-w-4xl">
-            <p className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-6 flex items-center gap-3">
-              <span className="w-8 h-px bg-[#C2A878]/50" />
-              AXIVON Partner Ecosystem
-            </p>
-            <h1 className="text-5xl md:text-6xl lg:text-[4.25rem] font-heading font-extrabold leading-[1.08] tracking-tight mb-8 text-balance text-white">
-              Become an AXIVON <br className="hidden md:block" />
-              <span className="text-[#C2A878]">Business Partner</span>
-            </h1>
-            <p className="text-lg md:text-xl text-[#A7B0BC] max-w-2xl leading-relaxed font-normal mb-10 text-pretty">
-              Connect businesses with the right technology solutions and build long-term opportunities with AXIVON.
-            </p>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-              <Link
-                href="#apply"
-                className="bg-[#C2A878] text-[#1a1a1a] px-8 py-4 rounded-xl font-semibold tracking-tight hover:bg-[#d4bc8e] transition-colors duration-200"
-              >
-                Apply Now
-              </Link>
-              <Link
-                href="#how-it-works"
-                className="text-[#A7B0BC] hover:text-[#F3F5F7] flex items-center gap-2 transition-colors duration-200 font-mono tracking-widest text-xs font-semibold uppercase"
-              >
-                How It Works <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02 — WHAT IS A BUSINESS PARTNER */}
-      <section className="reveal-on-scroll py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0e0e0e]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
-            <div className="lg:col-span-4">
-              <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-4 sticky top-32">
-                Program Overview
-              </h2>
-            </div>
-            <div className="lg:col-span-8">
-              <h3 className="text-3xl md:text-4xl font-heading font-bold leading-snug mb-8 text-[#F3F5F7]">
-                What is an AXIVON Business Partner?
-              </h3>
-              <div className="text-[#A7B0BC] space-y-6 text-lg leading-relaxed max-w-3xl font-normal mb-12 text-pretty">
-                <p>
-                  An AXIVON Business Partner is an external individual or professional who identifies potential business opportunities and connects relevant clients with AXIVON's technology services.
-                </p>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {[
-                  "Identify potential clients",
-                  "Introduce AXIVON",
-                  "Submit referrals/leads",
-                  "Coordinate communication when required",
-                  "Help move genuine opportunities toward project discussions",
-                  "Track relevant lead/project information through the partner ecosystem",
-                  "Receive applicable commission according to AXIVON's Partner Commission Policy"
-                ].map((item, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-[#C2A878] shrink-0 mt-0.5" />
-                    <span className="text-[#A7B0BC] font-normal leading-relaxed">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 03 — WHY AXIVON HAS A PARTNER PROGRAM & 04 WHO CAN BECOME A PARTNER */}
-      <section className="reveal-on-scroll py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0a0a0a]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24">
-            
-            <div>
-              <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-4">
-                Our Purpose
-              </h2>
-              <h3 className="text-3xl font-heading font-bold leading-snug mb-6 text-[#F3F5F7]">
-                Why AXIVON Has a Partner Program
-              </h3>
-              <p className="text-[#A7B0BC] font-normal leading-relaxed mb-8 text-pretty">
-                We believe in the power of local business networks, professional connections, and entrepreneurial communities. The program exists to expand technology adoption through trusted relationships.
-              </p>
-              <div className="bg-[#151A21] p-6 border-l-2 border-[#C2A878] rounded-r-xl">
-                <p className="text-lg text-[#F3F5F7] font-heading font-medium italic">
-                  "You bring the connection. AXIVON brings the technology expertise."
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-4">
-                Eligibility
-              </h2>
-              <h3 className="text-3xl font-heading font-bold leading-snug mb-6 text-[#F3F5F7]">
-                Who Can Become a Partner?
-              </h3>
-              <p className="text-[#A7B0BC] font-normal leading-relaxed mb-6 text-pretty">
-                We are looking for individuals with strong professional or business networks who can identify real technology needs. Applications are reviewed by AXIVON.
-              </p>
-              <div className="grid grid-cols-2 gap-4">
-                <ul className="space-y-3 text-[#A7B0BC] font-normal">
-                  <li>• Entrepreneurs</li>
-                  <li>• Freelancers</li>
-                  <li>• Consultants</li>
-                  <li>• Business professionals</li>
-                  <li>• IT professionals</li>
-                </ul>
-                <ul className="space-y-3 text-[#A7B0BC] font-normal">
-                  <li>• Marketing professionals</li>
-                  <li>• Students / Graduates</li>
-                  <li>• Local business connectors</li>
-                  <li>• Industry professionals</li>
-                </ul>
-              </div>
-            </div>
-            
-          </div>
-        </div>
-      </section>
-
-      {/* BP-0102 — ROLE & RESPONSIBILITIES */}
-      <section id="how-it-works" className="reveal-on-scroll py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0e0e0e]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="text-center max-w-3xl mx-auto mb-20">
-            <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-4">
-              Your Role
-            </h2>
-            <h3 className="text-3xl md:text-5xl font-heading font-bold leading-tight text-[#F3F5F7]">
-              What Does an AXIVON Business Partner Do?
-            </h3>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            <div className="space-y-4 border border-white/5 bg-[#111] p-8 rounded-2xl hover:border-[#C2A878]/30 transition-colors">
-              <span className="text-[#C2A878] font-mono text-sm font-bold tracking-widest block mb-2">01 — Identify</span>
-              <h4 className="text-xl font-heading font-semibold text-[#F3F5F7]">Identify</h4>
-              <p className="text-[#A7B0BC] text-sm leading-relaxed text-pretty">
-                Identify businesses or organizations that may need technology solutions.
-              </p>
-            </div>
-            <div className="space-y-4 border border-white/5 bg-[#111] p-8 rounded-2xl hover:border-[#C2A878]/30 transition-colors">
-              <span className="text-[#C2A878] font-mono text-sm font-bold tracking-widest block mb-2">02 — Introduce</span>
-              <h4 className="text-xl font-heading font-semibold text-[#F3F5F7]">Introduce</h4>
-              <p className="text-[#A7B0BC] text-sm leading-relaxed text-pretty">
-                Introduce the relevant opportunity to AXIVON.
-              </p>
-            </div>
-            <div className="space-y-4 border border-white/5 bg-[#111] p-8 rounded-2xl hover:border-[#C2A878]/30 transition-colors">
-              <span className="text-[#C2A878] font-mono text-sm font-bold tracking-widest block mb-2">03 — Refer</span>
-              <h4 className="text-xl font-heading font-semibold text-[#F3F5F7]">Refer</h4>
-              <p className="text-[#A7B0BC] text-sm leading-relaxed text-pretty">
-                Submit the required lead information through the AXIVON referral system.
-              </p>
-            </div>
-            <div className="space-y-4 border border-white/5 bg-[#111] p-8 rounded-2xl hover:border-[#C2A878]/30 transition-colors">
-              <span className="text-[#C2A878] font-mono text-sm font-bold tracking-widest block mb-2">04 — Connect</span>
-              <h4 className="text-xl font-heading font-semibold text-[#F3F5F7]">Connect</h4>
-              <p className="text-[#A7B0BC] text-sm leading-relaxed text-pretty">
-                Coordinate with AXIVON when client communication or meetings are required.
-              </p>
-            </div>
-            <div className="space-y-4 border border-white/5 bg-[#111] p-8 rounded-sm">
-              <span className="text-[#C2A878] font-mono text-xl block mb-2">05 — Support Qualification</span>
-              <h4 className="text-xl font-medium">Support Qualification</h4>
-              <p className="text-gray-400 text-sm font-light leading-relaxed">
-                Help provide relevant context about the opportunity when appropriate.
-              </p>
-            </div>
-            <div className="space-y-4 border border-white/5 bg-[#111] p-8 rounded-sm">
-              <span className="text-[#C2A878] font-mono text-xl block mb-2">06 — Track</span>
-              <h4 className="text-xl font-medium">Track</h4>
-              <p className="text-gray-400 text-sm font-light leading-relaxed">
-                Use the partner ecosystem to follow the progress of eligible referrals/projects.
-              </p>
-            </div>
-            <div className="space-y-4 border border-white/5 bg-[#111] p-8 rounded-sm md:col-span-2 lg:col-span-3">
-              <span className="text-[#C2A878] font-mono text-xl block mb-2">07 — Grow</span>
-              <h4 className="text-xl font-medium">Grow</h4>
-              <p className="text-gray-400 text-sm font-light leading-relaxed">
-                Build a long-term relationship with AXIVON through genuine business opportunities.
-              </p>
-            </div>
-          </div>
-          
-          <div className="max-w-4xl mx-auto mt-20 p-8 border border-white/10 bg-[#0a0a0a]">
-            <h4 className="text-xl font-medium mb-6 flex items-center gap-2"><ShieldCheck className="w-5 h-5 text-[#C2A878]" /> Partner Responsibility Boundaries</h4>
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-400 text-sm font-light">
-              <li>• Provide genuine information</li>
-              <li>• Respect client privacy</li>
-              <li>• Avoid misleading claims</li>
-              <li>• Avoid making unauthorized commitments on behalf of AXIVON</li>
-              <li>• Avoid changing referral attribution</li>
-              <li>• Follow AXIVON partner policies</li>
-              <li>• Maintain professional communication</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* BP-0103 — PARTNER BENEFITS */}
-      <section className="reveal-on-scroll py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0a0a0a]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
-            <div className="lg:col-span-4">
-              <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-4 sticky top-32">
-                Partner Benefits
-              </h2>
-            </div>
-            <div className="lg:col-span-8">
-              <h3 className="text-3xl md:text-5xl font-heading font-bold leading-tight mb-12 text-[#F3F5F7]">
-                Why Partner With AXIVON?
-              </h3>
-              
-              <div className="space-y-10">
-                <div>
-                  <h4 className="text-xl font-heading font-semibold mb-2 text-[#F3F5F7]">Dedicated Partner Identity</h4>
-                  <p className="text-[#A7B0BC] leading-relaxed text-pretty">Approved partners receive a dedicated partner identity within the AXIVON ecosystem.</p>
-                </div>
-                <div>
-                  <h4 className="text-xl font-heading font-semibold mb-2 text-[#F3F5F7]">Referral Tracking</h4>
-                  <p className="text-[#A7B0BC] leading-relaxed text-pretty">Partners can track relevant referrals and opportunities in real-time.</p>
-                </div>
-                <div>
-                  <h4 className="text-xl font-heading font-semibold mb-2 text-[#F3F5F7]">Project Visibility</h4>
-                  <p className="text-[#A7B0BC] leading-relaxed text-pretty">Approved partners can access applicable project information through their partner environment.</p>
-                </div>
-                <div>
-                  <h4 className="text-xl font-heading font-semibold mb-2 text-[#F3F5F7]">Commission Visibility</h4>
-                  <p className="text-[#A7B0BC] leading-relaxed text-pretty">Eligible commissions can be tracked according to AXIVON's applicable commission policy.</p>
-                </div>
-                <div>
-                  <h4 className="text-xl font-heading font-semibold mb-2 text-[#F3F5F7]">Partner Resources</h4>
-                  <p className="text-[#A7B0BC] leading-relaxed text-pretty">Access to AXIVON-provided business and service resources.</p>
-                </div>
-                <div>
-                  <h4 className="text-xl font-heading font-semibold mb-2 text-[#F3F5F7]">Professional Support</h4>
-                  <p className="text-[#A7B0BC] leading-relaxed text-pretty">Coordination and support from the experienced AXIVON team.</p>
-                </div>
-                <div>
-                  <h4 className="text-xl font-heading font-semibold mb-2 text-[#F3F5F7]">Long-Term Partnership</h4>
-                  <p className="text-[#A7B0BC] leading-relaxed text-pretty">Opportunity to build an ongoing, rewarding business relationship with AXIVON.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* PARTNERSHIP PROCESS & HOW REFERRALS WORK */}
-      <section className="reveal-on-scroll py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0e0e0e]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
-            
-            {/* Partnership Lifecycle Timeline */}
-            <div>
-              <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-6">
-                The Lifecycle
-              </h2>
-              <h3 className="text-3xl font-heading font-bold mb-10 text-[#F3F5F7]">Partnership Process</h3>
-              
-              <div className="relative border-l border-white/10 ml-4 md:ml-6 space-y-8 pb-4">
-                {[
-                  "Apply",
-                  "Application Review",
-                  "Meeting / Discussion",
-                  "Approval",
-                  "Partner Account",
-                  "Referral",
-                  "Lead Qualification",
-                  "Confirmed Project",
-                  "Contract & Payment",
-                  "Project Execution",
-                  "Commission / Payout"
-                ].map((step, idx) => (
-                  <div key={idx} className="relative pl-8">
-                    <span className={`absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#0e0e0e] border-2 ${idx < 5 ? 'border-[#C2A878]' : 'border-white/20'}`} />
-                    <h4 className="text-base text-[#A7B0BC] font-medium">{step}</h4>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* How Referrals Work */}
-            <div>
-              <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-6">
-                The Mechanism
-              </h2>
-              <h3 className="text-3xl font-heading font-bold mb-10 text-[#F3F5F7]">How Referrals Work</h3>
-              
-              <div className="space-y-8">
-                <div>
-                  <h4 className="text-lg font-heading font-semibold mb-2 text-[#F3F5F7]"><span className="text-[#C2A878] font-mono mr-2">Step 1:</span> Identify</h4>
-                  <p className="text-[#A7B0BC] text-sm leading-relaxed text-pretty">Identify a potential client with a real technology need.</p>
-                </div>
-                <div>
-                  <h4 className="text-lg font-heading font-semibold mb-2 text-[#F3F5F7]"><span className="text-[#C2A878] font-mono mr-2">Step 2:</span> Submit</h4>
-                  <p className="text-[#A7B0BC] text-sm leading-relaxed text-pretty">Share/submit the opportunity through AXIVON's partner system.</p>
-                </div>
-                <div>
-                  <h4 className="text-lg font-heading font-semibold mb-2 text-[#F3F5F7]"><span className="text-[#C2A878] font-mono mr-2">Step 3:</span> Connect</h4>
-                  <p className="text-[#A7B0BC] text-sm leading-relaxed text-pretty">AXIVON reviews the submission and contacts/coordinates with the client.</p>
-                </div>
-                <div>
-                  <h4 className="text-lg font-heading font-semibold mb-2 text-[#F3F5F7]"><span className="text-[#C2A878] font-mono mr-2">Step 4:</span> Qualify</h4>
-                  <p className="text-[#A7B0BC] text-sm leading-relaxed text-pretty">If qualified, the opportunity can move toward a confirmed project.</p>
-                </div>
-                <div>
-                  <h4 className="text-lg font-heading font-semibold mb-2 text-[#F3F5F7]"><span className="text-[#C2A878] font-mono mr-2">Step 5:</span> Execute</h4>
-                  <p className="text-[#A7B0BC] text-sm leading-relaxed text-pretty">Project, contract, payment and commission processes follow AXIVON's applicable policies.</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* SERVICES & INDUSTRIES */}
-      <section className="reveal-on-scroll py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0a0a0a]">
-        <div className="container mx-auto px-6 lg:px-12">
-          
-          <div className="mb-24">
-            <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-6 text-center">
-              Our Capabilities
-            </h2>
-            <h3 className="text-3xl md:text-4xl font-heading font-bold leading-tight text-center max-w-3xl mx-auto mb-16 text-[#F3F5F7] text-balance">
-              What Can You Refer to AXIVON?
-            </h3>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {[
-                { name: "Website Development", icon: Globe },
-                { name: "Web Application Development", icon: Laptop },
-                { name: "Mobile App Development", icon: Smartphone },
-                { name: "AI Development", icon: Cpu },
-                { name: "Machine Learning", icon: LineChart },
-                { name: "Custom Software Development", icon: Briefcase },
-                { name: "Cloud Solutions", icon: Globe },
-                { name: "UI/UX Design", icon: Laptop },
-                { name: "SEO", icon: LineChart },
-                { name: "Digital Marketing", icon: Users },
-                { name: "Chatbot Development", icon: Cpu },
-                { name: "Business Automation", icon: Briefcase }
-              ].map((service, i) => (
-                <div key={i} className="flex flex-col items-center justify-center p-6 bg-[#111] border border-white/5 rounded-2xl text-center hover:border-[#C2A878]/30 transition-colors">
-                  <service.icon className="w-8 h-8 text-[#C2A878] mb-4" />
-                  <span className="text-[#A7B0BC] font-medium text-sm">{service.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
+    <main className="min-h-screen bg-[#141615] text-[#faf8f3]">
+      <section className="border-b border-white/10">
+        <div className={`${frame} grid items-center gap-9 pb-12 pt-24 sm:pb-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pt-28`}>
           <div>
-            <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-6 text-center">
-              Target Markets
-            </h2>
-            <h3 className="text-3xl md:text-4xl font-heading font-bold leading-tight text-center max-w-3xl mx-auto mb-16 text-[#F3F5F7] text-balance">
-              Industries We Serve
-            </h3>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {[
-                { name: "Schools", icon: GraduationCap },
-                { name: "Colleges", icon: GraduationCap },
-                { name: "Universities", icon: GraduationCap },
-                { name: "Hospitals", icon: Stethoscope },
-                { name: "Healthcare", icon: Stethoscope },
-                { name: "Restaurants", icon: Utensils },
-                { name: "Hotels", icon: Building },
-                { name: "Coaching Centers", icon: Users },
-                { name: "Shops", icon: Store },
-                { name: "Shopping Malls", icon: Building },
-                { name: "Other Businesses", icon: Briefcase }
-              ].map((ind, i) => (
-                <div key={i} className="flex items-center gap-3 p-4 bg-[#111] border border-white/5 rounded-xl hover:border-white/10 transition-colors">
-                  <ind.icon className="w-4 h-4 text-[#C2A878]" />
-                  <span className="text-[#A7B0BC] font-medium text-sm">{ind.name}</span>
-                </div>
-              ))}
+            <p className={label}>Business partner programme</p>
+            <h1 className="mt-5 max-w-xl font-heading text-4xl font-semibold leading-[1.06] tracking-tight sm:text-6xl">Bring a client to Axivon. Earn on the project.</h1>
+            <p className={`${body} mt-6 max-w-xl text-lg`}>Know a business that needs a website, app or better software? Introduce the client and join the conversation. Axivon’s senior team agrees the terms and our engineers deliver the work.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <a href="#apply" className="inline-flex items-center gap-3 rounded-lg bg-[#e4c793] px-5 py-3 font-semibold text-[#201d16] hover:bg-[#efd9b0]">Apply to join <ArrowRight size={17} aria-hidden /></a>
+              <a href="#how-it-works" className="inline-flex items-center gap-2 py-2 font-medium underline decoration-white/40 underline-offset-4">See the steps <ArrowDown size={16} aria-hidden /></a>
             </div>
           </div>
-
+          <figure className="overflow-hidden rounded-2xl border border-white/15 bg-[#202420]">
+            <div className="relative aspect-[16/9]">
+              <Image src="/assets/contact/cta/contact-client-discussion.jpg" alt="" fill priority sizes="(min-width: 1024px) 490px, (min-width: 640px) 85vw, 95vw" className="object-cover" />
+            </div>
+            <figcaption className="px-5 py-5 sm:px-7">
+              <p className={label}>Your first client conversation</p>
+              <p className="mt-2 text-xl leading-snug">“Can you show me how you handle this today?”</p>
+              <p className="mt-2 text-sm leading-6 text-[#c6c8c8]">One real example gives the team a starting point for the meeting.</p>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* BP-0104 — FAQ */}
-      <section className="reveal-on-scroll py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0e0e0e]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
-            <div className="lg:col-span-4">
-              <h2 className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-4 sticky top-32">
-                Frequently Asked
-              </h2>
-            </div>
-            <div className="lg:col-span-8 space-y-2">
-              
-              {[
-                {
-                  q: "What is an AXIVON Business Partner?",
-                  a: "An AXIVON Business Partner is a professional who identifies opportunities and refers clients to AXIVON for technology services."
-                },
-                {
-                  q: "Who can become an AXIVON Business Partner?",
-                  a: "Entrepreneurs, freelancers, consultants, students, and professionals with a strong network can apply. Applications are subject to AXIVON review."
-                },
-                {
-                  q: "Do I need to be a technical professional?",
-                  a: "No. You bring the connection and business relationship; we bring the technology expertise and engineering."
-                },
-                {
-                  q: "What does a Business Partner do?",
-                  a: "Partners identify clients, introduce them to AXIVON, submit the referral through our platform, and track the progress of the project."
-                },
-                {
-                  q: "How do I refer a client?",
-                  a: "Approved partners will receive access to the AXIVON Partner Ecosystem, where they can securely submit lead information and requirements."
-                },
-                {
-                  q: "What happens after I submit a lead?",
-                  a: "AXIVON reviews the submission and will coordinate with you and the client to discuss the opportunity and qualify the requirement."
-                },
-                {
-                  q: "When does a lead become a project?",
-                  a: "A lead becomes a project after successful qualification, requirement analysis, proposal acceptance, and contract signing."
-                },
-                {
-                  q: "How are commissions handled?",
-                  a: "Commissions are processed according to AXIVON's Partner Commission Policy once a project is confirmed and applicable payments are verified."
-                },
-                {
-                  q: "Can I track my referrals?",
-                  a: "Yes. Approved partners receive an environment where they can track the status of their leads, projects, and eligible commissions."
-                },
-                {
-                  q: "Will I get a dedicated partner dashboard?",
-                  a: "Yes, approved partners gain access to a dedicated dashboard within the AXIVON portal to manage their partnership activities."
-                },
-                {
-                  q: "How does the application process work?",
-                  a: "You submit an application providing your details. The AXIVON team reviews it, may schedule a brief discussion, and if approved, your account will be activated."
-                },
-                {
-                  q: "Does submitting an application guarantee approval?",
-                  a: "No. All applications are reviewed by the AXIVON team to ensure a good fit, and approval is at AXIVON's discretion."
-                }
-              ].map((faq, i) => (
-                <details key={i} className="group border-b border-white/10 pb-4 [&_summary::-webkit-details-marker]:hidden">
-                  <summary className="flex cursor-pointer items-center justify-between py-4 text-lg font-heading font-semibold text-[#F3F5F7] hover:text-[#C2A878] transition-colors">
-                    {faq.q}
-                    <span className="transition duration-300 group-open:-rotate-180 text-[#7E8997]">
-                      <ChevronDown className="w-5 h-5" />
-                    </span>
-                  </summary>
-                  <div className="text-[#A7B0BC] leading-relaxed pb-4 pr-8 text-pretty">
-                    {faq.a}
-                  </div>
-                </details>
-              ))}
+      <section id="how-it-works" className="scroll-mt-16 bg-[#f4f1e9] text-[#232721]">
+        <div className={`${frame} grid gap-9 py-14 md:grid-cols-[0.8fr_1.2fr] md:gap-16 sm:py-20`}>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#68532c]">Getting started</p>
+            <h2 className={`${heading} mt-3`}>From application to dashboard</h2>
+            <p className="mt-5 max-w-sm leading-7 text-[#50564f]">Password setup, KYC with agreement acceptance, and payment are required for access. If you leave partway through, your next login opens the pending step.</p>
+          </div>
+          <ol aria-label="Partner onboarding steps">
+            {onboarding.map(([title, detail], i) => (
+              <li key={title} className="relative flex gap-4 pb-7 last:pb-0 after:absolute after:bottom-0 after:left-[17px] after:top-9 after:w-px after:bg-[#b9b9a6] last:after:hidden">
+                <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#26372c] font-mono text-sm text-white">{i + 1}</span>
+                <div><h3 className="pt-1 text-lg font-semibold">{title}</h3><p className="mt-1 leading-6 text-[#50564f]">{detail}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-            </div>
+      <section className={`${frame} py-14 sm:py-20`}>
+        <p className={label}>Finding a referral</p>
+        <h2 className={`${heading} mt-3`}>What does your client want to change?</h2>
+        <p className={`${body} mt-4 max-w-2xl`}>Use your own phone and email for outreach. Introduce yourself as an Axivon partner and ask permission before sharing someone’s details. Choose a service below for a question to ask.</p>
+        <div className="mt-8 grid items-start gap-x-10 md:grid-cols-2">
+          {services.map(([title, example]) => (
+            <details key={title} className="group border-b border-white/20">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold [&::-webkit-details-marker]:hidden">{title}<ChevronDown size={18} aria-hidden className="shrink-0 text-[#d7bb86] group-open:rotate-180" /></summary>
+              <p className={`${body} pb-5 pr-6`}>{example}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-white/10 bg-[#1d211e]">
+        <div className={`${frame} py-14 sm:py-20`}>
+          <p className={label}>The referral process</p>
+          <h2 className={`${heading} mb-9 mt-3`}>Who does what on a deal?</h2>
+          <ol className="grid gap-3 lg:grid-cols-4">
+            {dealSteps.map(([owner, title, detail], i) => (
+              <li key={title} className="relative rounded-xl border border-white/15 bg-[#171a17] p-5">
+                <div className="mb-4 flex items-center justify-between text-[#dfc498]"><span className="text-xs font-bold uppercase tracking-wide">{i + 1} / {owner}</span>{i < dealSteps.length - 1 && <ArrowRight aria-hidden size={17} className="rotate-90 lg:rotate-0" />}</div>
+                <h3 className="text-xl font-semibold">{title}</h3><p className="mt-3 text-sm leading-6 text-[#c6c8c8]">{detail}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6 flex items-center gap-3"><GitBranch aria-hidden size={20} className="text-[#d7bb86]" /><h3 className="text-lg font-semibold">Two payment milestones</h3></div>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="border-l-2 border-[#d7bb86] pl-4"><p className="font-semibold">First referred client signs → ₹499 refund</p><p className="mt-1 text-sm leading-6 text-[#c6c8c8]">The first signature qualifies your onboarding fee for refund, even if the advance is still pending.</p></div>
+            <div className="border-l-2 border-[#93baa1] pl-4"><p className="font-semibold">Client signs + 50% advance clears → 20% commission</p><p className="mt-1 text-sm leading-6 text-[#c6c8c8]">Commission is calculated on the full agreed project value.</p></div>
           </div>
         </div>
       </section>
+
+      <section className={`${frame} grid gap-10 py-14 sm:py-20 lg:grid-cols-2`}>
+        <div>
+          <p className={label}>Worked example</p>
+          <h2 className={`${heading} mt-3`}>A ₹1,00,000 project</h2>
+          <dl className="mt-6 divide-y divide-white/15 rounded-xl border border-white/15 px-5">
+            {[["Signed project value", "₹1,00,000"], ["Client’s 50% advance", "₹50,000"], ["Your 20% commission", "₹20,000"]].map(([name, value]) => (
+              <div key={name} className="flex items-baseline justify-between gap-4 py-4 last:text-[#e4c793]"><dt>{name}</dt><dd className="font-mono text-lg font-semibold">{value}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <div className="self-end">
+          <h3 className="text-2xl font-semibold">How to withdraw</h3>
+          <p className={`${body} mt-3`}>Save your own bank account or UPI details in your partner profile. Request any part of your available commission balance at any time. There is no minimum withdrawal.</p>
+          <p className={`${body} mt-3`}>Commission is credited within <strong className="text-white">48 hours of your withdrawal request</strong>. The ₹499 refund is separate and goes to the payment destination in your profile.</p>
+        </div>
+      </section>
+
+      <aside className="border-y border-white/10 bg-[#202420]">
+        <div className={`${frame} grid gap-6 py-9 md:grid-cols-[1.4fr_1fr]`}>
+          <div><h2 className="text-xl font-semibold">Questions before you join?</h2><p className={`${body} mt-2 max-w-xl`}>For a payment query, include the project or withdrawal reference and date. Keep passwords and OTPs private, and upload Aadhaar only through the KYC screen.</p></div>
+          <div className="flex flex-col items-start justify-center gap-3">
+            <a href={getEmailMailtoLink()} className="inline-flex items-center gap-3 underline underline-offset-4"><Mail size={17} aria-hidden />{CONTACT_CONFIG.email}</a>
+            <a href={getPhoneTelLink()} className="inline-flex items-center gap-3 underline underline-offset-4"><Phone size={17} aria-hidden />{CONTACT_CONFIG.phoneDisplay}</a>
+          </div>
+        </div>
+      </aside>
 
       {/* BP-0105 — APPLICATION FORM & POLICY LINKS */}
-      <section id="apply" className="py-16 sm:py-24 bg-[#121212] border-t border-white/10">
+      <section id="apply" className="scroll-mt-20 py-16 sm:py-24 bg-[#121212] border-t border-white/10">
         <div className="container mx-auto px-6 lg:px-12 max-w-4xl">
           <div className="mb-10">
             <p className="text-[#C2A878] font-mono font-semibold tracking-widest text-xs uppercase mb-3">
@@ -530,7 +161,7 @@ export default function BusinessPartnerPage() {
               Apply to Become an AXIVON Business Partner
             </h2>
             <p className="text-[#A7B0BC] text-sm leading-relaxed">
-              Submit your application below. Our partnerships team reviews every submission and activates approved accounts with full Partner Portal access.
+              Submit your application below. Our team reviews each application. If approved, you will receive temporary login details to start onboarding.
             </p>
           </div>
 

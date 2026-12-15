@@ -1,3 +1,4 @@
+import { CONTACT_CONFIG } from "@/config/contact";
 import { HIRING_PROCESS_STAGES, CANDIDATE_FAQS, WHY_WORK_PILLARS, CAREERS_PAGE_STATS } from "@/data/careers";
 import { getBackendBaseUrl } from "@/lib/api-url";
 import { handleContentFetchFallback } from "@/lib/content/fetch-guard";
@@ -26,7 +27,7 @@ const DEFAULT_SETTINGS = {
   ctaDescription:
     "We are always looking for driven engineers, designers, and innovators. Submit your profile for future openings or speculative roles.",
   ctaButtonText: "Send Speculative Application",
-  ctaEmail: "careers@axivontech.in",
+  ctaEmail: CONTACT_CONFIG.email,
   seoTitle: "Careers at Axivon Technologies | Engineering & AI Careers",
   seoDescription:
     "Explore engineering, AI/ML, and UI/UX opportunities at Axivon Technologies. Work on production software with mentorship and high-growth potential.",
@@ -153,7 +154,7 @@ export async function getCareersPageSettings(): Promise<any> {
     const { setting } = await res.json();
     if (setting === null) return DEFAULT_SETTINGS;
     if (!setting || typeof setting !== "object") throw new Error("Unexpected careers settings response");
-    return { ...DEFAULT_SETTINGS, ...setting };
+    return { ...DEFAULT_SETTINGS, ...setting, ctaEmail: CONTACT_CONFIG.email };
   } catch (error) {
     handleContentFetchFallback("careers-db:getCareersPageSettings", error);
   }

@@ -751,7 +751,7 @@ export function AccountProfileSettings({ portalTheme = "admin" }: AccountProfile
 
       {/* Modal / Inline Overlay for Email Change */}
       {showEmailModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="bg-[#151A21] border border-[#29313B] rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-[#1E2530] pb-3.5">
               <div className="flex items-center gap-2 text-sm font-bold text-[#F3F5F7]">
@@ -775,7 +775,7 @@ export function AccountProfileSettings({ portalTheme = "admin" }: AccountProfile
                 <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">New Email Address</label>
                 <input
                   type="email"
-                  placeholder="name@axivontech.in"
+                  placeholder="Enter email address"
                   value={newEmailInput}
                   onChange={(e) => {
                     setNewEmailInput(e.target.value);

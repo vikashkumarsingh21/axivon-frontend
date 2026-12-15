@@ -39,7 +39,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Services", href: "/admin/content/services", icon: Wrench },
   { label: "Careers", href: "/admin/careers", icon: GraduationCap },
   { label: "Contacts", href: "/admin/crm/leads", icon: Mail },
-  { label: "Blogs", href: "/admin/content/blog", icon: FileText },
+  { label: "Blogs", href: "/admin/blog", icon: FileText },
   { label: "Media", href: "/admin/content/media", icon: ImageIcon },
   { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   { label: "Testimonials", href: "/admin/reviews", icon: MessageSquareQuote },

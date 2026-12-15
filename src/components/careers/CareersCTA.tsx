@@ -1,3 +1,4 @@
+import { CONTACT_CONFIG } from "@/config/contact";
 import Link from "next/link";
 import { ArrowRight, Mail, Sparkles } from "lucide-react";
 
@@ -11,7 +12,7 @@ export default function CareersCTA({ settings }: CareersCTAProps = {}) {
     settings?.ctaDescription ||
     "If you're passionate about engineering modern software, designing intuitive products, or developing intelligent systems, we want to hear from you even if a specific vacancy isn't open.";
   const buttonText = settings?.ctaButtonText || "Submit an Application";
-  const email = settings?.ctaEmail || "careers@axivontech.in";
+  const email = CONTACT_CONFIG.email;
 
   return (
     <section className="py-16 sm:py-20 bg-[#0B0D10] border-b border-[#1E2530]">

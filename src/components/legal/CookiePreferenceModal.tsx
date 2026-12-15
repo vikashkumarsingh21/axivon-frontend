@@ -55,7 +55,7 @@ export default function CookiePreferenceModal({ isOpen, onClose }: CookiePrefere
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
       <div
         role="dialog"
         aria-modal="true"

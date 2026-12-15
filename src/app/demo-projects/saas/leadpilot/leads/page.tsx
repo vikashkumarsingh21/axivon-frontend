@@ -554,7 +554,7 @@ export default function LeadPilotLeadsPage() {
 
       {/* 5. Lead Details & Activity Timeline Drawer */}
       {selectedLead && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
           <div className="w-full max-w-md bg-white h-full shadow-2xl border-l border-[#E3E6E1] flex flex-col animate-in slide-in-from-right duration-200">
             {/* Drawer Header */}
             <div className="px-6 py-4 bg-[#F6F7F4] border-b border-[#E3E6E1] flex items-center justify-between">

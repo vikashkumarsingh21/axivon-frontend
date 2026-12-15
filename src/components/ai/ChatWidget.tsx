@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_CONFIG } from "@/config/contact";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 
 import { useEffect, useState, useRef, useCallback } from "react";
@@ -170,7 +171,7 @@ export default function ChatWidget() {
       const errorMsg: Message = {
         id: `err-${Date.now()}`,
         sender: "bot",
-        text: "I was momentarily unable to process this request. Please try again or feel free to contact our engineering team directly at **contact@axivontech.in**.",
+        text: `I was momentarily unable to process this request. Please try again or feel free to contact our engineering team directly at **${CONTACT_CONFIG.email}**.`,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         isError: true,
         canRetry: true,

@@ -309,7 +309,7 @@ export function CreatePartnerLoginModal({
   const isApproved = application.status === "APPROVED";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 animate-in fade-in duration-200">
       <div className="bg-[#141416] border border-white/10 rounded-2xl w-full max-w-xl p-5 sm:p-6 space-y-5 shadow-2xl relative max-h-[calc(100dvh-2rem)] overflow-y-auto">
         {/* Top Header */}
         <div className="flex items-start justify-between border-b border-white/10 pb-4">

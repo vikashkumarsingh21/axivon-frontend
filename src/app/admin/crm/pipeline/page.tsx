@@ -205,7 +205,7 @@ export default function PipelinePage() {
 
       {/* Loss Reason Modal */}
       {lossModalOpp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#111215] border border-white/[0.08] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
             <h2 className="text-lg font-bold text-white">Close Opportunity as Lost</h2>
             <p className="text-xs text-neutral-400">Please provide a mandatory loss reason for audit traceability ({lossModalOpp.opportunityCode}).</p>

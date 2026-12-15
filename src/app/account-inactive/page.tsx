@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_CONFIG } from "@/config/contact";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldAlert, LogOut, Mail, HelpCircle } from "lucide-react";
@@ -66,7 +67,7 @@ export default function AccountInactivePage() {
           </button>
           
           <a
-            href="mailto:support@axivon.dev"
+            href={`mailto:${CONTACT_CONFIG.email}`}
             className="inline-flex items-center justify-center gap-2 text-xs text-gray-400 hover:text-gray-200 transition-colors py-1"
           >
             <Mail className="w-3.5 h-3.5" />

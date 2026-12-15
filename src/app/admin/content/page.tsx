@@ -130,7 +130,7 @@ export default function ContentManagementHubPage() {
     {
       title: "Blog & Technical Articles",
       description: "Publish engineering articles, architecture blueprints, guides, and SEO metadata.",
-      href: "/admin/content/blog",
+      href: "/admin/blog",
       icon: BookOpen,
       stat: `${stats.articlesCount} Articles`,
       badgeColor: "text-[#34D399] bg-[#34D399]/10 border-[#34D399]/20",

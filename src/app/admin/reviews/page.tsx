@@ -535,7 +535,7 @@ export default function AdminReviewsPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
           <div className="bg-[#111215] border border-white/[0.07] rounded-xl p-6 max-w-sm w-full shadow-2xl">
             <h3 className="text-lg font-bold text-white mb-2">Delete Review?</h3>
             <p className="text-gray-400 text-sm mb-6">This action cannot be undone. This review will be permanently deleted from the database.</p>
@@ -559,7 +559,7 @@ export default function AdminReviewsPage() {
 
       {/* Review Detail & Edit Modal */}
       {isDetailModalOpen && selectedReview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
           <div className="bg-[#111215] border border-white/[0.07] rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="flex items-start justify-between mb-6">
               <div>

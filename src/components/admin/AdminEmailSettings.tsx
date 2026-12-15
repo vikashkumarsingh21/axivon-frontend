@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_CONFIG } from "@/config/contact";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   Mail,
@@ -163,7 +164,7 @@ export function AdminEmailSettings() {
           <div className="mt-4 pt-3 border-t border-[#1E2530] flex items-center justify-between text-xs">
             <span className="text-[#566171]">Sender Identity</span>
             <span className="font-mono text-[#A7B0BC] truncate max-w-[120px]">
-              {data?.config?.fromAddress || "axivontech.in@gmail.com"}
+              {data?.config?.fromAddress || CONTACT_CONFIG.email}
             </span>
           </div>
         </div>

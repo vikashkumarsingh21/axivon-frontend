@@ -326,7 +326,7 @@ export default function AdminLeavePage() {
 
       {/* Reject Modal */}
       {rejectModalItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <div className="bg-[#111215] border border-white/[0.07] rounded-2xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/[0.07]">
               <div className="flex items-center gap-2 text-rose-400">

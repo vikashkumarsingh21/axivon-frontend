@@ -107,7 +107,6 @@ export async function middleware(req: NextRequest) {
   // Protect /partner-portal and /business-partner/dashboard routes (keep public landing/apply/policy/activate open)
   const isPartnerPortalRoute = pathname.startsWith("/partner-portal") && !pathname.startsWith("/partner-portal/apply");
   const isBusinessPartnerRoute = pathname.startsWith("/business-partner/dashboard");
-  const isPartnerPortalApiRoute = pathname.startsWith("/api/partner-portal") && !pathname.startsWith("/api/partner-portal/apply");
 
   // Protect /client routes (except unauthenticated activation flow)
   const isClientRoute = pathname.startsWith("/client") && !pathname.startsWith("/client/activate");
@@ -154,7 +153,6 @@ export async function middleware(req: NextRequest) {
     isExecutiveApiRoute ||
     isManagerApiRoute ||
     isBrokerApiRoute ||
-    isPartnerPortalApiRoute ||
     isClientApiRoute ||
     isCrmApiRoute ||
     isAnalyticsApiRoute ||
@@ -410,8 +408,8 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(getRoleRedirectUrl(role));
       }
 
-      if ((isBrokerRoute || isBrokerApiRoute || isPartnerPortalRoute || isBusinessPartnerRoute || isPartnerPortalApiRoute) && !canAccessPartnerPortal(role)) {
-        if (isBrokerApiRoute || isPartnerPortalApiRoute) {
+      if ((isBrokerRoute || isBrokerApiRoute || isPartnerPortalRoute || isBusinessPartnerRoute) && !canAccessPartnerPortal(role)) {
+        if (isBrokerApiRoute) {
           return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
         return NextResponse.redirect(getRoleRedirectUrl(role));

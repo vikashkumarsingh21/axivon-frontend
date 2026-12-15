@@ -46,7 +46,7 @@ export default function EstateVistaComparisonModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 bg-black/75"
         />
 
         <m.div

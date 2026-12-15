@@ -264,7 +264,7 @@ export function BrokerPortalSidebar({
       {mobileOpen && (
         <div
           onClick={onMobileClose}
-          className="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 lg:hidden transition-opacity"
+          className="fixed inset-0 bg-black/70 z-40 lg:hidden transition-opacity"
           aria-hidden="true"
         />
       )}

@@ -41,6 +41,11 @@ export default function AboutContentEditor() {
             setContent({
               ...DEFAULT_ABOUT_CONTENT,
               ...json.setting.data,
+              contactInfo: {
+                ...DEFAULT_ABOUT_CONTENT.contactInfo,
+                ...json.setting.data.contactInfo,
+                email: DEFAULT_ABOUT_CONTENT.contactInfo.email,
+              },
             });
           }
         }
@@ -323,7 +328,7 @@ export default function AboutContentEditor() {
                 <input
                   type="email"
                   value={content.contactInfo.email}
-                  onChange={(e) => updateContact("email", e.target.value)}
+                  readOnly
                   className="w-full h-10 px-3.5 bg-[#0B0C0F] border border-white/[0.08] rounded-lg text-sm text-white focus:outline-none focus:border-white/20"
                 />
               </div>

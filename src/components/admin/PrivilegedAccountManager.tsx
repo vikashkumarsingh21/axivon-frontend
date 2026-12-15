@@ -374,7 +374,7 @@ export function PrivilegedAccountManager() {
           <div className="text-2xl font-bold text-white tracking-tight">
             {accounts.filter((a) => a.primaryRole === "ADMIN" && a.status === "ACTIVE").length} Active
           </div>
-          <p className="text-[11px] text-[#7E8997] mt-1 font-mono truncate">axivontech.in@gmail.com</p>
+          <p className="text-[11px] text-[#7E8997] mt-1 font-mono truncate">Active administrator accounts</p>
         </div>
       </div>
 
@@ -647,7 +647,7 @@ export function PrivilegedAccountManager() {
 
       {/* MODAL: STATUS TOGGLE (DEACTIVATE / REACTIVATE) */}
       {statusModalUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-150">
           <div className="bg-[#151A21] border border-[#29313B] rounded-2xl w-full max-w-lg p-6 space-y-5 shadow-2xl relative">
             <div className="flex items-center justify-between border-b border-[#29313B] pb-4">
               <div
@@ -770,7 +770,7 @@ export function PrivilegedAccountManager() {
 
       {/* MODAL 1: INITIATE EMAIL CHANGE */}
       {emailModalUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-150">
           <div className="bg-[#151A21] border border-[#29313B] rounded-2xl w-full max-w-lg p-6 space-y-5 shadow-2xl relative">
             <div className="flex items-center justify-between border-b border-[#29313B] pb-4">
               <div className="flex items-center gap-2.5 text-white text-sm font-semibold">
@@ -801,7 +801,7 @@ export function PrivilegedAccountManager() {
                 </label>
                 <input
                   type="email"
-                  placeholder="e.g. founder@axivontech.in"
+                  placeholder="Enter account email"
                   value={newEmailInput}
                   onChange={(e) => {
                     setNewEmailInput(e.target.value);
@@ -857,7 +857,7 @@ export function PrivilegedAccountManager() {
 
       {/* MODAL 2: INITIATE PASSWORD RESET */}
       {resetModalUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-150">
           <div className="bg-[#151A21] border border-[#29313B] rounded-2xl w-full max-w-lg p-6 space-y-5 shadow-2xl relative">
             <div className="flex items-center justify-between border-b border-[#29313B] pb-4">
               <div className="flex items-center gap-2.5 text-[#D6B779] text-sm font-bold">
@@ -937,7 +937,7 @@ export function PrivilegedAccountManager() {
 
       {/* MODAL 3: AUDIT LOG MODAL */}
       {auditModalUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-150">
           <div className="bg-[#151A21] border border-[#29313B] rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl relative max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-[#29313B] pb-4 shrink-0">
               <div className="flex items-center gap-2.5 text-emerald-400 text-sm font-bold">

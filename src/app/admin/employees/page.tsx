@@ -510,7 +510,7 @@ export default function EmployeesPage() {
       {/* ADD EMPLOYEE MODAL */}
       {/* ============================================================ */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
           <div className="bg-[#141414] border border-white/10 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
               <h2 className="text-lg font-bold text-white">Add New Employee</h2>
@@ -554,7 +554,7 @@ export default function EmployeesPage() {
                     required
                     value={addForm.email}
                     onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
-                    placeholder="e.g. rahul@axivon.dev"
+                    placeholder="Enter email address"
                     className="w-full bg-[#0B0C0F] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/20"
                   />
                 </div>
@@ -680,7 +680,7 @@ export default function EmployeesPage() {
       {/* EDIT EMPLOYEE MODAL */}
       {/* ============================================================ */}
       {editingEmployee && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
           <div className="bg-[#141414] border border-white/10 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
               <div>
@@ -845,7 +845,7 @@ export default function EmployeesPage() {
       {/* DELETE EMPLOYEE CONFIRMATION MODAL */}
       {/* ============================================================ */}
       {deletingEmployee && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
           <div className="bg-[#141414] border border-red-500/30 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-red-500/10">
               <div className="flex items-center gap-2">

@@ -173,7 +173,7 @@ export default function FoodieHubGallery() {
             role="dialog"
             aria-modal="true"
             aria-label={currentModalImage.title}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#24221F]/95 p-4 sm:p-6 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#24221F]/95 p-4 sm:p-6"
           >
             {/* Close Button */}
             <button

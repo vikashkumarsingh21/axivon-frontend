@@ -49,7 +49,7 @@ import {
 
 const CHART_COLORS = ["#F4F4F5", "#34D399", "#D97706", "#A1A1AA", "#71717A", "#22242A"];
 
-type DashboardTab = "ALL" | "SALES" | "DELIVERY" | "PARTNERS" | "FINANCE" | "SYSTEM";
+type DashboardTab = "ALL" | "SALES" | "DELIVERY" | "PARTNERS" | "FINANCE" | "RECONCILIATION" | "SYSTEM";
 
 export default function AdminAnalyticsDashboard() {
   const [activeTab, setActiveTab] = useState<DashboardTab>("ALL");
@@ -63,6 +63,7 @@ export default function AdminAnalyticsDashboard() {
   const [delivery, setDelivery] = useState<any>(null);
   const [partners, setPartners] = useState<any>(null);
   const [finance, setFinance] = useState<any>(null);
+  const [reconciliation, setReconciliation] = useState<any>(null);
   const [systemHealth, setSystemHealth] = useState<any>(null);
 
   const [loading, setLoading] = useState(true);
@@ -87,6 +88,7 @@ export default function AdminAnalyticsDashboard() {
         resPartners,
         resSystem,
         resFinance,
+        resReconciliation,
       ] = await Promise.allSettled([
         fetch(`/api/v1/analytics/overview?${queryParams}`, { credentials: "include" }).then((r) => r.ok ? r.json() : Promise.reject(r)),
         fetch(`/api/v1/analytics/sales?${queryParams}`, { credentials: "include" }).then((r) => r.ok ? r.json() : Promise.reject(r)),
@@ -94,6 +96,7 @@ export default function AdminAnalyticsDashboard() {
         fetch(`/api/v1/analytics/partners?${queryParams}`, { credentials: "include" }).then((r) => r.ok ? r.json() : Promise.reject(r)),
         fetch(`/api/v1/analytics/system?${queryParams}`, { credentials: "include" }).then((r) => r.ok ? r.json() : Promise.reject(r)),
         fetch(`/api/v1/analytics/finance?${queryParams}`, { credentials: "include" }).then((r) => r.ok ? r.json() : null),
+        fetch(`/api/v1/analytics/reconciliation?staleHours=24&limit=100`, { credentials: "include" }).then((r) => r.ok ? r.json() : null),
       ]);
 
       if (resOverview.status === "fulfilled" && resOverview.value?.data) {
@@ -113,6 +116,9 @@ export default function AdminAnalyticsDashboard() {
       }
       if (resFinance.status === "fulfilled" && resFinance.value?.data) {
         setFinance(resFinance.value.data);
+      }
+      if (resReconciliation.status === "fulfilled" && resReconciliation.value?.data) {
+        setReconciliation(resReconciliation.value.data);
       }
 
       // Check if critical core overview failed
@@ -279,6 +285,7 @@ export default function AdminAnalyticsDashboard() {
           { key: "DELIVERY", label: "Delivery & Projects", icon: Briefcase },
           { key: "PARTNERS", label: "Partner Program", icon: UserCheck },
           { key: "FINANCE", label: "Revenue & Finance", icon: DollarSign },
+          { key: "RECONCILIATION", label: "Payments Reconciliation", icon: ShieldCheck },
           { key: "SYSTEM", label: "Automation Health", icon: Zap },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -743,6 +750,112 @@ export default function AdminAnalyticsDashboard() {
                     </Link>
                   </div>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* ── Section 6B: Payments & Refunds Reconciliation (MOD-16, NFR-09) ── */}
+          {(activeTab === "ALL" || activeTab === "FINANCE" || activeTab === "RECONCILIATION") && (
+            <div className="bg-[#111215] border border-white/[0.07] rounded-xl overflow-hidden">
+              <div className="p-5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3 bg-[#0E0F12]">
+                <div>
+                  <h2 className="text-sm font-medium text-white flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-neutral-300" />
+                    Payments &amp; Refunds Reconciliation (Read-Only)
+                  </h2>
+                  <p className="text-xs text-neutral-400 mt-0.5">
+                    Correlates PaymentRequest, BrokerProfile onboarding fees, webhook/audit events, and refund state.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-neutral-300">
+                    Matched: <strong className="text-white">{reconciliation?.summary?.matchedCount ?? 0}</strong>
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300">
+                    Mismatches: <strong>{reconciliation?.summary?.mismatchCount ?? 0}</strong>
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-neutral-300">
+                    Stale Pending (&gt;{reconciliation?.staleHours ?? 24}h): <strong className="text-white">{reconciliation?.summary?.stalePendingCount ?? 0}</strong>
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-full overflow-x-auto">
+                <table className="w-full min-w-[780px] text-left text-xs text-neutral-300">
+                  <thead className="bg-[#18191D] text-white text-[11px] uppercase font-mono tracking-wider border-b border-white/[0.07]">
+                    <tr>
+                      <th className="px-5 py-3">Type / ID</th>
+                      <th className="px-5 py-3">Amount</th>
+                      <th className="px-5 py-3">DB Status / Refund</th>
+                      <th className="px-5 py-3">Gateway / Order Ref</th>
+                      <th className="px-5 py-3">Correlation ID</th>
+                      <th className="px-5 py-3">Flags</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.07]">
+                    {[
+                      ...(reconciliation?.paymentRequests || []),
+                      ...(reconciliation?.brokerOnboardingFees || []),
+                    ].length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-neutral-500">
+                          No payment or onboarding fee records found for reconciliation.
+                        </td>
+                      </tr>
+                    ) : (
+                      [
+                        ...(reconciliation?.paymentRequests || []),
+                        ...(reconciliation?.brokerOnboardingFees || []),
+                      ].map((row: any) => (
+                        <tr key={`${row.kind}-${row.id}`} className="hover:bg-white/[0.02] transition-colors">
+                          <td className="px-5 py-3.5">
+                            <div className="font-mono text-white font-medium">{row.id}</div>
+                            <div className="text-[11px] text-neutral-400">
+                              {row.kind === "BROKER_ONBOARDING_FEE"
+                                ? `Broker Fee · ${row.partnerEmail || row.userId}`
+                                : `${row.label || "Payment Request"} · ${row.paymentMode || "ONLINE"}`}
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5 font-mono text-white tabular-nums">
+                            {row.currency} {row.amount}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.04] border border-white/[0.08] text-neutral-200">
+                              {row.kind === "BROKER_ONBOARDING_FEE"
+                                ? `${row.paidAt ? "PAID" : "UNPAID"} / ${row.refundStatus}`
+                                : row.status}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 font-mono text-[11px] text-neutral-400">
+                            <div>{row.gatewayPaymentId || row.paymentId || "—"}</div>
+                            <div className="text-[10px] text-neutral-500">{row.orderId || row.invoiceNumber || "No order/invoice"}</div>
+                          </td>
+                          <td className="px-5 py-3.5 font-mono text-[11px] text-neutral-400">
+                            {row.correlationIds?.[0] || "—"}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            {!row.flags || row.flags.length === 0 ? (
+                              <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                MATCHED
+                              </span>
+                            ) : (
+                              <div className="flex flex-wrap gap-1">
+                                {row.flags.map((flag: string) => (
+                                  <span
+                                    key={flag}
+                                    className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/20"
+                                  >
+                                    {flag}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

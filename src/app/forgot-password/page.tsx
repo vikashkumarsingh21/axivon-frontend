@@ -108,7 +108,7 @@ export default function ForgotPasswordPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@axivontech.in"
+                    placeholder="Enter email address"
                     className="w-full h-11 pl-10 pr-4 rounded-lg bg-[#0B0C0F] border border-white/[0.08] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-white/30"
                     disabled={loading}
                   />

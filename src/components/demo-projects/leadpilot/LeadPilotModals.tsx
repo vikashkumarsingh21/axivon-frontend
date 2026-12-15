@@ -163,7 +163,7 @@ export default function LeadPilotModals({ type, onClose }: ModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
       <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#E3E6E1] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="px-6 py-4 bg-[#F6F7F4] border-b border-[#E3E6E1] flex items-center justify-between">

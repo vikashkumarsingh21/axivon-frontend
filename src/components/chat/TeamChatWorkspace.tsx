@@ -904,7 +904,7 @@ export function TeamChatWorkspace() {
 
       {/* ── New Group Modal ──────────────────────────────────────────────── */}
       {groupModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <div className="bg-[#111215] border border-white/[0.08] rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
               <h3 className="text-sm font-semibold text-[#F4F4F5]">Create Team Discussion Group</h3>

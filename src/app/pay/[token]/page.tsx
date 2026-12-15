@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_CONFIG } from "@/config/contact";
 import { useEffect, useState, use } from "react";
 import { getClientApiUrl } from "@/lib/public-api-cache";
 import {
@@ -296,7 +297,7 @@ export default function BrandedPaymentPortalPage({
           <h1 className="text-xl font-bold text-white">Payment Link Unavailable</h1>
           <p className="text-sm text-[#7E8997]">{error || "This payment request link does not exist."}</p>
           <p className="text-xs text-[#525E6F]">
-            Contact Axivon Finance at <a href="mailto:billing@axivontech.in" className="text-[#e8a064] underline">billing@axivontech.in</a>.
+            Contact Axivon Finance at <a href={`mailto:${CONTACT_CONFIG.email}`} className="text-[#e8a064] underline">{CONTACT_CONFIG.email}</a>.
           </p>
         </div>
       </div>
@@ -350,7 +351,7 @@ export default function BrandedPaymentPortalPage({
 
             <div className="pt-2">
               <a
-                href="mailto:billing@axivontech.in?subject=Requesting%20New%20Payment%20Link"
+                href={`mailto:${CONTACT_CONFIG.email}?subject=Requesting%20New%20Payment%20Link`}
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#e8a064] text-zinc-950 hover:bg-[#d69055] transition-colors"
               >
                 <Mail className="w-4 h-4" />
@@ -659,7 +660,7 @@ export default function BrandedPaymentPortalPage({
         <div className="text-center space-y-1 text-xs text-[#525E6F] pt-4">
           <p>© {new Date().getFullYear()} Axivon Technologies Pvt. Ltd. • All Rights Reserved</p>
           <p>
-            Need assistance or wire instructions? Contact <a href="mailto:billing@axivontech.in" className="text-[#7E8997] underline">billing@axivontech.in</a>.
+            Need assistance or wire instructions? Contact <a href={`mailto:${CONTACT_CONFIG.email}`} className="text-[#7E8997] underline">{CONTACT_CONFIG.email}</a>.
           </p>
         </div>
       </div>

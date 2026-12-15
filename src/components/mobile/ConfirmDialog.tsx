@@ -44,7 +44,7 @@ export function ConfirmDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-900/60 transition-opacity"
         onClick={!isLoading ? onCancel : undefined}
         aria-hidden="true"
       />

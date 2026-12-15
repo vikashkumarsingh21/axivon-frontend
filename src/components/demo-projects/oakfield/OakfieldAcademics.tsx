@@ -230,7 +230,7 @@ export default function OakfieldAcademics() {
 
       {/* Curriculum Modal */}
       {syllabusModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-2xl rounded-2xl border border-[#c8a24d]/40 bg-[#faf8f4] p-6 sm:p-8 shadow-2xl text-[#18231d]">
             <div className="flex items-center justify-between border-b border-[#e2d9c8] pb-4 mb-4">
               <div>

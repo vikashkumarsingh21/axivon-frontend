@@ -109,7 +109,7 @@ export default function LeadPilotActivitiesPage() {
 
       {/* Manual Activity Log Modal */}
       {newLogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
           <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl border border-[#E3E6E1]">
             <h3 className="text-sm font-bold text-[#252925] mb-3">Log Team Activity</h3>
             <form onSubmit={handleLogSubmit} className="space-y-3.5 text-xs">

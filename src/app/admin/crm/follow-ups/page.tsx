@@ -200,7 +200,7 @@ export default function FollowUpsPage() {
 
       {/* Completion Notes Modal */}
       {completeModalId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#111215] border border-white/[0.08] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
             <h2 className="text-lg font-bold text-white">Mark Follow-Up Completed</h2>
             <form onSubmit={handleCompleteSubmit} className="space-y-4">

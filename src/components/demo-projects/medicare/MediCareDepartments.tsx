@@ -352,7 +352,7 @@ export default function MediCareDepartments() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="dept-modal-title"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#263746]/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#263746]/60"
             onClick={() => setSelectedDept(null)}
           >
             <m.div

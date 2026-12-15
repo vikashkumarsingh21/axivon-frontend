@@ -504,7 +504,7 @@ export default function AdminCommissions() {
 
       {/* Settle Commission / Enter UTR Modal */}
       {settlingCommission && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <div className="bg-[#141414] border border-white/10 rounded-2xl w-full max-w-md p-6 space-y-5 shadow-2xl relative">
             <button
               onClick={() => setSettlingCommission(null)}
@@ -597,7 +597,7 @@ export default function AdminCommissions() {
 
       {/* Reject Payout Request Modal */}
       {rejectingCommission && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <div className="bg-[#141414] border border-white/10 rounded-2xl w-full max-w-md p-6 space-y-5 shadow-2xl relative">
             <button
               onClick={() => setRejectingCommission(null)}

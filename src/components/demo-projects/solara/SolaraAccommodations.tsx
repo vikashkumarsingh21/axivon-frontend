@@ -207,7 +207,7 @@ export default function SolaraAccommodations({ onSelectVilla }: AccommodationsPr
 
       {/* Villa Modal Details */}
       {activeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-[#b57a42]/40 bg-[#faf8f5] p-6 sm:p-8 shadow-2xl text-[#1b1916]">
             <div className="flex items-center justify-between border-b border-[#dfd7cc] pb-4 mb-4">
               <div>

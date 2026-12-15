@@ -72,7 +72,7 @@ export function ProjectPresentationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#09090B]/85 backdrop-blur-md overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#09090B]/85 overflow-y-auto">
       <div className="relative w-full max-w-5xl bg-[#111215] rounded-2xl shadow-2xl border border-white/[0.07] overflow-hidden my-auto sm:my-8 text-white max-h-[90dvh] flex flex-col">
         {/* Top Header Banner */}
         <div className="bg-[#111215] px-6 py-5 text-white flex items-center justify-between border-b border-white/[0.07] relative overflow-hidden shrink-0">

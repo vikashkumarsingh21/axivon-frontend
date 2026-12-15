@@ -574,7 +574,7 @@ export default function TasksPage() {
 
       {/* Task Details & Comments Modal Drawer */}
       {activeTask && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-[#111215] border border-[white/[0.07]] rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             {/* Modal Header */}
             <div className="p-5 border-b border-[white/[0.07]] bg-[#0E0F12] flex items-start justify-between gap-4">

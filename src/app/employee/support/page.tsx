@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_CONFIG } from "@/config/contact";
 import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -670,7 +671,7 @@ export default function SupportPage() {
               </div>
               <h3 className="text-sm font-semibold text-[#F4F4F5]">HR & People Operations</h3>
               <p className="text-xs text-[#71717A]">Policy, onboarding, and workplace queries</p>
-              <div className="text-xs font-mono text-[#34D399] pt-1">hr@axivontech.in</div>
+              <div className="text-xs font-mono text-[#34D399] pt-1">{CONTACT_CONFIG.email}</div>
             </div>
 
             <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
@@ -679,7 +680,7 @@ export default function SupportPage() {
               </div>
               <h3 className="text-sm font-semibold text-[#F4F4F5]">IT & Technical Desk</h3>
               <p className="text-xs text-[#71717A]">VPN, email accounts, repository & laptop</p>
-              <div className="text-xs font-mono text-[#A1A1AA] pt-1">it-support@axivontech.in</div>
+              <div className="text-xs font-mono text-[#A1A1AA] pt-1">{CONTACT_CONFIG.email}</div>
             </div>
 
             <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
@@ -688,7 +689,7 @@ export default function SupportPage() {
               </div>
               <h3 className="text-sm font-semibold text-[#F4F4F5]">Payroll & Finance</h3>
               <p className="text-xs text-[#71717A]">Salaries, tax receipts, and expense claims</p>
-              <div className="text-xs font-mono text-[#D97706] pt-1">finance@axivontech.in</div>
+              <div className="text-xs font-mono text-[#D97706] pt-1">{CONTACT_CONFIG.email}</div>
             </div>
 
             <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">

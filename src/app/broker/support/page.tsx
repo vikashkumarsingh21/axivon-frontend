@@ -410,7 +410,7 @@ export default function BrokerSupportPage() {
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-center justify-center min-h-screen px-4">
             <div
-              className="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
+              className="fixed inset-0 bg-black/70 transition-opacity"
               onClick={() => setIsNewModalOpen(false)}
             />
 

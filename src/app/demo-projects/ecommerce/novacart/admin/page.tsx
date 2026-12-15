@@ -936,7 +936,7 @@ export default function NovaCartAdminPage() {
 
       {/* ── MODAL 1: ORDER DETAILS ── */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-[#DCDDD5] max-w-xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DCDDD5] pb-4">
               <div>
@@ -1037,7 +1037,7 @@ export default function NovaCartAdminPage() {
 
       {/* ── MODAL 2: ADD / EDIT PRODUCT ── */}
       {(isCreatingProduct || editingProduct) && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-[#DCDDD5] max-w-lg w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DCDDD5] pb-4">
               <h3 className="text-base font-bold text-[#1C1D1A]">
@@ -1185,7 +1185,7 @@ export default function NovaCartAdminPage() {
 
       {/* ── MODAL 3: DELETE PRODUCT CONFIRMATION ── */}
       {productToDelete && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-[#DCDDD5] max-w-sm w-full p-6 shadow-xl text-center text-xs">
             <div className="h-12 w-12 rounded-full bg-red-100 text-red-700 flex items-center justify-center mx-auto mb-3">
               <Trash2 className="h-6 w-6" />
@@ -1216,7 +1216,7 @@ export default function NovaCartAdminPage() {
 
       {/* ── MODAL 4: RESET STORE CONFIRMATION ── */}
       {showResetConfirm && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-[#DCDDD5] max-w-sm w-full p-6 shadow-xl text-center text-xs">
             <div className="h-12 w-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-3">
               <RotateCcw className="h-6 w-6" />

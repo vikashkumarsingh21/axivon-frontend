@@ -564,7 +564,7 @@ export default function AdminDepartmentsPage() {
 
       {/* ── Modal 1: Create Department ───────────────────────────────────── */}
       {showCreateDeptModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <div className="bg-[#151A21] border border-[#29313B] rounded-2xl w-full max-w-md p-6 space-y-5 shadow-xl">
             <div className="flex items-center justify-between border-b border-[#29313B] pb-3">
               <h2 className="text-base font-bold text-[#F3F5F7] flex items-center gap-2">
@@ -647,7 +647,7 @@ export default function AdminDepartmentsPage() {
 
       {/* ── Modal 2: Create Department Manager Account ──────────────────── */}
       {showCreateManagerModal && selectedDept && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <div className="bg-[#151A21] border border-[#29313B] rounded-2xl w-full max-w-lg p-6 space-y-5 shadow-xl">
             <div className="flex items-center justify-between border-b border-[#29313B] pb-3">
               <div>
@@ -695,7 +695,7 @@ export default function AdminDepartmentsPage() {
                   required
                   value={createManagerForm.email}
                   onChange={(e) => setCreateManagerForm({ ...createManagerForm, email: e.target.value })}
-                  placeholder="e.g. rachel.adams@axivon.dev"
+                  placeholder="Enter email address"
                   className="w-full bg-[#10151B] border border-[#29313B] rounded-xl px-3.5 py-2.5 text-[#F3F5F7] placeholder-[#566171] focus:outline-hidden focus:border-white/20"
                 />
               </div>
@@ -760,7 +760,7 @@ export default function AdminDepartmentsPage() {
 
       {/* ── Modal 3: Edit Department Details ─────────────────────────────── */}
       {showEditDeptModal && selectedDept && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <div className="bg-[#151A21] border border-[#29313B] rounded-2xl w-full max-w-md p-6 space-y-5 shadow-xl">
             <div className="flex items-center justify-between border-b border-[#29313B] pb-3">
               <h2 className="text-base font-bold text-[#F3F5F7] flex items-center gap-2">

@@ -67,7 +67,7 @@ export function MobileMoreSheet({
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-200"
+        className="fixed inset-0 bg-slate-900/60 transition-opacity duration-200"
         onClick={onClose}
         aria-hidden="true"
       />

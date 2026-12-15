@@ -56,7 +56,7 @@ export default function LeadPilotSidebar({ mobileOpen, onCloseMobile }: SidebarP
       {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden transition-opacity"
           onClick={onCloseMobile}
           aria-hidden="true"
         />

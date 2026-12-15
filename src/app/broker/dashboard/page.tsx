@@ -749,7 +749,7 @@ export default function BrokerDashboardPage() {
 
       {/* Share Templates Modal */}
       {showShareModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
           <div className="rounded-xl border border-[#22262D] bg-[#111317] p-6 max-w-lg w-full space-y-4 shadow-2xl animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-[#1E232B] pb-3">
               <h3 className="text-sm font-semibold text-[#E6E8EB]">Shareable Referral Invitations</h3>

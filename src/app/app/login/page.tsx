@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_CONFIG } from "@/config/contact";
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -76,7 +77,7 @@ export default function AppLoginPage() {
         setError("Session expired. Please sign in again.");
       }
       if (isSuspended) {
-        setError("Your account is currently inactive or suspended. Please contact administrator (admin@axivontech.in).");
+        setError(`Your account is currently inactive or suspended. Please contact administrator (${CONTACT_CONFIG.email}).`);
       }
       if (resetSuccess) {
         toast.success("Password reset successfully. Please sign in with your new password.");
@@ -265,7 +266,7 @@ export default function AppLoginPage() {
                     setEmail(e.target.value);
                     if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
                   }}
-                  placeholder="name@axivontech.in"
+                  placeholder="Enter email address"
                   className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border ${
                     fieldErrors.email
                       ? "border-red-400 focus:border-red-500 focus:ring-red-100"

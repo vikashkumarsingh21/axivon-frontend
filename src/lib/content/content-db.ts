@@ -1,3 +1,4 @@
+import { CONTACT_CONFIG } from "@/config/contact";
 import { COMPANY_STATS } from "@/data/company-stats";
 import { servicesData, getServiceBySlug as getStaticServiceBySlug, ServiceData } from "@/data/services";
 export type { ServiceData };
@@ -282,7 +283,7 @@ export const DEFAULT_ABOUT_CONTENT: AboutPageContent = {
     city: "Lalganj",
     state: "Bihar",
     country: "India",
-    email: "contact@axivontech.in",
+    email: CONTACT_CONFIG.email,
     phone: "+91 91572 26367",
     businessHours: "Monday – Saturday: 09:00 AM – 06:00 PM IST",
     socialLinks: {
@@ -296,7 +297,7 @@ export const DEFAULT_ABOUT_CONTENT: AboutPageContent = {
 export const DEFAULT_COMPANY_INFO: CompanyInfo = {
   name: "Axivon Technologies",
   tagline: "Engineering Tomorrow's Infrastructure",
-  email: "contact@axivontech.in",
+  email: CONTACT_CONFIG.email,
   phone: "+91 91572 26367",
   address: "0258, Repura Main Highway, Repura, Lalganj, District Vaishali, Bihar – 844121, India",
   websiteUrl: "https://axivontech.in",

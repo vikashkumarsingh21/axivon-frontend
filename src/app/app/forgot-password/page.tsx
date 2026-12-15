@@ -121,7 +121,7 @@ export default function MobileForgotPasswordPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@axivontech.in"
+                    placeholder="Enter email address"
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-3 focus:ring-teal-100 text-sm text-slate-900 placeholder-slate-400 transition-all"
                     required
                     disabled={loading}

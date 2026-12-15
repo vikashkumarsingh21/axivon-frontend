@@ -118,7 +118,7 @@ export default function GlobalSearchModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 bg-black/75 backdrop-blur-xs px-4">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 bg-black/75 px-4">
       <div
         className={`w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 ${
           isMatte

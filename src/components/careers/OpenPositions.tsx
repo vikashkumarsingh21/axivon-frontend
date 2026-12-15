@@ -310,7 +310,7 @@ export default function OpenPositions({ initialJobs }: OpenPositionsProps = {}) 
       {/* Role Details Modal */}
       {activeJobModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-job-title"

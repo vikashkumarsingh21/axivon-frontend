@@ -1138,7 +1138,7 @@ export default function AdminAttendancePage() {
       {/* EMPLOYEE FULL ATTENDANCE HISTORY MODAL */}
       {/* ============================================================ */}
       {selectedEmployee && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
           <div className="bg-[#111111] border border-white/10 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#161a23]">
@@ -1273,7 +1273,7 @@ export default function AdminAttendancePage() {
 
       {/* Direct Fix Modal for MISSED_CHECKOUT */}
       {fixModalRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
           <div className="bg-[#111111] border border-white/10 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
             <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#161a23]">
               <div className="flex items-center gap-2">

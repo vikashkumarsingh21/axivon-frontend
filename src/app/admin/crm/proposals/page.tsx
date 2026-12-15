@@ -162,7 +162,7 @@ export default function ProposalsPage() {
 
       {/* Add Modal */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#111215] border border-white/[0.08] rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center pb-2 border-b border-white/[0.07]">
               <h2 className="text-lg font-bold text-white">Create New Proposal</h2>

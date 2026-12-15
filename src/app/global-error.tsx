@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, RotateCcw, Home } from "lucide-react";
+import { reportFrontendError } from "@/lib/observability/error-reporter";
 
 export default function GlobalError({
   error,
@@ -12,7 +13,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("[GlobalError] Unhandled root-level error:", error);
+    reportFrontendError(error, { digest: error.digest, boundary: "global-error" });
   }, [error]);
 
   return (

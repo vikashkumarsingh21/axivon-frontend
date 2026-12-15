@@ -1,5 +1,6 @@
-﻿"use client";
+"use client";
 
+import { CONTACT_CONFIG } from "@/config/contact";
 import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -41,7 +42,7 @@ export default function AdminCareersSettingsPage() {
     ctaHeading: "",
     ctaDescription: "",
     ctaButtonText: "",
-    ctaEmail: "",
+    ctaEmail: CONTACT_CONFIG.email,
     seoTitle: "",
     seoDescription: "",
   });
@@ -80,7 +81,7 @@ export default function AdminCareersSettingsPage() {
           ctaHeading: s.ctaHeading || "",
           ctaDescription: s.ctaDescription || "",
           ctaButtonText: s.ctaButtonText || "",
-          ctaEmail: s.ctaEmail || "careers@axivontech.in",
+          ctaEmail: CONTACT_CONFIG.email,
           seoTitle: s.seoTitle || "",
           seoDescription: s.seoDescription || "",
         });
@@ -638,7 +639,7 @@ export default function AdminCareersSettingsPage() {
                 <input
                   type="email"
                   value={form.ctaEmail}
-                  onChange={(e) => setForm({ ...form, ctaEmail: e.target.value })}
+                  readOnly
                   className="w-full px-3 py-2 bg-[#0B0C0F] border border-white/[0.07] rounded-xl text-xs text-white focus:outline-none focus:border-white/20"
                 />
               </div>
@@ -693,7 +694,7 @@ export default function AdminCareersSettingsPage() {
       {/* CONFIRMATION MODAL BEFORE DISABLING CAREERS */}
       {showDisableModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >

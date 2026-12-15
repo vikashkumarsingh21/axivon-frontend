@@ -407,7 +407,7 @@ function AdminProjectsPageContent() {
 
       {/* Create / Edit Project Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#111215] border border-white/[0.08] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]">
               <h2 className="text-lg font-bold text-white">
@@ -497,7 +497,7 @@ function AdminProjectsPageContent() {
 
       {/* Delete Confirmation Modal */}
       {deletingProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[#111215] border border-white/[0.08] rounded-2xl w-full max-w-sm p-6 space-y-4">
             <h3 className="text-base font-bold text-white">Delete Project</h3>
             <p className="text-xs text-neutral-400">
