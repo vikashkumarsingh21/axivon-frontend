@@ -46,6 +46,13 @@ async function verifyRequestSession(req: NextRequest) {
 export async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
 
+  // Local Next.js can serve ignored files from public/. The vault is the only download route.
+  let decoded = pathname;
+  try { decoded = decodeURIComponent(pathname); } catch { return new NextResponse(null, { status: 400 }); }
+  if (/^\/uploads\/(?:test-)?contracts(?:\/|$)/i.test(decoded)) {
+    return new NextResponse(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  }
+
   // Fast-reject vulnerability scanners (/.env, /www/.env, /wp-admin, *.php, etc.)
   // before running any headers/auth/SSR logic so Cloudflare Worker CPU stays near 0ms.
   if (isScannerOrBlockedPath(pathname)) {
@@ -467,6 +474,8 @@ export const config = {
      *    by appending static file extensions (e.g. .js, .png, .css)
      */
     "/api/:path*",
+    "/uploads/contracts/:path*",
+    "/uploads/test-contracts/:path*",
 
     /*
      * 2. Match all other request paths except:
