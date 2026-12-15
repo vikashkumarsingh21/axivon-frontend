@@ -726,7 +726,7 @@ export default function LoginPage() {
         <footer
           className={`relative z-10 px-5 sm:px-8 lg:px-10 xl:px-14 pt-3.5 lg:py-4 ${
             isAppMode ? "pb-4" : "pb-20 lg:pb-4"
-          } border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-neutral-500 shrink-0`}
+          } border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-neutral-400 shrink-0`}
         >
           {isAppMode ? (
             <div className="flex items-center gap-3">

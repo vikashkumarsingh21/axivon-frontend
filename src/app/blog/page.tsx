@@ -86,8 +86,8 @@ export default async function BlogPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#09090B] text-white">
+    <div className="min-h-screen bg-[#09090B] text-white">
       <PublicBlogIndexClient initialPosts={posts} />
-    </main>
+    </div>
   );
 }

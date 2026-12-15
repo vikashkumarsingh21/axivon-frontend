@@ -211,6 +211,7 @@ export default function AdminAnalyticsDashboard() {
           <div className="flex items-center gap-1.5 bg-[#111215] border border-white/[0.08] rounded-xl px-2.5 py-1.5">
             <Calendar className="w-4 h-4 text-neutral-400" />
             <select
+              aria-label="Select reporting date range"
               value={preset}
               onChange={(e) => {
                 const val = e.target.value;

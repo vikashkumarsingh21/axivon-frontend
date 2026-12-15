@@ -263,7 +263,7 @@ export function InternWorkspace({
   };
 
   return (
-    <main className={styles.shell}>
+    <div className={styles.shell}>
       <aside className={styles.sidebar}>
         <div>
           <strong className={styles.brandTitle}>Axivon Technologies</strong>
@@ -1048,6 +1048,6 @@ export function InternWorkspace({
           )}
         </article>
       </div>
-    </main>
+    </div>
   );
 }

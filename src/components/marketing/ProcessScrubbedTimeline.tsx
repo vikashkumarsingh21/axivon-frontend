@@ -137,7 +137,7 @@ export function ProcessScrubbedTimeline() {
               <span className="font-mono text-4xl font-extrabold text-studio-accent">
                 {String(activeStep).padStart(2, "0")}
               </span>
-              <span className="font-mono text-xl font-bold text-neutral-600">/ 06</span>
+              <span className="font-mono text-xl font-bold text-neutral-400">/ 06</span>
             </div>
 
             <p className="mt-2 text-base font-bold text-studio-ink transition-colors">

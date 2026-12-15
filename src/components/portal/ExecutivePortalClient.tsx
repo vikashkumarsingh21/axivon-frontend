@@ -78,11 +78,11 @@ export function ExecutivePortalClient({
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
           searchPlaceholder="Search executive metrics, reports, audit logs (Ctrl+K)..."
         />
-        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
           <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 min-w-0">
             {children}
           </div>
-        </main>
+        </div>
       </div>
       <PortalAIAssistant portalRole={userRole} />
     </div>

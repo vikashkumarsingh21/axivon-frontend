@@ -91,10 +91,11 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
 
   if (isChecking || !onboardingGate) {
     return (
-      <main className="min-h-screen grid place-content-center gap-4 bg-stone-50 text-stone-900">
+      <div className="min-h-screen grid place-content-center gap-4 bg-stone-50 text-stone-900">
+        <h1 className="sr-only">Partner Portal</h1>
         <p role="status">{isChecking ? "Checking partner account…" : "Your partner status could not be loaded."}</p>
         {!isChecking && <button type="button" onClick={() => { setIsChecking(true); void checkProfile(); }}>Retry</button>}
-      </main>
+      </div>
     );
   }
 
@@ -152,11 +153,11 @@ export default function BrokerLayout({ children }: { children: React.ReactNode }
         />
 
         {/* Content Viewport with mobile bottom bar offset */}
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 pb-24 lg:pb-8">
+        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 pb-24 lg:pb-8">
           <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
             {children}
           </div>
-        </main>
+        </div>
       </div>
 
       {/* Mobile Bottom Navigation (lg:hidden) */}

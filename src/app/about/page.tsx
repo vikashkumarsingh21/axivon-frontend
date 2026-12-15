@@ -43,7 +43,7 @@ export default async function AboutPage() {
   const milestones = content.milestones && content.milestones.length > 0 ? content.milestones : DEFAULT_ABOUT_CONTENT.milestones;
 
   return (
-    <main className="bg-[#0a0a0a] text-white selection:bg-[#e8a064] selection:text-[#0a0a0a] min-h-screen font-sans">
+    <div className="bg-[#0a0a0a] text-white selection:bg-[#e8a064] selection:text-[#0a0a0a] min-h-screen font-sans">
       
       {/* 01 — ABOUT HERO */}
       <section className="relative w-full h-[90vh] min-h-[600px] flex items-center pt-24 overflow-hidden border-b border-white/[0.05]">
@@ -207,7 +207,7 @@ export default async function AboutPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
             <div className="lg:col-span-1">
-              <h4 className="text-sm uppercase tracking-widest text-gray-500 font-semibold mb-6">Technology Stack</h4>
+              <h4 className="text-sm uppercase tracking-widest text-neutral-400 font-semibold mb-6">Technology Stack</h4>
             </div>
             <div className="lg:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-8">
               <div className="space-y-3">
@@ -332,7 +332,7 @@ export default async function AboutPage() {
                     <strong className="text-gray-300 font-medium">Focus:</strong> {founder.bio || "Strategic Direction, Software Architecture & AI Innovation"}
                   </p>
                   {founder.quote && (
-                    <p className="italic text-gray-500 border-l-2 border-[#e8a064]/30 pl-4 py-1">
+                    <p className="italic text-neutral-400 border-l-2 border-[#e8a064]/30 pl-4 py-1">
                       "{founder.quote}"
                     </p>
                   )}
@@ -357,7 +357,7 @@ export default async function AboutPage() {
                   <p>
                     <strong className="text-gray-300 font-medium">Focus:</strong> Operational Excellence, Client Experience & Business Growth
                   </p>
-                  <p className="italic text-gray-500 border-l-2 border-[#e8a064]/30 pl-4 py-1">
+                  <p className="italic text-neutral-400 border-l-2 border-[#e8a064]/30 pl-4 py-1">
                     "Ensuring every client engagement achieves real business results and flawless execution."
                   </p>
                 </div>
@@ -384,7 +384,7 @@ export default async function AboutPage() {
               <ScrollReveal key={idx} delay={getStaggerDelay(idx, 0.06, 0.2)} className="bg-[#0e0e0e] p-8">
                 <span className="text-[#e8a064] font-mono text-xl mb-4 block">{m.year}</span>
                 <h4 className="text-lg font-medium text-white mb-3">{m.title}</h4>
-                <p className="text-gray-500 text-sm font-light leading-relaxed">{m.description}</p>
+                <p className="text-neutral-400 text-sm font-light leading-relaxed">{m.description}</p>
               </ScrollReveal>
             ))}
           </div>
@@ -405,7 +405,7 @@ export default async function AboutPage() {
               <details className="group border-b border-white/10 pb-4 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer items-center justify-between py-4 text-lg font-medium text-white">
                   What types of businesses do you work with?
-                  <span className="transition duration-300 group-open:-rotate-180 text-gray-500">
+                  <span className="transition duration-300 group-open:-rotate-180 text-neutral-400">
                     <ChevronDown className="w-5 h-5" />
                   </span>
                 </summary>
@@ -417,7 +417,7 @@ export default async function AboutPage() {
               <details className="group border-b border-white/10 pb-4 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer items-center justify-between py-4 text-lg font-medium text-white">
                   Do you build custom software?
-                  <span className="transition duration-300 group-open:-rotate-180 text-gray-500">
+                  <span className="transition duration-300 group-open:-rotate-180 text-neutral-400">
                     <ChevronDown className="w-5 h-5" />
                   </span>
                 </summary>
@@ -429,7 +429,7 @@ export default async function AboutPage() {
               <details className="group border-b border-white/10 pb-4 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer items-center justify-between py-4 text-lg font-medium text-white">
                   How does a typical project start?
-                  <span className="transition duration-300 group-open:-rotate-180 text-gray-500">
+                  <span className="transition duration-300 group-open:-rotate-180 text-neutral-400">
                     <ChevronDown className="w-5 h-5" />
                   </span>
                 </summary>
@@ -458,7 +458,7 @@ export default async function AboutPage() {
         </ScrollReveal>
       </section>
 
-    </main>
+    </div>
   );
 }
 

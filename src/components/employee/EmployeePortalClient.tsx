@@ -196,7 +196,7 @@ export function EmployeePortalClient({
           breadcrumbs={breadcrumbs}
           variant="matte"
         />
-        <main
+        <div
           className={`flex-1 bg-[#09090B] min-w-0 ${
             pathname?.includes("/chat")
               ? "overflow-hidden px-4 sm:px-6 lg:px-8 py-3 flex flex-col"
@@ -213,7 +213,7 @@ export function EmployeePortalClient({
             {completionBanner}
             {children}
           </div>
-        </main>
+        </div>
       </div>
       <PortalAIAssistant portalRole="EMPLOYEE" />
     </div>

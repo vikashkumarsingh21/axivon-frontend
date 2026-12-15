@@ -281,7 +281,8 @@ export function PortalHeader({
               className={`flex items-center gap-2.5 p-1 rounded-xl transition-colors text-left touch-manipulation active:scale-95 min-h-[40px] cursor-pointer ${
                 isMatte ? "hover:bg-[#18191D]" : "hover:bg-[#202833]"
               }`}
-              aria-label="User profile menu"
+              title="User profile menu"
+              aria-expanded={userMenuOpen}
             >
               <div
                 className={`w-8 h-8 rounded-full font-semibold text-xs flex items-center justify-center shrink-0 ${

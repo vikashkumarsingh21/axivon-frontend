@@ -95,6 +95,7 @@ async function run() {
       env: {
         ...process.env,
         BACKEND_URL: `http://127.0.0.1:${BACKEND_PORT}`,
+        NEXT_PUBLIC_API_BASE_URL: `http://127.0.0.1:${BACKEND_PORT}`,
         NEXT_PUBLIC_API_URL: `http://127.0.0.1:${BACKEND_PORT}`,
         ALLOW_CONTENT_FALLBACK_IN_BUILD: "true",
       },
@@ -206,6 +207,7 @@ async function run() {
               impact: v.impact,
               help: v.help,
               nodes: v.nodes.length,
+              sampleTargets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
             })),
             overflowX: metrics.overflowX,
             modalBackdropsWithBlur: metrics.modalBackdropsWithBlur,

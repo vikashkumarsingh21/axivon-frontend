@@ -80,7 +80,7 @@ export default function ServiceExplorer() {
                 <Link
                   href={`/services/${service.slug}`}
                   className="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-white transition-all duration-300 group-hover:text-studio-accent min-h-[44px] whitespace-nowrap"
-                  aria-label={`Learn more about ${service.title}`}
+                  aria-label={`View Details for ${service.title}`}
                 >
                   View Details
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />

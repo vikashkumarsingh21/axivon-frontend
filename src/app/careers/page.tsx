@@ -89,7 +89,7 @@ export default async function CareersPage() {
   const jobs = await getPublishedJobs();
 
   return (
-    <main className="min-h-screen bg-[#0B0D10] text-[#F3F5F7]">
+    <div className="min-h-screen bg-[#0B0D10] text-[#F3F5F7]">
       <BreadcrumbSchema
         items={[
           {
@@ -123,6 +123,6 @@ export default async function CareersPage() {
 
       {/* 7. Speculative Application & Contact CTA */}
       <CareersCTA settings={settings} />
-    </main>
+    </div>
   );
 }
