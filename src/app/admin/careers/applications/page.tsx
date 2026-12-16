@@ -198,6 +198,11 @@ export default function AdminApplicationsPage() {
         prev.map((a) => (a.id === selectedApp.id ? data.application : a))
       );
       setNotesSavedSuccess(true);
+      if (data.emailSent) {
+        toast.success(`Application updated & status email sent to ${data.application?.email || selectedApp.email}.`);
+      } else if (data.emailError) {
+        toast.warning(`Application updated, but candidate email failed: ${data.emailError}`);
+      }
       setTimeout(() => setNotesSavedSuccess(false), 3000);
     } catch (e: any) {
       toast.error("Failed: " + getErrorMessage(e));

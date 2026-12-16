@@ -21,7 +21,8 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { ExportPartnersModal } from "@/components/admin/export/ExportPartnersModal";
-import { CreatePartnerLoginModal } from "@/components/admin/partner/CreatePartnerLoginModal";
+import { CreatePartnerLoginModal, type PartnerAccountDeliveryResult } from "@/components/admin/partner/CreatePartnerLoginModal";
+import { PartnerDeliveryBanner } from "@/components/admin/partner/PartnerDeliveryBanner";
 import { DeleteApplicationModal } from "@/components/admin/partner/DeleteApplicationModal";
 import { BulkDeleteApplicationsModal } from "@/components/admin/partner/BulkDeleteApplicationsModal";
 
@@ -40,6 +41,7 @@ export default function BusinessPartnerApplicationsPage() {
 
   // Approval & Login Creation Modal State
   const [selectedAppForLogin, setSelectedAppForLogin] = useState<any | null>(null);
+  const [deliveryBanner, setDeliveryBanner] = useState<PartnerAccountDeliveryResult | null>(null);
 
   // Deletion Modal State
   const [selectedAppForDelete, setSelectedAppForDelete] = useState<any | null>(null);
@@ -162,6 +164,8 @@ export default function BusinessPartnerApplicationsPage() {
           {error}
         </div>
       )}
+
+      <PartnerDeliveryBanner banner={deliveryBanner} onUpdate={setDeliveryBanner} />
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
@@ -414,8 +418,8 @@ export default function BusinessPartnerApplicationsPage() {
         isOpen={!!selectedAppForLogin}
         onClose={() => setSelectedAppForLogin(null)}
         application={selectedAppForLogin}
-        onSuccess={() => {
-          setSelectedAppForLogin(null);
+        onSuccess={(result) => {
+          if (result) setDeliveryBanner(result);
           fetchApplications();
         }}
       />

@@ -20,6 +20,7 @@ import {
   User,
   Loader2,
   Printer,
+  RefreshCw,
 } from "lucide-react";
 
 interface PaymentDetails {
@@ -93,11 +94,27 @@ export default function BrandedPaymentPortalPage({
     isPast: boolean;
   }>({ hours: 0, minutes: 0, seconds: 0, isPast: false });
 
-  const fetchPaymentDetails = async () => {
+  const fetchPaymentDetails = async (options?: { silent?: boolean }) => {
     try {
-      setLoading(true);
+      if (!options?.silent) setLoading(true);
       setError(null);
-      const res = await fetch(getClientApiUrl(`/api/v1/public/pay/${token}`), {
+
+      const search = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+      const rzpLinkId = search?.get("razorpay_payment_link_id");
+      const rzpPaymentId = search?.get("razorpay_payment_id");
+      const rzpRefId = search?.get("razorpay_payment_link_reference_id");
+      const rzpLinkStatus = search?.get("razorpay_payment_link_status");
+      const rzpSig = search?.get("razorpay_signature");
+
+      const callbackQs = new URLSearchParams();
+      if (rzpPaymentId) callbackQs.set("razorpay_payment_id", rzpPaymentId);
+      if (rzpLinkId) callbackQs.set("razorpay_payment_link_id", rzpLinkId);
+      if (rzpRefId) callbackQs.set("razorpay_payment_link_reference_id", rzpRefId);
+      if (rzpLinkStatus) callbackQs.set("razorpay_payment_link_status", rzpLinkStatus);
+      if (rzpSig) callbackQs.set("razorpay_signature", rzpSig);
+
+      const querySuffix = callbackQs.toString() ? `?${callbackQs.toString()}` : "";
+      const res = await fetch(getClientApiUrl(`/api/v1/public/pay/${token}${querySuffix}`), {
         cache: "no-store",
       });
       const json = await res.json();
@@ -106,10 +123,60 @@ export default function BrandedPaymentPortalPage({
         throw new Error(json.error || "Failed to load payment link.");
       }
 
-      setPayment(json.data);
-      setPayerName((prev) => prev || json.data?.payerName || json.data?.client?.fullName || "");
-      setPayerEmail((prev) => prev || json.data?.payerEmail || json.data?.client?.email || "");
-      setPayerPhone((prev) => prev || json.data?.payerPhone || json.data?.client?.phone || "");
+      let nextPayment: PaymentDetails = json.data;
+
+      // If redirected back from a Razorpay Payment Link and still pending, verify explicitly once
+      if (
+        nextPayment.status === "PENDING" &&
+        rzpLinkId &&
+        rzpPaymentId &&
+        rzpSig &&
+        rzpLinkStatus === "paid"
+      ) {
+        setVerifyingPayment(true);
+        try {
+          const verifyRes = await fetch(
+            getClientApiUrl(`/api/v1/public/pay/${token}/verify-razorpay`),
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_payment_id: rzpPaymentId,
+                razorpay_payment_link_id: rzpLinkId,
+                razorpay_payment_link_reference_id: rzpRefId || token,
+                razorpay_payment_link_status: rzpLinkStatus,
+                razorpay_signature: rzpSig,
+              }),
+            }
+          );
+          const verifyJson = await verifyRes.json();
+          if (verifyRes.ok && verifyJson.success) {
+            setInvoiceEmailStatus({
+              sent: verifyJson.invoiceEmailSent,
+              provider: verifyJson.invoiceEmailProvider,
+              error: verifyJson.invoiceEmailError,
+            });
+            const refreshed = await fetch(getClientApiUrl(`/api/v1/public/pay/${token}`), {
+              cache: "no-store",
+            });
+            const refreshedJson = await refreshed.json();
+            if (refreshed.ok && refreshedJson.success) {
+              nextPayment = refreshedJson.data;
+            }
+          }
+        } finally {
+          setVerifyingPayment(false);
+        }
+      }
+
+      if (nextPayment.status === "PAID" && callbackQs.toString() && typeof window !== "undefined") {
+        window.history.replaceState({}, "", `/pay/${encodeURIComponent(token)}`);
+      }
+
+      setPayment(nextPayment);
+      setPayerName((prev) => prev || nextPayment?.payerName || nextPayment?.client?.fullName || "");
+      setPayerEmail((prev) => prev || nextPayment?.payerEmail || nextPayment?.client?.email || "");
+      setPayerPhone((prev) => prev || nextPayment?.payerPhone || nextPayment?.client?.phone || "");
     } catch (err: any) {
       setError(err.message || "Failed to load payment link.");
     } finally {
@@ -120,6 +187,16 @@ export default function BrandedPaymentPortalPage({
   useEffect(() => {
     fetchPaymentDetails();
   }, [token]);
+
+  // Re-check persisted/gateway payment status when returning from an external Razorpay tab
+  useEffect(() => {
+    if (payment?.status !== "PENDING") return;
+    const onFocus = () => {
+      void fetchPaymentDetails({ silent: true });
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [payment?.status, token]);
 
   // Expiry Countdown interval
   useEffect(() => {
@@ -380,11 +457,11 @@ export default function BrandedPaymentPortalPage({
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Payment Verified &amp; Invoice Issued
+                Paid · Payment Confirmed &amp; Invoice Issued
               </span>
-              <h2 className="text-2xl font-extrabold text-white">Payment Received</h2>
+              <h2 className="text-2xl font-extrabold text-white">Payment Confirmed</h2>
               <p className="text-xs text-[#A7B0BC]">
-                Thank you for your payment. Your official invoice details are shown below.
+                Your payment has been settled and confirmed. Your official tax invoice is available below.
               </p>
             </div>
 
@@ -473,7 +550,7 @@ export default function BrandedPaymentPortalPage({
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Invoice PDF</span>
@@ -620,7 +697,7 @@ export default function BrandedPaymentPortalPage({
                 <button
                   type="submit"
                   disabled={initiatingCheckout || verifyingPayment}
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-[#e8a064] text-zinc-950 hover:bg-[#d69055] transition-all shadow-lg shadow-[#e8a064]/20 disabled:opacity-50 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-[#e8a064] text-zinc-950 hover:bg-[#d69055] transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {verifyingPayment ? (
                     <>
@@ -635,10 +712,20 @@ export default function BrandedPaymentPortalPage({
                   ) : (
                     <>
                       <CreditCard className="w-4 h-4" />
-                      <span>{paymentFailed ? "Retry Payment via Razorpay" : "Proceed to Razorpay Payment"}</span>
+                      <span>{paymentFailed ? "Retry Payment via Razorpay" : "Pay Advance Now via Razorpay"}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => fetchPaymentDetails()}
+                  disabled={loading || verifyingPayment}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium bg-[#0e1217] hover:bg-[#181e26] text-[#A7B0BC] hover:text-white border border-[#222730] transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Already paid via Razorpay link? Check Payment Status</span>
                 </button>
 
                 <div className="flex items-center justify-center gap-4 text-[11px] text-[#7E8997] pt-2">

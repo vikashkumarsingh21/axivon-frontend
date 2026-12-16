@@ -131,12 +131,14 @@ export function ResetBrokerPasswordModal({
           email: brokerEmail,
           activationLink: data.activationLink,
           isLinkMode: true,
-          emailConfigured: !!data.emailConfigured,
+          emailConfigured: Boolean(data.emailSent ?? data.emailConfigured),
         });
         toast.success(
-          data.emailConfigured
-            ? "Reset link generated and sent to email"
-            : "Reset link generated successfully"
+          data.emailSent
+            ? `Password reset link sent to ${brokerEmail}`
+            : data.emailConfigured
+              ? "Reset link generated and sent to email"
+              : "Reset link generated successfully"
         );
       } else {
         // Direct password
@@ -170,9 +172,15 @@ export function ResetBrokerPasswordModal({
           partnerId: data.data?.partnerId || partnerId,
           referralCode: data.data?.referralCode || referralCode,
           isLinkMode: false,
-          emailConfigured: !!data.emailConfigured,
+          emailConfigured: Boolean(data.emailSent ?? data.emailConfigured),
         });
-        toast.success("Password reset successfully");
+        if (data.emailSent) {
+          toast.success(`Password reset and emailed to ${data.data?.email || brokerEmail}`);
+        } else if (data.emailError) {
+          toast.warning(`Password updated, but email failed: ${data.emailError}`);
+        } else {
+          toast.success("Password reset successfully");
+        }
       }
     } catch (err: unknown) {
       toast.error(getErrorMessage(err));

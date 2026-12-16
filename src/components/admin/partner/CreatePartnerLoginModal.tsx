@@ -26,6 +26,18 @@ import { toast } from "@/lib/notifications/toast";
 import { getErrorMessage } from "@/lib/errors/client";
 import { getClientApiUrl } from "@/lib/public-api-cache";
 
+export interface PartnerAccountDeliveryResult {
+  partnerId: string;
+  email: string;
+  name: string;
+  designation?: string;
+  mode: string;
+  emailConfigured: boolean;
+  emailSent: boolean;
+  emailProvider?: string | null;
+  emailError?: string | null;
+}
+
 interface CreatePartnerLoginModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -41,7 +53,7 @@ interface CreatePartnerLoginModalProps {
     status: string;
     occupation?: string;
   } | null;
-  onSuccess: () => void;
+  onSuccess: (result?: PartnerAccountDeliveryResult) => void;
 }
 
 const PARTNER_TYPES = [
@@ -84,6 +96,7 @@ export function CreatePartnerLoginModal({
     loginUrl: string;
     email: string;
     name: string;
+    designation?: string;
     password?: string | null;
     partnerId: string;
     referralCode: string;
@@ -92,6 +105,8 @@ export function CreatePartnerLoginModal({
     mustChangePassword: boolean;
     activationLink?: string | null;
     emailConfigured?: boolean;
+    emailProvider?: string | null;
+    emailError?: string | null;
   } | null>(null);
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -219,27 +234,53 @@ export function CreatePartnerLoginModal({
       }
 
       const accountData = json.data || {};
-      setEmailSent(accountData.emailSent === true);
+      const sent = accountData.emailSent === true;
+      const providerName = accountData.emailProvider || "resend";
+      const deliveryError = accountData.emailError || null;
+
+      setEmailSent(sent);
       setCredentials({
         loginUrl: accountData.loginUrl || `${window.location.origin}/login`,
         email: accountData.email || email.trim(),
         name: accountData.name || application.fullName,
+        designation: accountData.designation || partnerType,
         password: accountData.oneTimePassword || (apiMode === "DIRECT_PASSWORD" ? activePassword : null),
         partnerId: accountData.partnerId,
         referralCode: accountData.referralCode,
         applicationId: accountData.applicationId || application.applicationId,
-        mode: apiMode,
+        mode: accountData.mode || apiMode,
         mustChangePassword: accountData.mustChangePassword ?? mustChangePassword,
         activationLink: accountData.activationLink,
         emailConfigured: !!accountData.emailConfigured,
+        emailProvider: providerName,
+        emailError: deliveryError,
       });
 
-      onSuccess();
-      toast.success(
-        accountData.isExisting
-          ? "Partner profile linked to existing account."
-          : "Broker partner account created successfully!"
-      );
+      onSuccess({
+        partnerId: accountData.partnerId,
+        email: accountData.email || email.trim(),
+        name: accountData.name || application.fullName,
+        designation: accountData.designation || partnerType,
+        mode: accountData.mode || apiMode,
+        emailConfigured: !!accountData.emailConfigured,
+        emailSent: sent,
+        emailProvider: providerName,
+        emailError: deliveryError,
+      });
+
+      if (sent) {
+        toast.success(
+          `Partner account created and ${
+            apiMode === "ACTIVATION_LINK" ? "48h activation link" : "login credentials"
+          } emailed to ${accountData.email || email.trim()} (${providerName}).`
+        );
+      } else if (accountData.emailConfigured) {
+        toast.warning(
+          `Partner account created, but email delivery failed: ${deliveryError || "Check mail settings and retry."}`
+        );
+      } else {
+        toast.success("Partner account created. Share credentials manually (email transport not configured).");
+      }
     } catch (err: unknown) {
       setError(getErrorMessage(err));
     } finally {
@@ -297,9 +338,16 @@ export function CreatePartnerLoginModal({
       const data = await res.json();
       if (!res.ok) throw new Error(getErrorMessage(data) || "Failed to dispatch email");
       setEmailSent(true);
-      toast.success(`Activation details emailed to ${credentials.email}`);
+      setCredentials((prev) =>
+        prev
+          ? { ...prev, emailError: null, emailProvider: data.emailProvider || prev.emailProvider }
+          : prev
+      );
+      toast.success(data.message || `Activation details emailed to ${credentials.email}`);
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setCredentials((prev) => (prev ? { ...prev, emailError: msg } : prev));
+      toast.error(msg);
     } finally {
       setEmailSending(false);
     }
@@ -354,11 +402,14 @@ export function CreatePartnerLoginModal({
               <ShieldCheck className="w-5 h-5 shrink-0 text-emerald-400 mt-0.5" />
               <div>
                 <strong className="block font-semibold text-white mb-0.5">
-                  Partner Account Active & Ready for Sign-in
+                  {credentials.mode === "ACTIVATION_LINK"
+                    ? "Single-Use 48-Hour Activation Link Issued"
+                    : "Partner Account Active & Ready for Sign-In"}
                 </strong>
                 <span>
-                  The applicant can now log in using their registered email as the Login ID. For security,
-                  the temporary password is shown only now and will not be displayed again.
+                  {credentials.mode === "ACTIVATION_LINK"
+                    ? "The partner can open their activation link within 48 hours to choose a permanent password and sign in to the Broker Portal."
+                    : "The applicant can now sign in with their registered email as the Login ID. The temporary password is shown only once."}
                 </span>
               </div>
             </div>
@@ -454,9 +505,18 @@ export function CreatePartnerLoginModal({
               ) : null}
 
               <div className="flex justify-between items-center py-1 border-b border-white/5">
+                <span className="text-gray-400 font-medium">Assigned Role / Designation:</span>
+                <span className="text-neutral-200 font-medium">{credentials.designation || "Business Partner"}</span>
+              </div>
+
+              <div className="flex justify-between items-center py-1 border-b border-white/5">
                 <span className="text-gray-400 font-medium">Account Status:</span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  ACTIVE • {credentials.mustChangePassword ? "PASSWORD CHANGE REQUIRED" : "ACTIVE"}
+                  {credentials.mode === "ACTIVATION_LINK"
+                    ? "PENDING ACTIVATION · 48H SINGLE-USE"
+                    : credentials.mustChangePassword
+                      ? "ACTIVE • PASSWORD CHANGE REQUIRED"
+                      : "ACTIVE"}
                 </span>
               </div>
 
@@ -471,18 +531,35 @@ export function CreatePartnerLoginModal({
               </div>
             </div>
 
-            {/* Outbound Email Status Notification (Truthful handling - Phase 4) */}
+            {/* Outbound Email Status Notification */}
             {credentials.emailConfigured ? (
-              <div className="p-3 rounded-xl bg-[#14161B] border border-white/[0.08] text-neutral-300 text-xs flex items-center justify-between">
-                <span>{emailSent ? "The provider accepted the activation email." : "The account is ready. Send the activation email below."}</span>
+              <div
+                className={`p-3 rounded-xl border text-xs flex items-center justify-between gap-3 ${
+                  emailSent
+                    ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-200"
+                    : "bg-amber-500/10 border-amber-500/25 text-amber-200"
+                }`}
+              >
+                <div className="space-y-0.5 min-w-0">
+                  <span className="font-semibold block text-white">
+                    {emailSent
+                      ? `Email accepted for delivery to ${credentials.email}`
+                      : `Email delivery to ${credentials.email} failed`}
+                  </span>
+                  <span className="block text-[11px] opacity-90 break-words">
+                    {emailSent
+                      ? `Delivered via ${credentials.emailProvider || "Resend"} HTTP transport.`
+                      : credentials.emailError || "Could not deliver credentials email. Use Retry / Resend."}
+                  </span>
+                </div>
                 <button
                   type="button"
-                  disabled={emailSending || emailSent}
+                  disabled={emailSending}
                   onClick={handleSendEmail}
-                  className="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-white disabled:opacity-50 text-[#09090B] font-medium flex items-center gap-1 transition-colors"
+                  className="shrink-0 px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-white disabled:opacity-50 text-[#09090B] font-medium flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Mail className="w-3.5 h-3.5" />
-                  <span>{emailSent ? "Email Sent" : emailSending ? "Sending..." : "Send Email"}</span>
+                  <span>{emailSending ? "Sending..." : emailSent ? "Resend Email" : "Retry Email"}</span>
                 </button>
               </div>
             ) : (

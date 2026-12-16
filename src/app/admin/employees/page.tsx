@@ -187,9 +187,15 @@ export default function EmployeesPage() {
       }
 
       const data = parsed.data || parsed.raw;
+      const raw = parsed.raw as any;
       setIsAddOpen(false);
       const createdName = (data as any)?.name || (data as any)?.data?.name || addForm.name;
-      const successMsg = `Employee "${createdName}" created successfully!`;
+      const emailNote = raw?.emailSent
+        ? " Welcome credentials emailed."
+        : raw?.emailError
+          ? ` (Email failed: ${raw.emailError})`
+          : "";
+      const successMsg = `Employee "${createdName}" created successfully!${emailNote}`;
       setFeedback({ type: "success", message: successMsg });
       toast.success(successMsg);
       fetchEmployees();

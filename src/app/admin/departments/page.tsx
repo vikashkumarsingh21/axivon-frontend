@@ -187,7 +187,12 @@ export default function AdminDepartmentsPage() {
         return;
       }
 
-      setSuccessMessage(json.message || "Manager account provisioned successfully.");
+      const deliveryMsg = json.emailSent
+        ? "Manager account provisioned and credentials emailed."
+        : json.emailError
+          ? `Manager account provisioned (email failed: ${json.emailError}).`
+          : json.message || "Manager account provisioned successfully.";
+      setSuccessMessage(deliveryMsg);
       setShowCreateManagerModal(false);
       setCreateManagerForm({ name: "", email: "", designation: "", phone: "", password: "" });
       fetchDepartments();

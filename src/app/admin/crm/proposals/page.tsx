@@ -50,7 +50,14 @@ export default function ProposalsPage() {
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "Failed to send proposal.");
-      setFeedback({ type: "success", message: "Proposal marked as SENT and opportunity stage updated!" });
+      setFeedback({
+        type: "success",
+        message: d.emailSent
+          ? d.message || "Proposal marked as SENT and emailed to client."
+          : d.emailError
+            ? `Proposal marked as SENT (email notice: ${d.emailError}).`
+            : "Proposal marked as SENT.",
+      });
       loadProposals();
     } catch (err: any) {
       setFeedback({ type: "error", message: err.message });

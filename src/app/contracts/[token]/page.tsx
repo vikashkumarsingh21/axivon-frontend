@@ -26,6 +26,24 @@ interface ContractData {
   templateUsed: string;
   pdfUrl: string;
   paymentTerms?: string;
+  paymentRequest?: {
+    id: string;
+    token: string;
+    label: string;
+    amount: number;
+    currency: string;
+    status: "PENDING" | "PAID" | "EXPIRED" | "CANCELLED";
+    gateway: "RAZORPAY" | "STRIPE";
+    paidAt?: string | null;
+    gatewayPaymentId?: string | null;
+    gatewayLinkUrl?: string | null;
+    payUrl: string;
+    invoice?: {
+      id: string;
+      invoiceNumber: string;
+      pdfUrl: string;
+    } | null;
+  } | null;
   signedPdfUrl?: string | null;
   sentAt?: string | null;
   signedAt?: string | null;
@@ -343,6 +361,49 @@ export default function ContractReviewSignPage({
                   {contract.paymentTerms || "See the payment schedule in the agreement."}
                 </p>
               </div>
+              {contract.paymentRequest && (
+                <div className="p-3.5 rounded-xl bg-[#0e1217] border border-[#1f2530] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#7E8997] font-medium">{contract.paymentRequest.label}</span>
+                    {contract.paymentRequest.status === "PAID" ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        <CheckCircle2 className="w-3 h-3" />
+                        Paid · Payment Confirmed
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        <Clock className="w-3 h-3" />
+                        {contract.paymentRequest.status}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono text-white font-semibold">
+                      {contract.paymentRequest.currency} {contract.paymentRequest.amount.toLocaleString("en-IN")}
+                    </span>
+                    {contract.paymentRequest.status === "PAID" ? (
+                      <div className="flex items-center gap-2">
+                        {contract.paymentRequest.invoice && (
+                          <a
+                            href={contract.paymentRequest.payUrl}
+                            className="text-emerald-400 hover:underline font-medium"
+                          >
+                            View Receipt ({contract.paymentRequest.invoice.invoiceNumber}) →
+                          </a>
+                        )}
+                      </div>
+                    ) : contract.paymentRequest.status === "PENDING" ? (
+                      <a
+                        href={contract.paymentRequest.payUrl}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#e8a064] text-zinc-950 font-bold hover:bg-[#d69055] transition-colors"
+                      >
+                        Pay Advance Now
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

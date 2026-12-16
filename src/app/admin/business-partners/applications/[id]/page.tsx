@@ -22,7 +22,8 @@ import {
   ShieldAlert,
   Key,
 } from "lucide-react";
-import { CreatePartnerLoginModal } from "@/components/admin/partner/CreatePartnerLoginModal";
+import { CreatePartnerLoginModal, type PartnerAccountDeliveryResult } from "@/components/admin/partner/CreatePartnerLoginModal";
+import { PartnerDeliveryBanner } from "@/components/admin/partner/PartnerDeliveryBanner";
 import { ResetBrokerPasswordModal } from "@/components/admin/partner/ResetBrokerPasswordModal";
 import { format } from "date-fns";
 
@@ -36,6 +37,7 @@ export default function ApplicationDetailPage() {
   const [actionReason, setActionReason] = useState("");
   const [actionModal, setActionModal] = useState<"APPROVE" | "REJECT" | "ON_HOLD" | "MORE_INFO" | "UNDER_REVIEW" | null>(null);
   const [isCreateLoginOpen, setIsCreateLoginOpen] = useState(false);
+  const [deliveryBanner, setDeliveryBanner] = useState<PartnerAccountDeliveryResult | null>(null);
   const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
   const [submittingAction, setSubmittingAction] = useState(false);
 
@@ -236,6 +238,8 @@ export default function ApplicationDetailPage() {
           )}
         </div>
       </div>
+
+      <PartnerDeliveryBanner banner={deliveryBanner} onUpdate={setDeliveryBanner} />
 
       {app.status === "APPROVED" && !app.hasUsableLogin && (
         <div className="mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -604,8 +608,8 @@ export default function ApplicationDetailPage() {
         isOpen={isCreateLoginOpen}
         onClose={() => setIsCreateLoginOpen(false)}
         application={app}
-        onSuccess={() => {
-          setIsCreateLoginOpen(false);
+        onSuccess={(result) => {
+          if (result) setDeliveryBanner(result);
           fetchApplication();
         }}
       />

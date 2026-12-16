@@ -524,7 +524,9 @@ export default function ClientDetailPage({
       setIsPaymentModalOpen(false);
       setFeedback({
         type: "success",
-        message: `Payment request link created and sent to ${client.email}.`,
+        message: json.emailSent === false
+          ? `Payment request created. Email was not delivered (${json.emailError || "check email settings"}).`
+          : `Payment request link created and sent to ${client.email}.`,
       });
       fetchClientDetails();
     } catch (err: any) {
@@ -545,7 +547,7 @@ export default function ClientDetailPage({
         credentials: "include",
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error || "Failed to resend payment link");
+      if (!res.ok || !json.success) throw new Error(json.error || json.message || "Failed to resend payment link");
 
       setFeedback({
         type: "success",

@@ -308,7 +308,12 @@ export default function AdminProjectDetailPage({
         description: "",
         paymentMode: "ONLINE",
       });
-      setFeedback({ type: "success", message: `Payment request "${data.paymentRequest.label}" issued successfully!` });
+      setFeedback({
+        type: "success",
+        message: data.emailSent === false
+          ? `Payment request "${data.paymentRequest.label}" issued (email skipped: ${data.emailError || "no client email"}).`
+          : `Payment request "${data.paymentRequest.label}" issued and emailed successfully!`,
+      });
       loadAll();
     } catch (err: any) {
       setFeedback({ type: "error", message: err.message || "Failed to create payment request." });
