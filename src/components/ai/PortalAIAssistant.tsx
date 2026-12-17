@@ -8,9 +8,7 @@ import {
   Send,
   Loader2,
   RefreshCw,
-  MessageSquare,
   ShieldCheck,
-  ChevronDown,
   ExternalLink,
   Layers,
   CheckCircle2,
@@ -163,18 +161,23 @@ export function PortalAIAssistant({ portalRole, initialOpen = false }: PortalAIA
     : "bg-[#10B981] hover:bg-[#059669] text-[#04130E]";
 
   return (
-    <aside aria-label="Portal AI Copilot" className="fixed bottom-6 right-6 z-50">
+    <aside
+      aria-label="Portal AI Copilot"
+      className={`fixed bottom-3 right-3 sm:bottom-4 sm:right-4 ${
+        isOpen ? "z-[60]" : "z-30"
+      }`}
+    >
       {/* Floating Panel (when expanded) */}
       {isOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="portal-ai-title"
-          className={`mb-3 flex h-[580px] max-h-[85vh] w-[92vw] sm:w-[420px] flex-col overflow-hidden rounded-2xl border ${
+          className={`mb-2.5 flex h-[560px] max-h-[82vh] w-[92vw] sm:w-[400px] flex-col overflow-hidden rounded-2xl border ${
             isEmployee
               ? "border-[#2E2E30] bg-[#1A1A1B] text-[#EDEBE6]"
-              : "border-[#29313B] bg-[#101318]"
-          } shadow-2xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-200`}
+              : "border-[#26292E] bg-[#101318]"
+          } shadow-lg`}
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[#1E2530] bg-[#151A21] px-4 py-3">
@@ -360,43 +363,33 @@ export function PortalAIAssistant({ portalRole, initialOpen = false }: PortalAIA
         </div>
       )}
 
-      {/* Floating Launcher: Compact round button for Employee Portal, pill launcher for other portals */}
-      {isEmployee ? (
-        <button
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-expanded={isOpen}
-          aria-label={isOpen ? "Close Workplace Assistant" : "Open Workplace Assistant"}
-          title={isOpen ? "Close Workplace Assistant" : "Open Workplace Assistant"}
-          className="group relative flex h-11 w-11 items-center justify-center rounded-full border border-[#2E2E30] bg-[#1A1A1B] text-[#EDEBE6] shadow-xl transition-all hover:border-[#4F9D83]/60 hover:bg-[#232324] hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F9D83]/40 cursor-pointer"
-        >
-          <Bot className="h-5 w-5 text-[#4F9D83] transition-transform group-hover:scale-110" />
-          <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#4F9D83] ring-2 ring-[#121212]" />
-        </button>
-      ) : (
-        <button
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-expanded={isOpen}
-          aria-label={isOpen ? "Close Portal Copilot" : "Open Portal Copilot"}
-          className="group flex items-center gap-2.5 rounded-full border border-[#29313B] bg-[#101318] px-3.5 py-2 shadow-2xl transition-all hover:border-[#10B981]/50 hover:bg-[#151A21] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/50"
-        >
-          <div
-            className={`flex h-7 w-7 items-center justify-center rounded-full border ${accentClass}`}
-          >
-            <Bot className="h-3.5 w-3.5" />
-          </div>
-          <div className="flex flex-col text-left pr-1">
-            <span className="text-xs font-bold text-[#F3F5F7] tracking-tight group-hover:text-white">
-              {config?.botName || "Axivon Copilot"}
-            </span>
-            <span className="text-[9px] font-mono text-[#7E8997]">
-              {config?.role || "PORTAL AI"}
-            </span>
-          </div>
-          <div className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B222B] text-[#7E8997] group-hover:text-[#F3F5F7]">
-            {isOpen ? <ChevronDown className="h-3 w-3" /> : <MessageSquare className="h-3 w-3" />}
-          </div>
-        </button>
-      )}
+      {/* Compact Matte Symbol Launcher across all post-login portals */}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? "Close Portal Copilot" : "Open Portal Copilot"}
+        title={isOpen ? "Close Portal Copilot" : `${config?.botName || "Axivon Copilot"}`}
+        className={`relative ml-auto flex h-10 w-10 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 cursor-pointer ${
+          isEmployee
+            ? "border-[#2E2E30] bg-[#1A1A1B] text-[#4F9D83] hover:bg-[#232324] hover:border-[#4F9D83]/60 focus-visible:ring-[#4F9D83]/40"
+            : isGold
+            ? "border-[#2D2A24] bg-[#151412] text-[#D6B779] hover:bg-[#1E1C18] hover:border-[#D6B779]/50 focus-visible:ring-[#D6B779]/40"
+            : "border-[#2A2D34] bg-[#14161A] text-[#C8CCD4] hover:bg-[#1C1F25] hover:text-white hover:border-[#3A404A] focus-visible:ring-[#C2A878]/40"
+        }`}
+      >
+        {isOpen ? (
+          <X className="h-4 w-4" />
+        ) : (
+          <Bot className="h-[18px] w-[18px]" />
+        )}
+        <span
+          aria-hidden="true"
+          className={`absolute top-0 right-0 h-2 w-2 rounded-full ring-2 ring-[#09090B] ${
+            isEmployee ? "bg-[#4F9D83]" : isGold ? "bg-[#D6B779]" : "bg-[#10B981]"
+          }`}
+        />
+      </button>
     </aside>
   );
 }

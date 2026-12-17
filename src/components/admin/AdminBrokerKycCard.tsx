@@ -5,6 +5,7 @@ import { ShieldCheck, CheckCircle2, X, Eye, EyeOff, AlertCircle } from "lucide-r
 import { getErrorMessage } from "@/lib/errors/client";
 import { openVaultDocument } from "@/lib/vault";
 import { EntityActivityTimeline } from "@/components/shared/EntityActivityTimeline";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export function AdminBrokerKycCard({ brokerId }: { brokerId: string }) {
   const [broker, setBroker] = useState<any>(null);
@@ -16,9 +17,9 @@ export function AdminBrokerKycCard({ brokerId }: { brokerId: string }) {
   const load = async (unmask = false) => {
     try {
       setLoading(true);
-      const url = unmask
-        ? `/api/v1/admin/brokers/${brokerId}?unmask=true`
-        : `/api/v1/admin/brokers/${brokerId}`;
+      const url = getClientApiUrl(
+        unmask ? `/api/v1/admin/brokers/${brokerId}?unmask=true` : `/api/v1/admin/brokers/${brokerId}`
+      );
       const res = await fetch(url, { credentials: "include" });
       const json = await res.json();
       if (res.ok && json?.data) {
@@ -45,7 +46,7 @@ export function AdminBrokerKycCard({ brokerId }: { brokerId: string }) {
     setBusy(true);
     setFeedback(null);
     try {
-      const res = await fetch(`/api/v1/admin/brokers/${brokerId}/kyc`, {
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/brokers/${brokerId}/kyc`), {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

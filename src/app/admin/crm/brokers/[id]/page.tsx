@@ -39,6 +39,7 @@ import { format } from "date-fns";
 import { ExportPartnersModal } from "@/components/admin/export/ExportPartnersModal";
 import { ResetBrokerPasswordModal } from "@/components/admin/partner/ResetBrokerPasswordModal";
 import { AdminBrokerKycCard } from "@/components/admin/AdminBrokerKycCard";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export default function AdminBrokerDetailPage() {
   const params = useParams();
@@ -87,18 +88,20 @@ export default function AdminBrokerDetailPage() {
     try {
       setLoading(true);
       setError("");
-      const res = await fetch(`/api/v1/admin/brokers/${brokerId}`, {
-        credentials: "include" });
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/brokers/${brokerId}`), {
+        credentials: "include",
+      });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "Failed to load broker details");
+        throw new Error(getErrorMessage(err) || "Failed to load broker details");
       }
       const json = await res.json();
-      setDossier(json.data);
-      setNotes(json.data.internalNotes || []);
-      setCustomRate(json.data.commissionConfig?.customRate ?? "");
+      const data = json?.data || null;
+      setDossier(data);
+      setNotes(Array.isArray(data?.internalNotes) ? data.internalNotes : []);
+      setCustomRate(data?.commissionConfig?.customRate ?? "");
     } catch (err: any) {
-      setError(err.message);
+      setError(getErrorMessage(err) || "Failed to load broker details");
     } finally {
       setLoading(false);
     }
@@ -115,7 +118,7 @@ export default function AdminBrokerDetailPage() {
     if (!newNote.trim()) return;
     try {
       setSubmittingNote(true);
-      const res = await fetch(`/api/v1/admin/brokers/${brokerId}/notes`, {
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/brokers/${brokerId}/notes`), {
         credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -132,18 +135,23 @@ export default function AdminBrokerDetailPage() {
     }
   };
 
-  const handleKycReview = async () => {
-    if (!kycAction) return;
+  const handleKycReview = async (overrideAction?: "approve" | "reject") => {
+    const actionToRun = overrideAction || kycAction;
+    if (!actionToRun) return;
     try {
       setSubmittingKyc(true);
-      const res = await fetch(`/api/v1/admin/brokers/${brokerId}/kyc`, {
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/brokers/${brokerId}/kyc`), {
         credentials: "include",
-        method: "POST",
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: kycAction, reason: kycRemarks }),
+        body: JSON.stringify({
+          action: actionToRun === "approve" ? "VERIFY" : "REJECT",
+          remarks: kycRemarks,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(getErrorMessage(data) || "Failed to process KYC review");
+      toast.success(data.message || "KYC status updated.");
       setKycAction(null);
       setKycRemarks("");
       fetchDossier();
@@ -159,7 +167,7 @@ export default function AdminBrokerDetailPage() {
     try {
       setSubmittingAction(true);
       setActionResult(null);
-      const res = await fetch(`/api/v1/admin/brokers/${brokerId}/actions`, {
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/brokers/${brokerId}/actions`), {
         credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -182,7 +190,7 @@ export default function AdminBrokerDetailPage() {
     try {
       setSavingCommission(true);
       const parsedRate = customRate === "" ? null : Number(customRate);
-      const res = await fetch(`/api/v1/admin/brokers/${brokerId}`, {
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/brokers/${brokerId}`), {
         credentials: "include",
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -230,11 +238,55 @@ export default function AdminBrokerDetailPage() {
     );
   }
 
-  const { user, profile, kyc, stats, leads, projects, contracts, commissions, auditLogs } = dossier;
+  const user = dossier?.user || {
+    id: dossier?.userId || brokerId,
+    name: "Business Partner",
+    email: "",
+    phone: null,
+    status: "ACTIVE",
+    createdAt: dossier?.createdAt || null,
+  };
+  const profile = dossier?.profile || {
+    id: dossier?.id || brokerId,
+    partnerId: dossier?.partnerId || null,
+    referralCode: dossier?.referralCode || null,
+    companyName: dossier?.companyName || null,
+    designation: dossier?.designation || null,
+    whatsapp: dossier?.whatsapp || null,
+    city: dossier?.city || null,
+    state: dossier?.state || null,
+    country: dossier?.country || null,
+    website: dossier?.website || null,
+  };
+  const kyc = dossier?.kyc || {
+    status: dossier?.kycStatus || "PENDING",
+    remarks: dossier?.kycRemarks || null,
+    verifiedAt: dossier?.kycVerifiedAt || null,
+    termsAccepted: Boolean(dossier?.agreementAcceptedAt),
+    termsAcceptedAt: dossier?.agreementAcceptedAt || null,
+    panNumber: null,
+    gstNumber: null,
+    payoutMethod: null,
+    payoutDetails: null,
+  };
+  const stats = {
+    totalEarned: Number(dossier?.stats?.totalEarned ?? 0),
+    paidCommission: Number(dossier?.stats?.paidCommission ?? 0),
+    eligibleCommission: Number(dossier?.stats?.eligibleCommission ?? 0),
+    pendingCommission: Number(dossier?.stats?.pendingCommission ?? 0),
+    totalLeads: Number(dossier?.stats?.totalLeads ?? 0),
+    totalProjects: Number(dossier?.stats?.totalProjects ?? 0),
+    totalContracts: Number(dossier?.stats?.totalContracts ?? 0),
+  };
+  const leads = Array.isArray(dossier?.leads) ? dossier.leads : [];
+  const projects = Array.isArray(dossier?.projects) ? dossier.projects : [];
+  const contracts = Array.isArray(dossier?.contracts) ? dossier.contracts : [];
+  const commissions = Array.isArray(dossier?.commissions) ? dossier.commissions : [];
+  const auditLogs = Array.isArray(dossier?.auditLogs) ? dossier.auditLogs : [];
 
   return (
     <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6 pb-24">
-      <AdminBrokerKycCard brokerId={brokerId} />
+      <AdminBrokerKycCard brokerId={dossier?.id || brokerId} />
       {/* Top Breadcrumb */}
       <div className="flex items-center justify-between">
         <Link
@@ -272,7 +324,7 @@ export default function AdminBrokerDetailPage() {
                       : "bg-red-500/10 text-red-400 border border-red-500/20"
                   }`}
                 >
-                  {user.status.replace(/_/g, " ")}
+                  {(user.status || "ACTIVE").replace(/_/g, " ")}
                 </span>
 
                 <span
@@ -284,7 +336,7 @@ export default function AdminBrokerDetailPage() {
                       : "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
                   }`}
                 >
-                  KYC: {kyc.status}
+                  KYC: {kyc.status || "PENDING"}
                 </span>
               </div>
 
@@ -300,7 +352,7 @@ export default function AdminBrokerDetailPage() {
                     <span className="text-gray-500">Partner ID:</span>
                     <span className="font-mono text-[#C2A878] font-semibold">{profile.partnerId}</span>
                     <button
-                      onClick={() => copyToClipboard(profile.partnerId, "partnerId")}
+                      onClick={() => copyToClipboard(profile.partnerId || "", "partnerId")}
                       className="text-gray-500 hover:text-white transition-colors ml-1"
                       title="Copy Partner ID"
                     >
@@ -314,7 +366,7 @@ export default function AdminBrokerDetailPage() {
                     <span className="text-gray-500">Referral Code:</span>
                     <span className="font-mono text-white font-semibold">{profile.referralCode}</span>
                     <button
-                      onClick={() => copyToClipboard(profile.referralCode, "referralCode")}
+                      onClick={() => copyToClipboard(profile.referralCode || "", "referralCode")}
                       className="text-gray-500 hover:text-white transition-colors ml-1"
                       title="Copy Referral Code"
                     >
@@ -324,7 +376,10 @@ export default function AdminBrokerDetailPage() {
                 )}
 
                 <div className="text-gray-500">
-                  Joined: <span className="text-gray-300">{format(new Date(user.createdAt), "MMM d, yyyy")}</span>
+                  Joined:{" "}
+                  <span className="text-gray-300">
+                    {user.createdAt ? format(new Date(user.createdAt), "MMM d, yyyy") : "—"}
+                  </span>
                 </div>
               </div>
             </div>
@@ -507,47 +562,51 @@ export default function AdminBrokerDetailPage() {
               <p className="text-xs text-gray-400 mb-4">
                 These are the direct links attributed to this partner for project onboarding and lead capture.
               </p>
-              <div className="space-y-3">
-                <div>
-                  <p className="text-xs text-gray-500 mb-1">Direct Project Start Link</p>
-                  <div className="flex items-center justify-between bg-[#0a0a0a] border border-white/10 p-2.5 rounded-lg text-xs font-mono text-gray-300">
-                    <span className="truncate">
-                      {typeof window !== "undefined" ? `${window.location.origin}/project/start/${profile.referralCode}` : `/project/start/${profile.referralCode}`}
-                    </span>
-                    <button
-                      onClick={() =>
-                        copyToClipboard(
-                          `${typeof window !== "undefined" ? window.location.origin : ""}/project/start/${profile.referralCode}`,
-                          "projectLink"
-                        )
-                      }
-                      className="text-red-400 hover:text-white shrink-0 ml-2 font-sans font-medium"
-                    >
-                      {copiedField === "projectLink" ? "Copied!" : "Copy Link"}
-                    </button>
+              {profile.referralCode ? (
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Direct Project Start Link</p>
+                    <div className="flex items-center justify-between bg-[#0a0a0a] border border-white/10 p-2.5 rounded-lg text-xs font-mono text-gray-300">
+                      <span className="truncate">
+                        {typeof window !== "undefined" ? `${window.location.origin}/project/start/${profile.referralCode}` : `/project/start/${profile.referralCode}`}
+                      </span>
+                      <button
+                        onClick={() =>
+                          copyToClipboard(
+                            `${typeof window !== "undefined" ? window.location.origin : ""}/project/start/${profile.referralCode}`,
+                            "projectLink"
+                          )
+                        }
+                        className="text-red-400 hover:text-white shrink-0 ml-2 font-sans font-medium"
+                      >
+                        {copiedField === "projectLink" ? "Copied!" : "Copy Link"}
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <p className="text-xs text-gray-500 mb-1">General Lead Referral Link</p>
-                  <div className="flex items-center justify-between bg-[#0a0a0a] border border-white/10 p-2.5 rounded-lg text-xs font-mono text-gray-300">
-                    <span className="truncate">
-                      {typeof window !== "undefined" ? `${window.location.origin}/lead/${profile.referralCode}` : `/lead/${profile.referralCode}`}
-                    </span>
-                    <button
-                      onClick={() =>
-                        copyToClipboard(
-                          `${typeof window !== "undefined" ? window.location.origin : ""}/lead/${profile.referralCode}`,
-                          "leadLink"
-                        )
-                      }
-                      className="text-red-400 hover:text-white shrink-0 ml-2 font-sans font-medium"
-                    >
-                      {copiedField === "leadLink" ? "Copied!" : "Copy Link"}
-                    </button>
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">General Lead Referral Link</p>
+                    <div className="flex items-center justify-between bg-[#0a0a0a] border border-white/10 p-2.5 rounded-lg text-xs font-mono text-gray-300">
+                      <span className="truncate">
+                        {typeof window !== "undefined" ? `${window.location.origin}/lead/${profile.referralCode}` : `/lead/${profile.referralCode}`}
+                      </span>
+                      <button
+                        onClick={() =>
+                          copyToClipboard(
+                            `${typeof window !== "undefined" ? window.location.origin : ""}/lead/${profile.referralCode}`,
+                            "leadLink"
+                          )
+                        }
+                        className="text-red-400 hover:text-white shrink-0 ml-2 font-sans font-medium"
+                      >
+                        {copiedField === "leadLink" ? "Copied!" : "Copy Link"}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <p className="text-xs text-gray-500">Referral code has not been assigned yet.</p>
+              )}
             </div>
           </div>
 
@@ -774,7 +833,7 @@ export default function AdminBrokerDetailPage() {
                   <button
                     onClick={() => {
                       setKycAction("approve");
-                      handleKycReview();
+                      handleKycReview("approve");
                     }}
                     disabled={submittingKyc}
                     className="flex-1 py-2 rounded-lg bg-[#F4F4F5] hover:bg-white text-[#09090B] text-xs font-medium transition-colors disabled:opacity-50"
@@ -784,7 +843,7 @@ export default function AdminBrokerDetailPage() {
                   <button
                     onClick={() => {
                       setKycAction("reject");
-                      handleKycReview();
+                      handleKycReview("reject");
                     }}
                     disabled={submittingKyc}
                     className="flex-1 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 font-medium transition-colors text-xs font-semibold transition-colors disabled:opacity-50"
@@ -838,7 +897,7 @@ export default function AdminBrokerDetailPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-xs text-gray-500">
-                        {format(new Date(l.createdAt), "MMM d, yyyy")}
+                        {l.createdAt ? format(new Date(l.createdAt), "MMM d, yyyy") : "—"}
                       </td>
                     </tr>
                   ))
@@ -947,7 +1006,7 @@ export default function AdminBrokerDetailPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-xs text-gray-500">
-                        {format(new Date(c.updatedAt), "MMM d, yyyy")}
+                        {c.updatedAt ? format(new Date(c.updatedAt), "MMM d, yyyy") : "—"}
                       </td>
                     </tr>
                   ))
@@ -1011,7 +1070,7 @@ export default function AdminBrokerDetailPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-xs text-gray-500">
-                        {format(new Date(c.createdAt), "MMM d, yyyy")}
+                        {c.createdAt ? format(new Date(c.createdAt), "MMM d, yyyy") : "—"}
                       </td>
                     </tr>
                   ))
@@ -1091,7 +1150,7 @@ export default function AdminBrokerDetailPage() {
                     <p className="text-gray-400 text-[11px] mt-0.5">{log.resource}</p>
                   </div>
                   <span className="font-mono text-gray-500 text-[11px]">
-                    {format(new Date(log.createdAt), "MMM d, yyyy HH:mm")}
+                    {log.createdAt ? format(new Date(log.createdAt), "MMM d, yyyy HH:mm") : "—"}
                   </span>
                 </div>
               ))
@@ -1172,11 +1231,11 @@ export default function AdminBrokerDetailPage() {
       <ResetBrokerPasswordModal
         isOpen={isResetPasswordOpen}
         onClose={() => setIsResetPasswordOpen(false)}
-        brokerId={brokerId}
+        brokerId={dossier?.id || brokerId}
         brokerEmail={user.email}
         brokerName={user.name}
-        partnerId={profile.partnerId}
-        referralCode={profile.referralCode}
+        partnerId={profile.partnerId || undefined}
+        referralCode={profile.referralCode || undefined}
       />
 
       {/* Export Single Partner Dossier Modal */}
@@ -1184,7 +1243,7 @@ export default function AdminBrokerDetailPage() {
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
         initialType="SINGLE_PARTNER"
-        singlePartnerIdOrUserId={brokerId}
+        singlePartnerIdOrUserId={dossier?.id || brokerId}
       />
     </div>
   );
