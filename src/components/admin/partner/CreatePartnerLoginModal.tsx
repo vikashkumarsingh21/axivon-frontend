@@ -25,6 +25,10 @@ import { generateStrongPassword, validatePasswordStrength } from "@/lib/auth/pas
 import { toast } from "@/lib/notifications/toast";
 import { getErrorMessage } from "@/lib/errors/client";
 import { getClientApiUrl } from "@/lib/public-api-cache";
+import {
+  formatOnboardingMethodLabel,
+  sendPartnerOnboardingReminderRequest,
+} from "./PartnerDeliveryBanner";
 
 export interface PartnerAccountDeliveryResult {
   partnerId: string;
@@ -32,6 +36,10 @@ export interface PartnerAccountDeliveryResult {
   name: string;
   designation?: string;
   mode: string;
+  applicationDbId?: string;
+  isReminder?: boolean;
+  lastOnboardingEmailSentAt?: string | null;
+  onboardingEmailCount?: number;
   emailConfigured: boolean;
   emailSent: boolean;
   emailProvider?: string | null;
@@ -52,6 +60,12 @@ interface CreatePartnerLoginModalProps {
     country?: string;
     status: string;
     occupation?: string;
+    loginCreated?: boolean;
+    hasUsableLogin?: boolean;
+    onboardingMethod?: string | null;
+    onboardingCompleted?: boolean;
+    lastOnboardingEmailSentAt?: string | null;
+    onboardingEmailCount?: number;
   } | null;
   onSuccess: (result?: PartnerAccountDeliveryResult) => void;
 }
@@ -91,7 +105,7 @@ export function CreatePartnerLoginModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // One-time credentials display state
+  // One-time local view state (never exposes server raw tokens or rotated passwords)
   const [credentials, setCredentials] = useState<{
     loginUrl: string;
     email: string;
@@ -103,7 +117,7 @@ export function CreatePartnerLoginModal({
     applicationId: string;
     mode: string;
     mustChangePassword: boolean;
-    activationLink?: string | null;
+    isReminder?: boolean;
     emailConfigured?: boolean;
     emailProvider?: string | null;
     emailError?: string | null;
@@ -180,10 +194,12 @@ export function CreatePartnerLoginModal({
   if (!isOpen || !application) return null;
 
   // Manual Password Validation Rules
+  const alreadyProvisioned = Boolean(application.loginCreated || application.hasUsableLogin);
   const manualValidation = validatePasswordStrength(manualPassword);
   const isManualValid = manualValidation.isValid && manualPassword === confirmPassword;
   const isSubmitDisabled =
     loading ||
+    alreadyProvisioned ||
     !!emailError ||
     !email ||
     (mode === "MANUAL" && !isManualValid);
@@ -193,7 +209,7 @@ export function CreatePartnerLoginModal({
   };
 
   const handleClose = () => {
-    if (loading) return;
+    if (loading || emailSending) return;
     setCredentials(null);
     onClose();
   };
@@ -207,10 +223,17 @@ export function CreatePartnerLoginModal({
 
     try {
       const activePassword = mode === "MANUAL" ? manualPassword : generatedPassword;
-      const apiMode = mode === "ACTIVATION_LINK" ? "ACTIVATION_LINK" : "DIRECT_PASSWORD";
+      const apiMode =
+        mode === "ACTIVATION_LINK"
+          ? "ACTIVATION_LINK"
+          : mode === "MANUAL"
+            ? "MANUAL_PASSWORD"
+            : "GENERATED_PASSWORD";
 
       const res = await fetch(
-        `/api/v1/admin/business-partner/applications/${application.id}/create-account`,
+        getClientApiUrl(
+          `/api/v1/admin/business-partners/applications/${application.id}/create-account`
+        ),
         {
           credentials: "include",
           cache: "no-store",
@@ -220,7 +243,7 @@ export function CreatePartnerLoginModal({
             email: email.trim(),
             loginEmail: email.trim(),
             mode: apiMode,
-            password: apiMode === "DIRECT_PASSWORD" ? activePassword : undefined,
+            password: apiMode === "ACTIVATION_LINK" ? undefined : activePassword,
             mustChangePassword,
             partnerType,
             internalNote: internalNote.trim() || undefined,
@@ -237,6 +260,7 @@ export function CreatePartnerLoginModal({
       const sent = accountData.emailSent === true;
       const providerName = accountData.emailProvider || "resend";
       const deliveryError = accountData.emailError || null;
+      const resolvedMode = accountData.onboardingMethod || accountData.mode || apiMode;
 
       setEmailSent(sent);
       setCredentials({
@@ -244,13 +268,13 @@ export function CreatePartnerLoginModal({
         email: accountData.email || email.trim(),
         name: accountData.name || application.fullName,
         designation: accountData.designation || partnerType,
-        password: accountData.oneTimePassword || (apiMode === "DIRECT_PASSWORD" ? activePassword : null),
+        password: apiMode === "ACTIVATION_LINK" ? null : activePassword,
         partnerId: accountData.partnerId,
         referralCode: accountData.referralCode,
         applicationId: accountData.applicationId || application.applicationId,
-        mode: accountData.mode || apiMode,
+        mode: resolvedMode,
         mustChangePassword: accountData.mustChangePassword ?? mustChangePassword,
-        activationLink: accountData.activationLink,
+        isReminder: false,
         emailConfigured: !!accountData.emailConfigured,
         emailProvider: providerName,
         emailError: deliveryError,
@@ -261,7 +285,11 @@ export function CreatePartnerLoginModal({
         email: accountData.email || email.trim(),
         name: accountData.name || application.fullName,
         designation: accountData.designation || partnerType,
-        mode: accountData.mode || apiMode,
+        mode: resolvedMode,
+        applicationDbId: accountData.applicationDbId || application.id,
+        isReminder: false,
+        lastOnboardingEmailSentAt: accountData.lastOnboardingEmailSentAt || null,
+        onboardingEmailCount: accountData.onboardingEmailCount ?? (sent ? 1 : 0),
         emailConfigured: !!accountData.emailConfigured,
         emailSent: sent,
         emailProvider: providerName,
@@ -270,16 +298,16 @@ export function CreatePartnerLoginModal({
 
       if (sent) {
         toast.success(
-          `Partner account created and ${
-            apiMode === "ACTIVATION_LINK" ? "48h activation link" : "login credentials"
-          } emailed to ${accountData.email || email.trim()} (${providerName}).`
+          `Partner account created and ${formatOnboardingMethodLabel(resolvedMode)} emailed to ${
+            accountData.email || email.trim()
+          } (${providerName}).`
         );
       } else if (accountData.emailConfigured) {
         toast.warning(
           `Partner account created, but email delivery failed: ${deliveryError || "Check mail settings and retry."}`
         );
       } else {
-        toast.success("Partner account created. Share credentials manually (email transport not configured).");
+        toast.success("Partner account created. Configure outbound mail to dispatch onboarding emails.");
       }
     } catch (err: unknown) {
       setError(getErrorMessage(err));
@@ -311,41 +339,59 @@ export function CreatePartnerLoginModal({
       `Login URL: ${credentials.loginUrl}`,
       `Login ID (Email): ${credentials.email}`,
       credentials.password ? `Temporary Password: ${credentials.password}` : ``,
-      credentials.activationLink ? `Activation Link: ${credentials.activationLink}` : ``,
-      `Account Status: ACTIVE ${credentials.mustChangePassword ? "(PASSWORD CHANGE REQUIRED)" : ""}`,
-      `Security Notice: Please replace your temporary password upon first sign-in.`,
+      `Account Status: ${credentials.mode === "ACTIVATION_LINK" ? "PENDING ACTIVATION" : "ACTIVE"} ${
+        credentials.mustChangePassword ? "(PASSWORD SETUP REQUIRED)" : ""
+      }`,
+      `Security Notice: Please replace your temporary credentials upon first sign-in.`,
     ]
       .filter(Boolean)
       .join("\n");
 
-    handleCopy(textBlock, "all", "Full credential details");
+    handleCopy(textBlock, "all", "Login summary");
   };
 
   const handleSendEmail = async () => {
-    if (!credentials || !credentials.emailConfigured) return;
+    if (!application?.id) return;
     try {
       setEmailSending(true);
-      const res = await fetch(
-        getClientApiUrl(`/api/v1/admin/brokers/${credentials.partnerId}/actions`),
-        {
-        credentials: "include",
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "resend_activation",
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(getErrorMessage(data) || "Failed to dispatch email");
+      const data = await sendPartnerOnboardingReminderRequest(application.id);
       setEmailSent(true);
       setCredentials((prev) =>
         prev
-          ? { ...prev, emailError: null, emailProvider: data.emailProvider || prev.emailProvider }
+          ? {
+              ...prev,
+              password: null,
+              isReminder: true,
+              mode: data.onboardingMethod || prev.mode,
+              emailError: null,
+              emailProvider: data.emailProvider || prev.emailProvider,
+            }
           : prev
       );
-      toast.success(data.message || `Activation details emailed to ${credentials.email}`);
+      onSuccess({
+        partnerId: data.partnerId || credentials?.partnerId || "",
+        email: data.email || credentials?.email || application.email,
+        name: data.name || credentials?.name || application.fullName,
+        designation: credentials?.designation || application.occupation,
+        mode: data.onboardingMethod || credentials?.mode || "GENERATED_PASSWORD",
+        applicationDbId: application.id,
+        isReminder: true,
+        lastOnboardingEmailSentAt: data.lastOnboardingEmailSentAt,
+        onboardingEmailCount: data.onboardingEmailCount,
+        emailConfigured: true,
+        emailSent: true,
+        emailProvider: data.emailProvider,
+        emailError: null,
+      });
+      toast.success(
+        data.message ||
+          `Onboarding reminder (${formatOnboardingMethodLabel(data.onboardingMethod)}) sent to ${
+            data.email || application.email
+          }.`
+      );
     } catch (err: unknown) {
       const msg = getErrorMessage(err);
+      setError(msg);
       setCredentials((prev) => (prev ? { ...prev, emailError: msg } : prev));
       toast.error(msg);
     } finally {
@@ -370,6 +416,8 @@ export function CreatePartnerLoginModal({
               <h2 className="text-base font-bold text-white">
                 {credentials
                   ? "Partner Account Created Successfully"
+                  : alreadyProvisioned
+                  ? "Partner Login Already Created"
                   : isApproved
                   ? "Create Broker Login"
                   : "Approve & Create Login"}
@@ -481,26 +529,15 @@ export function CreatePartnerLoginModal({
                     </button>
                   </div>
                 </div>
-              ) : credentials.activationLink ? (
-                <div className="py-1 border-b border-white/5 space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400 font-medium">Activation Link:</span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(credentials.activationLink!, "link", "Activation Link")}
-                      className="text-gray-400 hover:text-white text-[11px] flex items-center gap-1"
-                    >
-                      {copiedKey === "link" ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                      <span>Copy Link</span>
-                    </button>
-                  </div>
-                  <p className="font-mono text-[11px] text-gray-300 break-all bg-black/40 p-2 rounded border border-white/5">
-                    {credentials.activationLink}
-                  </p>
+              ) : credentials.mode === "ACTIVATION_LINK" ? (
+                <div className="py-2 border-b border-white/5 text-gray-300 text-[11px] leading-relaxed">
+                  Single-use 48-hour activation link dispatched directly to{" "}
+                  <strong className="text-white">{credentials.email}</strong>. For security, raw activation tokens are never shown or returned in admin API responses.
+                </div>
+              ) : credentials.isReminder ? (
+                <div className="py-2 border-b border-white/5 text-gray-300 text-[11px] leading-relaxed">
+                  A fresh temporary password was provisioned securely and emailed directly to{" "}
+                  <strong className="text-white">{credentials.email}</strong> via Resend.
                 </div>
               ) : null}
 
@@ -559,7 +596,7 @@ export function CreatePartnerLoginModal({
                   className="shrink-0 px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-white disabled:opacity-50 text-[#09090B] font-medium flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Mail className="w-3.5 h-3.5" />
-                  <span>{emailSending ? "Sending..." : emailSent ? "Resend Email" : "Retry Email"}</span>
+                  <span>{emailSending ? "Sending..." : emailSent ? "Resend Reminder Mail" : "Retry Reminder"}</span>
                 </button>
               </div>
             ) : (
@@ -627,6 +664,51 @@ export function CreatePartnerLoginModal({
               >
                 Done
               </button>
+            </div>
+          </div>
+        ) : alreadyProvisioned ? (
+          <div className="space-y-4 text-xs">
+            <div className="p-4 rounded-xl bg-[#18181b] border border-white/10 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-white font-semibold">Login Already Created</span>
+                <span className="px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 text-[10px] font-medium text-neutral-200">
+                  {formatOnboardingMethodLabel(application.onboardingMethod)}
+                </span>
+              </div>
+              <p className="text-gray-400 leading-relaxed">
+                This application already has a provisioned Broker Portal login for{" "}
+                <strong className="text-white">{application.email}</strong>. Duplicate login creation is disabled.
+              </p>
+              {application.onboardingCompleted ? (
+                <p className="text-emerald-400 font-medium">
+                  Onboarding complete — the partner has already signed in or activated their account. Reminder emails are disabled.
+                </p>
+              ) : (
+                <p className="text-amber-300">
+                  You can dispatch a reminder email using the exact same{" "}
+                  <strong>{formatOnboardingMethodLabel(application.onboardingMethod)}</strong> mode.
+                </p>
+              )}
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="px-4 py-2 rounded-xl text-gray-400 hover:text-white transition-colors"
+              >
+                Close
+              </button>
+              {!application.onboardingCompleted && (
+                <button
+                  type="button"
+                  disabled={emailSending}
+                  onClick={handleSendEmail}
+                  className="px-5 py-2.5 rounded-xl bg-[#F4F4F5] hover:bg-white disabled:opacity-40 text-[#09090B] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  {emailSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
+                  <span>{emailSending ? "Sending Reminder..." : "Resend Reminder Mail"}</span>
+                </button>
+              )}
             </div>
           </div>
         ) : (

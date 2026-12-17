@@ -18,11 +18,20 @@ import {
   UserCheck,
   ShieldCheck,
   Trash2,
+  Mail,
+  Loader2,
 } from "lucide-react";
 import { format } from "date-fns";
+import { toast } from "@/lib/notifications/toast";
+import { getErrorMessage } from "@/lib/errors/client";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import { ExportPartnersModal } from "@/components/admin/export/ExportPartnersModal";
 import { CreatePartnerLoginModal, type PartnerAccountDeliveryResult } from "@/components/admin/partner/CreatePartnerLoginModal";
-import { PartnerDeliveryBanner } from "@/components/admin/partner/PartnerDeliveryBanner";
+import {
+  PartnerDeliveryBanner,
+  formatOnboardingMethodLabel,
+  sendPartnerOnboardingReminderRequest,
+} from "@/components/admin/partner/PartnerDeliveryBanner";
 import { DeleteApplicationModal } from "@/components/admin/partner/DeleteApplicationModal";
 import { BulkDeleteApplicationsModal } from "@/components/admin/partner/BulkDeleteApplicationsModal";
 
@@ -39,8 +48,9 @@ export default function BusinessPartnerApplicationsPage() {
   const [exportType, setExportType] = useState<"APPLICATIONS" | "CONFIRMED_PARTNERS">("APPLICATIONS");
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
 
-  // Approval & Login Creation Modal State
+  // Approval, Login Creation & Reminder State
   const [selectedAppForLogin, setSelectedAppForLogin] = useState<any | null>(null);
+  const [resendingAppId, setResendingAppId] = useState<string | null>(null);
   const [deliveryBanner, setDeliveryBanner] = useState<PartnerAccountDeliveryResult | null>(null);
 
   // Deletion Modal State
@@ -50,8 +60,10 @@ export default function BusinessPartnerApplicationsPage() {
   const fetchApplications = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`/api/v1/admin/business-partner/applications?limit=100`, {
-        credentials: "include" });
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/business-partners/applications?limit=100`), {
+        credentials: "include",
+        cache: "no-store",
+      });
       if (!res.ok) throw new Error("Failed to load applications");
       const data = await res.json();
       setApplications(data.applications ?? []);
@@ -59,6 +71,49 @@ export default function BusinessPartnerApplicationsPage() {
       setError((err as Error).message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendReminder = async (app: any) => {
+    try {
+      setResendingAppId(app.id);
+      const result = await sendPartnerOnboardingReminderRequest(app.id);
+      setDeliveryBanner({
+        partnerId: result.partnerId || app.linkedBroker?.partnerId || "",
+        email: result.email || app.linkedUser?.email || app.email,
+        name: result.name || app.fullName,
+        mode: result.onboardingMethod || app.onboardingMethod || "GENERATED_PASSWORD",
+        applicationDbId: app.id,
+        isReminder: true,
+        lastOnboardingEmailSentAt: result.lastOnboardingEmailSentAt,
+        onboardingEmailCount: result.onboardingEmailCount,
+        emailConfigured: true,
+        emailSent: true,
+        emailProvider: result.emailProvider || "resend",
+        emailError: null,
+      });
+      toast.success(
+        result.message ||
+          `Onboarding reminder (${formatOnboardingMethodLabel(result.onboardingMethod)}) accepted via ${result.emailProvider || "Resend"}.`
+      );
+      await fetchApplications();
+    } catch (err: unknown) {
+      const msg = getErrorMessage(err);
+      setDeliveryBanner({
+        partnerId: app.linkedBroker?.partnerId || "",
+        email: app.linkedUser?.email || app.email,
+        name: app.fullName,
+        mode: app.onboardingMethod || "GENERATED_PASSWORD",
+        applicationDbId: app.id,
+        isReminder: true,
+        emailConfigured: true,
+        emailSent: false,
+        emailProvider: "resend",
+        emailError: msg,
+      });
+      toast.error(msg);
+    } finally {
+      setResendingAppId(null);
     }
   };
 
@@ -165,7 +220,11 @@ export default function BusinessPartnerApplicationsPage() {
         </div>
       )}
 
-      <PartnerDeliveryBanner banner={deliveryBanner} onUpdate={setDeliveryBanner} />
+      <PartnerDeliveryBanner
+        banner={deliveryBanner}
+        onUpdate={setDeliveryBanner}
+        onResentSuccess={fetchApplications}
+      />
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
@@ -283,40 +342,20 @@ export default function BusinessPartnerApplicationsPage() {
                         {format(new Date(app.createdAt), "MMM d, yyyy")}
                       </td>
                       <td className="p-4">
-                        <div className="flex flex-col gap-1 items-start">
+                        <div className="flex flex-col gap-1.5 items-start">
                           <span className={`inline-flex items-center px-2 py-1 rounded-sm text-[10px] font-semibold uppercase tracking-wider border ${getStatusColor(app.status)}`}>
                             {app.status.replace(/_/g, " ")}
                           </span>
-                          {app.status === "APPROVED" && (
+                          {app.loginCreated ? (
                             <>
-                              {app.accountStatus === "ACTIVE" && (
-                                <span
-                                  title="Active Broker Account"
-                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
-                                >
-                                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                                  Account: Active
-                                </span>
-                              )}
-                              {app.accountStatus === "PASSWORD_CHANGE_REQUIRED" && (
-                                <span
-                                  title="Account active, password change required at first login"
-                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/[0.04] text-neutral-400 border border-white/[0.08]"
-                                >
-                                  <Lock className="w-3 h-3 text-neutral-400" />
-                                  Password Setup Req.
-                                </span>
-                              )}
-                              {app.accountStatus === "CREATION_PENDING" && (
-                                <span
-                                  title="Activation link sent, pending partner verification"
-                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/[0.05] text-neutral-300 border border-white/[0.08]"
-                                >
-                                  <Clock className="w-3 h-3 text-neutral-400" />
-                                  Activation Pending
-                                </span>
-                              )}
-                              {app.accountStatus === "DISABLED" && (
+                              <span
+                                title={`Login provisioned via ${formatOnboardingMethodLabel(app.onboardingMethod)}`}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25"
+                              >
+                                <UserCheck className="w-3 h-3 text-emerald-400" />
+                                Login Created · {formatOnboardingMethodLabel(app.onboardingMethod)}
+                              </span>
+                              {app.accountStatus === "DISABLED" ? (
                                 <span
                                   title="Partner account is deactivated or suspended"
                                   className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-500/10 text-red-400 border border-red-500/30"
@@ -324,23 +363,52 @@ export default function BusinessPartnerApplicationsPage() {
                                   <ShieldOff className="w-3 h-3 text-red-400" />
                                   Account: Disabled
                                 </span>
-                              )}
-                              {(!app.accountStatus || app.accountStatus === "NOT_CREATED") && (
+                              ) : app.onboardingCompleted ? (
                                 <span
-                                  title="Application approved but partner has no active login credentials yet"
-                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30"
+                                  title="Partner completed activation / first login setup"
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
                                 >
-                                  <ShieldAlert className="w-3 h-3 text-amber-400" />
-                                  No login yet
+                                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                                  Onboarding Complete
+                                </span>
+                              ) : app.onboardingMethod === "ACTIVATION_LINK" ? (
+                                <span
+                                  title="Activation link sent, awaiting partner activation"
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/[0.05] text-neutral-300 border border-white/[0.08]"
+                                >
+                                  <Clock className="w-3 h-3 text-neutral-400" />
+                                  Activation Pending
+                                </span>
+                              ) : (
+                                <span
+                                  title="Account created, awaiting partner first login & password setup"
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/[0.04] text-neutral-300 border border-white/[0.08]"
+                                >
+                                  <Lock className="w-3 h-3 text-neutral-400" />
+                                  First Login Pending
+                                </span>
+                              )}
+                              {app.lastOnboardingEmailSentAt && (
+                                <span className="text-[10px] text-gray-500">
+                                  Last mail: {format(new Date(app.lastOnboardingEmailSentAt), "MMM d, h:mm a")}
+                                  {app.onboardingEmailCount ? ` (${app.onboardingEmailCount}x)` : ""}
                                 </span>
                               )}
                             </>
-                          )}
+                          ) : app.status === "APPROVED" ? (
+                            <span
+                              title="Application approved but partner has no active login credentials yet"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30"
+                            >
+                              <ShieldAlert className="w-3 h-3 text-amber-400" />
+                              No login yet
+                            </span>
+                          ) : null}
                         </div>
                       </td>
                       <td className="p-4 text-right">
-                        <div className="inline-flex items-center gap-2 justify-end">
-                          {app.status === "APPROVED" && (!app.accountStatus || app.accountStatus === "NOT_CREATED") && (
+                        <div className="inline-flex flex-wrap items-center gap-2 justify-end">
+                          {app.status === "APPROVED" && !app.loginCreated && !app.hasUsableLogin && (
                             <button
                               onClick={() => setSelectedAppForLogin(app)}
                               className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 transition-colors"
@@ -350,27 +418,7 @@ export default function BusinessPartnerApplicationsPage() {
                               Create Login
                             </button>
                           )}
-                          {app.status === "APPROVED" && (app.accountStatus === "ACTIVE" || app.accountStatus === "PASSWORD_CHANGE_REQUIRED") && (
-                            <Link
-                              href={app.linkedUser?.brokerProfileId ? `/admin/crm/brokers/${app.linkedUser.brokerProfileId}` : `/admin/crm/brokers`}
-                              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 transition-colors"
-                              title="View and manage active partner account dossier"
-                            >
-                              <UserCheck className="w-3 h-3 text-emerald-400" />
-                              Manage Account
-                            </Link>
-                          )}
-                          {app.status === "APPROVED" && app.accountStatus === "DISABLED" && (
-                            <Link
-                              href={app.linkedUser?.brokerProfileId ? `/admin/crm/brokers/${app.linkedUser.brokerProfileId}` : `/admin/crm/brokers`}
-                              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition-colors"
-                              title="Reactivate partner account"
-                            >
-                              <ShieldCheck className="w-3 h-3 text-red-400" />
-                              Reactivate Account
-                            </Link>
-                          )}
-                          {app.status !== "APPROVED" && app.status !== "REJECTED" && (
+                          {app.status !== "APPROVED" && app.status !== "REJECTED" && !app.loginCreated && !app.hasUsableLogin && (
                             <button
                               onClick={() => setSelectedAppForLogin(app)}
                               className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 transition-colors"
@@ -379,6 +427,42 @@ export default function BusinessPartnerApplicationsPage() {
                               <UserPlus className="w-3 h-3" />
                               Approve & Create Login
                             </button>
+                          )}
+                          {app.loginCreated && app.canResendOnboarding && (
+                            <button
+                              type="button"
+                              disabled={resendingAppId === app.id}
+                              onClick={() => handleResendReminder(app)}
+                              className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md bg-[#F4F4F5] hover:bg-white disabled:opacity-50 text-[#09090B] transition-colors cursor-pointer"
+                              title={`Resend onboarding reminder using ${formatOnboardingMethodLabel(app.onboardingMethod)}`}
+                            >
+                              {resendingAppId === app.id ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <Mail className="w-3 h-3" />
+                              )}
+                              <span>{resendingAppId === app.id ? "Sending..." : "Resend Reminder Mail"}</span>
+                            </button>
+                          )}
+                          {app.loginCreated && (app.accountStatus === "ACTIVE" || app.accountStatus === "PASSWORD_CHANGE_REQUIRED" || app.accountStatus === "CREATION_PENDING") && (
+                            <Link
+                              href={app.linkedUser?.brokerProfileId ? `/admin/crm/brokers/${app.linkedUser.brokerProfileId}` : `/admin/crm/brokers`}
+                              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 transition-colors"
+                              title="View and manage partner account dossier"
+                            >
+                              <UserCheck className="w-3 h-3 text-emerald-400" />
+                              Manage Account
+                            </Link>
+                          )}
+                          {app.loginCreated && app.accountStatus === "DISABLED" && (
+                            <Link
+                              href={app.linkedUser?.brokerProfileId ? `/admin/crm/brokers/${app.linkedUser.brokerProfileId}` : `/admin/crm/brokers`}
+                              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition-colors"
+                              title="Reactivate partner account"
+                            >
+                              <ShieldCheck className="w-3 h-3 text-red-400" />
+                              Reactivate Account
+                            </Link>
                           )}
                           <Link 
                             href={`/admin/business-partners/applications/${app.id}`}

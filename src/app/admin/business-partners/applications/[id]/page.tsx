@@ -21,9 +21,17 @@ import {
   AlertCircle,
   ShieldAlert,
   Key,
+  Mail,
+  Loader2,
+  CheckCircle2,
 } from "lucide-react";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import { CreatePartnerLoginModal, type PartnerAccountDeliveryResult } from "@/components/admin/partner/CreatePartnerLoginModal";
-import { PartnerDeliveryBanner } from "@/components/admin/partner/PartnerDeliveryBanner";
+import {
+  PartnerDeliveryBanner,
+  formatOnboardingMethodLabel,
+  sendPartnerOnboardingReminderRequest,
+} from "@/components/admin/partner/PartnerDeliveryBanner";
 import { ResetBrokerPasswordModal } from "@/components/admin/partner/ResetBrokerPasswordModal";
 import { format } from "date-fns";
 
@@ -38,6 +46,7 @@ export default function ApplicationDetailPage() {
   const [actionModal, setActionModal] = useState<"APPROVE" | "REJECT" | "ON_HOLD" | "MORE_INFO" | "UNDER_REVIEW" | null>(null);
   const [isCreateLoginOpen, setIsCreateLoginOpen] = useState(false);
   const [deliveryBanner, setDeliveryBanner] = useState<PartnerAccountDeliveryResult | null>(null);
+  const [resendingOnboarding, setResendingOnboarding] = useState(false);
   const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
   const [submittingAction, setSubmittingAction] = useState(false);
 
@@ -57,8 +66,10 @@ export default function ApplicationDetailPage() {
   const fetchApplication = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`/api/v1/admin/business-partner/applications/${params.id}`, {
-        credentials: "include" });
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/business-partners/applications/${params.id}`), {
+        credentials: "include",
+        cache: "no-store",
+      });
       if (!res.ok) throw new Error("Failed to load application");
       const data = await res.json();
       setApp(data);
@@ -66,6 +77,50 @@ export default function ApplicationDetailPage() {
       setError((err as Error).message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendOnboarding = async () => {
+    if (!app?.id) return;
+    try {
+      setResendingOnboarding(true);
+      const result = await sendPartnerOnboardingReminderRequest(app.id);
+      setDeliveryBanner({
+        partnerId: result.partnerId || app.linkedBroker?.partnerId || "",
+        email: result.email || app.linkedUser?.email || app.email,
+        name: result.name || app.fullName,
+        mode: result.onboardingMethod || app.onboardingMethod || "GENERATED_PASSWORD",
+        applicationDbId: app.id,
+        isReminder: true,
+        lastOnboardingEmailSentAt: result.lastOnboardingEmailSentAt,
+        onboardingEmailCount: result.onboardingEmailCount,
+        emailConfigured: true,
+        emailSent: true,
+        emailProvider: result.emailProvider || "resend",
+        emailError: null,
+      });
+      toast.success(
+        result.message ||
+          `Onboarding reminder (${formatOnboardingMethodLabel(result.onboardingMethod)}) accepted via ${result.emailProvider || "Resend"}.`
+      );
+      await fetchApplication();
+    } catch (err: unknown) {
+      const msg = getErrorMessage(err);
+      setDeliveryBanner({
+        partnerId: app.linkedBroker?.partnerId || "",
+        email: app.linkedUser?.email || app.email,
+        name: app.fullName,
+        mode: app.onboardingMethod || "GENERATED_PASSWORD",
+        applicationDbId: app.id,
+        isReminder: true,
+        emailConfigured: true,
+        emailSent: false,
+        emailProvider: "resend",
+        emailError: msg,
+      });
+      toast.error(msg);
+    } finally {
+      setResendingOnboarding(false);
     }
   };
 
@@ -225,10 +280,12 @@ export default function ApplicationDetailPage() {
               <button onClick={() => setActionModal("MORE_INFO")} className="bg-[#111] border border-white/10 text-white px-4 py-2 rounded-sm text-sm hover:bg-white/5">Request Info</button>
               <button onClick={() => setActionModal("ON_HOLD")} className="bg-yellow-500/10 border border-yellow-500/30 text-yellow-500 px-4 py-2 rounded-sm text-sm hover:bg-yellow-500/20">Hold</button>
               <button onClick={() => setActionModal("REJECT")} className="bg-red-500/10 border border-red-500/30 text-red-500 px-4 py-2 rounded-sm text-sm hover:bg-red-500/20">Reject</button>
-              <button onClick={() => setIsCreateLoginOpen(true)} className="bg-[#F4F4F5] hover:bg-white text-[#09090B] font-medium transition-colors font-semibold px-4 py-2 rounded-sm text-sm transition-colors flex items-center gap-1.5 shadow-sm"><UserPlus className="w-4 h-4" /> Approve & Create Login</button>
+              {!app.loginCreated && !app.hasUsableLogin && (
+                <button onClick={() => setIsCreateLoginOpen(true)} className="bg-[#F4F4F5] hover:bg-white text-[#09090B] font-medium transition-colors font-semibold px-4 py-2 rounded-sm text-sm transition-colors flex items-center gap-1.5 shadow-sm"><UserPlus className="w-4 h-4" /> Approve & Create Login</button>
+              )}
             </>
           )}
-          {app.status === "APPROVED" && !app.hasUsableLogin && (
+          {app.status === "APPROVED" && !app.loginCreated && !app.hasUsableLogin && (
             <button 
               onClick={() => setIsCreateLoginOpen(true)} 
               className="bg-amber-500 hover:bg-amber-400 text-black font-semibold px-4 py-2 rounded-sm text-sm transition-colors flex items-center gap-1.5 shadow-sm"
@@ -236,12 +293,27 @@ export default function ApplicationDetailPage() {
               <UserPlus className="w-4 h-4" /> Create Login
             </button>
           )}
+          {app.loginCreated && app.canResendOnboarding && (
+            <button
+              type="button"
+              disabled={resendingOnboarding}
+              onClick={handleResendOnboarding}
+              className="bg-[#F4F4F5] hover:bg-white disabled:opacity-50 text-[#09090B] font-semibold px-4 py-2 rounded-sm text-sm transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              {resendingOnboarding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+              <span>{resendingOnboarding ? "Sending Reminder..." : "Resend Reminder Mail"}</span>
+            </button>
+          )}
         </div>
       </div>
 
-      <PartnerDeliveryBanner banner={deliveryBanner} onUpdate={setDeliveryBanner} />
+      <PartnerDeliveryBanner
+        banner={deliveryBanner}
+        onUpdate={setDeliveryBanner}
+        onResentSuccess={fetchApplication}
+      />
 
-      {app.status === "APPROVED" && !app.hasUsableLogin && (
+      {app.status === "APPROVED" && !app.loginCreated && !app.hasUsableLogin && (
         <div className="mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 flex-shrink-0 text-amber-400" />
@@ -262,31 +334,68 @@ export default function ApplicationDetailPage() {
         </div>
       )}
 
-      {app.linkedBroker && (
-        <div className="mb-6 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 flex-shrink-0 text-green-400" />
-            <div>
-              <p className="font-semibold text-sm text-white">Active Partner Account</p>
-              <p className="text-xs text-green-300/80">
-                Partner ID: <strong className="font-mono text-white">{app.linkedBroker.partnerId}</strong> | Referral Code: <strong className="font-mono text-white">{app.linkedBroker.referralCode}</strong> | Login: <span className="font-mono text-white">{app.linkedUser?.email || app.email}</span>
+      {(app.loginCreated || app.linkedBroker) && (
+        <div className="mb-6 p-4 rounded-xl bg-[#141615] border border-emerald-500/25 text-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 flex-shrink-0 text-emerald-400 mt-0.5" />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-semibold text-sm text-white">Login Created</p>
+                <span className="px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 text-[10px] font-medium text-neutral-200">
+                  Mode: {formatOnboardingMethodLabel(app.onboardingMethod)}
+                </span>
+                {app.onboardingCompleted ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-medium text-emerald-300">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Onboarding Complete
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-[10px] font-medium text-amber-300">
+                    Pending First Login / Setup
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-neutral-300">
+                Partner ID: <strong className="font-mono text-white">{app.linkedBroker?.partnerId || "PENDING"}</strong> | Referral Code: <strong className="font-mono text-white">{app.linkedBroker?.referralCode || "PENDING"}</strong> | Login: <span className="font-mono text-white">{app.linkedUser?.email || app.email}</span>
+              </p>
+              <p className="text-[11px] text-neutral-400">
+                {app.loginCreatedAt ? `Provisioned: ${format(new Date(app.loginCreatedAt), "MMM d, yyyy h:mm a")}` : "Account linked"}
+                {app.lastOnboardingEmailSentAt
+                  ? ` · Last onboarding email: ${format(new Date(app.lastOnboardingEmailSentAt), "MMM d, yyyy h:mm a")} (${app.onboardingEmailCount || 1} sent)`
+                  : " · No onboarding email confirmed yet"}
+                {app.onboardingCompleted ? " · Partner completed activation/setup — reminder emails disabled." : ""}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsResetPasswordOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors flex items-center gap-1.5"
-            >
-              <Key className="w-3.5 h-3.5" />
-              Reset Password
-            </button>
-            <Link
-              href={`/admin/crm/brokers/${app.linkedBroker.id}`}
-              className="px-3.5 py-1.5 rounded-lg bg-green-500/20 hover:bg-green-500/30 text-xs font-semibold text-white transition-colors text-center"
-            >
-              Manage Partner Dossier →
-            </Link>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {app.canResendOnboarding && (
+              <button
+                type="button"
+                disabled={resendingOnboarding}
+                onClick={handleResendOnboarding}
+                className="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-white disabled:opacity-50 text-xs font-semibold text-[#09090B] transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                {resendingOnboarding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
+                <span>{resendingOnboarding ? "Sending..." : "Resend Reminder Mail"}</span>
+              </button>
+            )}
+            {app.linkedBroker && (
+              <>
+                <button
+                  onClick={() => setIsResetPasswordOpen(true)}
+                  className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors flex items-center gap-1.5"
+                >
+                  <Key className="w-3.5 h-3.5" />
+                  Reset Password
+                </button>
+                <Link
+                  href={`/admin/crm/brokers/${app.linkedBroker.id}`}
+                  className="px-3.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-semibold text-white transition-colors text-center"
+                >
+                  Manage Partner Dossier →
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
