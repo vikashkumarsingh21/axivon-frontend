@@ -52,6 +52,7 @@ import {
   SERVICE_TYPE_LABELS,
 } from "@/lib/clients/client-service";
 import { ClientStatus, ProjectStatus, ServiceType } from "@/types/client-enums";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 interface ContractItem {
   id: string;
@@ -246,10 +247,18 @@ export default function ClientDetailPage({
 
   const fetchClientDetails = useCallback(async () => {
     try {
-      const res = await fetch(`/api/v1/admin/clients/${clientId}`, { credentials: "include" });
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/clients/${clientId}`), {
+        credentials: "include",
+      });
       const json = await res.json();
-      if (res.ok && json.success) {
-        setClient(json.data);
+      if (res.ok && json.success && json.data) {
+        setClient({
+          ...json.data,
+          projects: Array.isArray(json.data.projects) ? json.data.projects : [],
+          notes: Array.isArray(json.data.notes) ? json.data.notes : [],
+          activityLogs: Array.isArray(json.data.activityLogs) ? json.data.activityLogs : [],
+          emailLogs: Array.isArray(json.data.emailLogs) ? json.data.emailLogs : [],
+        });
         setProfileForm({
           fullName: json.data.fullName || "",
           companyName: json.data.companyName || "",

@@ -36,6 +36,8 @@ import {
   SERVICE_TYPE_LABELS,
 } from "@/lib/clients/client-service";
 import { ClientSource, ClientStatus, ServiceType } from "@/types/client-enums";
+import { getClientApiUrl } from "@/lib/public-api-cache";
+import { getErrorMessage } from "@/lib/errors/client";
 
 interface ClientRecord {
   id: string;
@@ -72,6 +74,7 @@ interface ClientRecord {
 export default function ClientsPage() {
   const [clients, setClients] = useState<ClientRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
@@ -90,6 +93,7 @@ export default function ClientsPage() {
 
   const fetchClients = useCallback(async () => {
     setLoading(true);
+    setErrorMsg(null);
     try {
       const params = new URLSearchParams();
       if (search) params.set("search", search);
@@ -101,18 +105,23 @@ export default function ClientsPage() {
       params.set("page", page.toString());
       params.set("limit", "15");
 
-      const res = await fetch(`/api/v1/admin/clients?${params.toString()}`, { credentials: "include" });
+      const res = await fetch(getClientApiUrl(`/api/v1/admin/clients?${params.toString()}`), {
+        credentials: "include",
+      });
       const json = await res.json();
       if (res.ok && json.success) {
-        setClients(json.data || []);
+        setClients(Array.isArray(json.data) ? json.data : []);
         setTotalPages(json.pagination?.totalPages || 1);
-        setTotalRecords(json.pagination?.total || 0);
+        setTotalRecords(json.pagination?.total ?? (Array.isArray(json.data) ? json.data.length : 0));
         if (json.pagination?.sourceCounts) {
           setSourceCounts(json.pagination.sourceCounts);
         }
+      } else {
+        setErrorMsg(getErrorMessage(json) || "Failed to load client directory.");
       }
     } catch (err) {
       console.error("Failed to load clients:", err);
+      setErrorMsg(getErrorMessage(err) || "Failed to load client directory.");
     } finally {
       setLoading(false);
     }
@@ -267,6 +276,18 @@ export default function ClientsPage() {
       </div>
 
       {/* ─── Filter Section ─── */}
+      {errorMsg && (
+        <div className="p-3.5 rounded-xl border border-red-500/25 bg-red-500/10 text-xs text-red-300 flex items-center justify-between gap-3">
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            onClick={fetchClients}
+            className="px-2.5 py-1 rounded bg-red-500/20 hover:bg-red-500/30 text-red-200 font-medium shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="bg-[#111215] border border-white/[0.07] p-4 rounded-xl space-y-4">
         {/* Search & Top Row Filters */}
         <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
@@ -474,7 +495,9 @@ export default function ClientsPage() {
                 </tr>
               ) : (
                 clients.map((client) => {
-                  const latestProject = client.projects?.[0];
+                  const clientProjects = Array.isArray(client.projects) ? client.projects : [];
+                  const latestProject = clientProjects[0];
+                  const projectCount = client._count?.projects ?? clientProjects.length ?? 0;
                   return (
                     <tr
                       key={client.id}
@@ -484,14 +507,14 @@ export default function ClientsPage() {
                       <td className="py-3.5 px-4">
                         <div className="flex items-start gap-3">
                           <div className="w-8 h-8 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-xs font-semibold text-neutral-300 shrink-0 mt-0.5">
-                            {client.fullName.charAt(0).toUpperCase()}
+                            {(client.fullName || "C").charAt(0).toUpperCase()}
                           </div>
                           <div>
                             <Link
                               href={`/admin/clients/${client.id}`}
                               className="font-medium text-white hover:text-neutral-300 transition-colors"
                             >
-                              {client.fullName}
+                              {client.fullName || "Unnamed Client"}
                             </Link>
                             {client.companyName ? (
                               <p className="text-xs text-neutral-400 flex items-center gap-1 mt-0.5">
@@ -541,15 +564,15 @@ export default function ClientsPage() {
 
                       {/* Projects info */}
                       <td className="py-3.5 px-4">
-                        {client._count.projects > 0 ? (
+                        {projectCount > 0 ? (
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-medium text-white truncate max-w-[200px]" title={latestProject?.title}>
-                                {latestProject?.title || "Project"}
+                                {latestProject?.title || `${projectCount} linked project${projectCount > 1 ? "s" : ""}`}
                               </span>
-                              {client._count.projects > 1 && (
+                              {projectCount > 1 && (
                                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.05] text-neutral-400 border border-white/[0.08] tabular-nums">
-                                  +{client._count.projects - 1} more
+                                  +{projectCount - 1} more
                                 </span>
                               )}
                             </div>
@@ -568,17 +591,21 @@ export default function ClientsPage() {
                       {/* Created At */}
                       <td className="py-3.5 px-4 whitespace-nowrap text-xs text-neutral-400">
                         <p className="text-neutral-300 font-mono tabular-nums">
-                          {new Date(client.createdAt).toLocaleDateString("en-IN", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })}
+                          {client.createdAt
+                            ? new Date(client.createdAt).toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })
+                            : "—"}
                         </p>
                         <p className="text-[10px] text-neutral-500 font-mono tabular-nums">
-                          {new Date(client.createdAt).toLocaleTimeString("en-IN", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {client.createdAt
+                            ? new Date(client.createdAt).toLocaleTimeString("en-IN", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : ""}
                         </p>
                       </td>
 
