@@ -1,36 +1,44 @@
 // src/lib/seo/config.ts
 // Axivon Technologies — Single Source of Truth for Site & SEO Configuration
-// ─────────────────────────────────────────────────────────────────────────────
+// Derived from src/lib/company.ts so UI, metadata, and JSON-LD stay aligned.
+
+import { COMPANY } from "@/lib/company";
+import { CANONICAL_ORIGIN } from "./canonical";
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://axivontech.in";
+  (() => {
+    const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+    if (!raw) return CANONICAL_ORIGIN;
+    try {
+      const parsed = new URL(raw);
+      return parsed.hostname === "www.axivontech.in"
+        ? CANONICAL_ORIGIN
+        : parsed.origin;
+    } catch {
+      return CANONICAL_ORIGIN;
+    }
+  })();
 
-export const SITE_NAME = "Axivon Technologies";
-export const SHORT_NAME = "Axivon";
+export const SITE_NAME = COMPANY.brandName;
+export const SHORT_NAME = COMPANY.shortName;
 
-export const DEFAULT_TITLE = "Axivon Technologies | AI & Software Engineering";
-export const DEFAULT_DESCRIPTION =
-  "Axivon Technologies engineers custom software, web platforms, mobile apps, and AI solutions for startups and growing businesses in the USA and India.";
+export const DEFAULT_TITLE = `${COMPANY.brandName} | Web, Software & AI Solutions`;
+export const DEFAULT_DESCRIPTION = COMPANY.shortMetaDescription;
 
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/logo/logo-full.png`;
 export const DEFAULT_OG_IMAGE_SQUARE = `${SITE_URL}/assets/logo/logo-icon.png`;
 
-export const FOUNDED_YEAR = "2026";
-
 export const CONTACT_INFO = {
-  email: "info@axivontech.in",
-  phone: "+91 9473263768",
-  phoneTel: "+919473263768",
-  headquarters: "Remote-first technology company serving clients in the USA and India",
-  areaServed: ["US", "IN"] as const,
-  languages: ["English", "Hindi"] as const,
+  email: COMPANY.contact.email,
+  phone: COMPANY.contact.phoneDisplay,
+  phoneTel: COMPANY.contact.phone,
+  operatingModel: COMPANY.operatingModel.serviceAreaHeadline,
+  areaServed: COMPANY.operatingModel.areaServed,
+  languages: COMPANY.operatingModel.availableLanguages,
 };
 
 // Confirmed official social profiles only. Do NOT add unverified profiles.
-export const SOCIAL_PROFILES = {
-  linkedin: "https://www.linkedin.com/company/axivon-technology/",
-  instagram: "https://www.instagram.com/axivontechnology/",
-} as const;
+export const SOCIAL_PROFILES = COMPANY.social;
 
 export const siteConfig = {
   name: SITE_NAME,
@@ -42,7 +50,6 @@ export const siteConfig = {
   ogImageSquare: DEFAULT_OG_IMAGE_SQUARE,
   contact: CONTACT_INFO,
   social: SOCIAL_PROFILES,
-  foundedYear: FOUNDED_YEAR,
 } as const;
 
 export type SiteConfig = typeof siteConfig;

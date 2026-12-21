@@ -16,7 +16,7 @@ export default function PartnerApplicationForm() {
   const [submittedAppId, setSubmittedAppId] = useState("");
   const [copiedAppId, setCopiedAppId] = useState(false);
   const [showStatusChecker, setShowStatusChecker] = useState(false);
-  const [statusEmail, setStatusEmail] = useState("");
+  const [confirmationMessage, setConfirmationMessage] = useState("");
   const [statusAppId, setStatusAppId] = useState("");
   const [checkedStatus, setCheckedStatus] = useState<any>(null);
   const [statusChecking, setStatusChecking] = useState(false);
@@ -166,7 +166,7 @@ export default function PartnerApplicationForm() {
         setSubmittedAppId(resolvedAppId);
         setStatusAppId(resolvedAppId);
       }
-      setStatusEmail(formData.email);
+      setConfirmationMessage(data?.emailSent ? "Check your email for the verification link." : "Save your receipt. The verification email could not be sent.");
       setIsSubmitted(true);
       toast.success("Application submitted successfully!");
       trackPartnerApplication({
@@ -188,12 +188,10 @@ export default function PartnerApplicationForm() {
     setCheckedStatus(null);
     try {
       setStatusChecking(true);
-      const params = new URLSearchParams();
-      if (statusAppId.trim()) params.set("applicationId", statusAppId.trim());
-      if (statusEmail.trim()) params.set("email", statusEmail.trim());
-      const res = await fetch(
-        getClientApiUrl(`/api/v1/public/business-partner/applications/status?${params.toString()}`)
-      );
+      const res = await fetch(getClientApiUrl("/api/v1/public/business-partner/applications/status"), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ applicationId: statusAppId.trim() }),
+      });
       const parsed = await parseApiResponse(res);
       if (!parsed.ok) {
         const msg = parsed.errorMessage || "Failed to check status";
@@ -212,6 +210,70 @@ export default function PartnerApplicationForm() {
     }
   };
 
+  const statusChecker = (
+    <div className="pt-2 text-left">
+          <button
+            type="button"
+            onClick={() => setShowStatusChecker((prev) => !prev)}
+            className="text-xs text-[#C2A878] hover:underline inline-flex items-center gap-1 font-mono mb-3"
+          >
+            <Search className="w-3 h-3" />
+            {showStatusChecker ? "Hide Application Status Checker" : "Check Application Review Status Now"}
+          </button>
+
+          {showStatusChecker && (
+            <form onSubmit={handleCheckStatus} className="bg-[#111317] border border-[#22262D] rounded-xl p-4 space-y-3">
+              <h4 className="text-xs font-semibold text-white flex items-center gap-1.5 font-mono uppercase">
+                <ShieldCheck className="w-4 h-4 text-[#C2A878]" /> Live Status Check
+              </h4>
+              <div className="grid grid-cols-1 gap-2.5 text-xs">
+                <div>
+                  <label className="block text-[11px] text-gray-400 mb-1 font-mono">Private application receipt</label>
+                  <input
+                    type="text"
+                    value={statusAppId}
+                    onChange={(e) => setStatusAppId(e.target.value)}
+                    required
+                    placeholder="Paste the receipt from your confirmation"
+                    className="w-full bg-[#0a0a0a] border border-white/10 rounded-lg px-3 py-2 text-white font-mono text-xs focus:outline-none focus:border-[#C2A878]"
+                  />
+                </div>
+
+              </div>
+
+              {statusError && (
+                <p className="text-[11px] text-red-400 font-mono">{statusError}</p>
+              )}
+
+              {checkedStatus && (
+                <div className="bg-[#0a0a0a] border border-white/10 rounded-lg p-3 text-xs space-y-1.5 font-mono">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-400">Current Status:</span>
+                    <span className="px-2 py-0.5 rounded font-bold bg-[#C2A878]/10 text-[#C2A878] border border-[#C2A878]/30">
+                      {checkedStatus.status.replace(/_/g, " ")}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center text-[11px]">
+                    <span className="text-gray-400">Email Verified:</span>
+                    <span className={checkedStatus.emailVerified ? "text-emerald-400" : "text-amber-400"}>
+                      {checkedStatus.emailVerified ? "Verified ✓" : "Pending Verification"}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={statusChecking}
+                className="w-full py-2 rounded-lg bg-[#C2A878] text-[#0a0a0a] text-xs font-semibold hover:bg-[#d8c090] transition-colors disabled:opacity-50"
+              >
+                {statusChecking ? "Verifying..." : "Query Status"}
+              </button>
+            </form>
+          )}
+        </div>
+  );
+
   if (isSubmitted) {
     return (
       <div className="py-8 max-w-lg mx-auto text-center space-y-6 animate-in fade-in duration-300">
@@ -222,8 +284,7 @@ export default function PartnerApplicationForm() {
         <div>
           <h2 className="text-2xl font-semibold text-white mb-2">Application Submitted Successfully</h2>
           <p className="text-gray-400 text-sm leading-relaxed">
-            Thank you for applying to the AXIVON Business Partner Program. We have dispatched a confirmation email to{" "}
-            <strong className="text-white">{statusEmail}</strong>.
+            {confirmationMessage}
           </p>
         </div>
 
@@ -233,7 +294,7 @@ export default function PartnerApplicationForm() {
               Application Reference ID
             </span>
             <div className="flex items-center justify-between gap-3 bg-[#0a0a0a] border border-white/5 rounded-lg px-3 py-2.5">
-              <span className="font-mono text-base font-bold text-[#C2A878] tracking-wider">
+              <span className="min-w-0 break-all font-mono text-sm font-bold text-[#C2A878]">
                 {submittedAppId}
               </span>
               <button
@@ -255,83 +316,7 @@ export default function PartnerApplicationForm() {
           </div>
         )}
 
-        {/* Status Checker Toggle & Card */}
-        <div className="pt-2 text-left">
-          <button
-            type="button"
-            onClick={() => setShowStatusChecker((prev) => !prev)}
-            className="text-xs text-[#C2A878] hover:underline inline-flex items-center gap-1 font-mono mb-3"
-          >
-            <Search className="w-3 h-3" />
-            {showStatusChecker ? "Hide Application Status Checker" : "Check Application Review Status Now"}
-          </button>
-
-          {showStatusChecker && (
-            <form onSubmit={handleCheckStatus} className="bg-[#111317] border border-[#22262D] rounded-xl p-4 space-y-3">
-              <h4 className="text-xs font-semibold text-white flex items-center gap-1.5 font-mono uppercase">
-                <ShieldCheck className="w-4 h-4 text-[#C2A878]" /> Live Status Check
-              </h4>
-              <div className="grid grid-cols-1 gap-2.5 text-xs">
-                <div>
-                  <label className="block text-[11px] text-gray-400 mb-1 font-mono">Application ID</label>
-                  <input
-                    type="text"
-                    value={statusAppId}
-                    onChange={(e) => setStatusAppId(e.target.value)}
-                    required
-                    placeholder="BPA-2026-XXXXXX"
-                    className="w-full bg-[#0a0a0a] border border-white/10 rounded-lg px-3 py-2 text-white font-mono text-xs focus:outline-none focus:border-[#C2A878]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-gray-400 mb-1 font-mono">Email Address</label>
-                  <input
-                    type="email"
-                    value={statusEmail}
-                    onChange={(e) => setStatusEmail(e.target.value)}
-                    required
-                    placeholder="partner@example.com"
-                    className="w-full bg-[#0a0a0a] border border-white/10 rounded-lg px-3 py-2 text-white font-mono text-xs focus:outline-none focus:border-[#C2A878]"
-                  />
-                </div>
-              </div>
-
-              {statusError && (
-                <p className="text-[11px] text-red-400 font-mono">{statusError}</p>
-              )}
-
-              {checkedStatus && (
-                <div className="bg-[#0a0a0a] border border-white/10 rounded-lg p-3 text-xs space-y-1.5 font-mono">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400">Current Status:</span>
-                    <span className="px-2 py-0.5 rounded font-bold bg-[#C2A878]/10 text-[#C2A878] border border-[#C2A878]/30">
-                      {checkedStatus.status.replace(/_/g, " ")}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center text-[11px]">
-                    <span className="text-gray-400">Email Verified:</span>
-                    <span className={checkedStatus.emailVerified ? "text-emerald-400" : "text-amber-400"}>
-                      {checkedStatus.emailVerified ? "Verified ✓" : "Pending Verification"}
-                    </span>
-                  </div>
-                  {checkedStatus.decisionReason && (
-                    <p className="text-[11px] text-gray-300 pt-1 border-t border-white/5">
-                      Notes: {checkedStatus.decisionReason}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={statusChecking}
-                className="w-full py-2 rounded-lg bg-[#C2A878] text-[#0a0a0a] text-xs font-semibold hover:bg-[#d8c090] transition-colors disabled:opacity-50"
-              >
-                {statusChecking ? "Verifying..." : "Query Status"}
-              </button>
-            </form>
-          )}
-        </div>
+        {statusChecker}
 
         <div className="pt-4 border-t border-white/10 flex items-center justify-center gap-4">
           <Link
@@ -357,6 +342,7 @@ export default function PartnerApplicationForm() {
 
   return (
     <div className="w-full">
+      {statusChecker}
       {/* Progress */}
       <div className="flex items-center justify-between mb-8 pb-8 border-b border-white/10">
         {[1, 2, 3, 4, 5].map((s) => (

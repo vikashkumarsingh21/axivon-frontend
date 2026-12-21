@@ -11,6 +11,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { QrCodeSvg } from "@/features/app-mode/components/QrCodeSvg";
+import { trackDownloadResource } from "@/lib/analytics";
 
 const DOWNLOAD_PAGE_URL = "https://axivontech.in/download";
 
@@ -101,6 +102,7 @@ export function DownloadClient() {
               <a
                 href="/downloads/axivon-technologies.apk"
                 download="axivon-technologies.apk"
+                onClick={() => trackDownloadResource("axivon-android-preview-apk", "download_page")}
                 className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-[#F4EFE8] hover:bg-[#E6DACB] active:bg-[#D8C8B8] text-[#1C1B19] font-bold text-base inline-flex items-center justify-center gap-3 transition-all duration-200 shadow-[0_2px_0_#8b7766] hover:-translate-y-0.5 cursor-pointer"
               >
                 <Download className="w-5 h-5" />
@@ -203,7 +205,13 @@ export function DownloadClient() {
         </div>
 
         <div className="text-center">
-          <a href="/download/axivon-app" className="underline text-[#E3AF91]">
+          <a
+            href="/download/axivon-app"
+            onClick={() =>
+              trackDownloadResource("axivon-employee-portal-apk", "download_page_employee_link")
+            }
+            className="underline text-[#E3AF91]"
+          >
             {lang === "en" ? "Download the employee portal app" : "कर्मचारी पोर्टल ऐप डाउनलोड करें"}
           </a>
         </div>

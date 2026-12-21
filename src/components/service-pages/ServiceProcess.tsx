@@ -524,9 +524,9 @@ function StepCard({
   );
 }
 
-// ─── Desktop Zigzag Layout ─────────────────────────────────────────────────────
+// ─── Unified Responsive Timeline (Single DOM Render — No Crawl Duplication) ───
 
-function DesktopTimelineRow({
+function TimelineStepRow({
   step,
   index,
   reduced,
@@ -537,125 +537,80 @@ function DesktopTimelineRow({
 }) {
   const isLeft = index % 2 === 0;
   const accent = ACCENT_CYCLE[index % 3];
-  const cardRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLLIElement>(null);
   const isInView = useInView(cardRef, { once: true, margin: "-60px" });
 
   return (
-    <div ref={cardRef} className="relative grid grid-cols-2 gap-0 items-center">
-      {/* Left slot */}
-      <div className="pr-12 flex justify-end">
-        {isLeft ? (
-          <div className="w-full max-w-[420px]">
-            <StepCard step={step} index={index} side="left" reduced={reduced} />
-          </div>
-        ) : (
-          <div className="flex-1 flex items-center justify-end pr-0">
-            <m.div
-              className="h-[1px] flex-1 max-w-[80px]"
-              style={{
-                background: `linear-gradient(to left, ${accent.primary}00, ${accent.primary}60)`,
-                originX: 1,
-              }}
-              initial={{ scaleX: 0 }}
-              animate={isInView ? { scaleX: 1 } : {}}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Center connector */}
-      <div className="absolute left-1/2 -translate-x-1/2 z-10">
+    <li
+      ref={cardRef}
+      className="relative pl-14 lg:pl-0 lg:grid lg:grid-cols-2 lg:gap-0 lg:items-center"
+    >
+      {/* Mobile left-rail marker & desktop center marker (single instance) */}
+      <div
+        className="absolute left-2.5 top-6 lg:left-1/2 lg:-translate-x-1/2 lg:top-1/2 lg:-translate-y-1/2 z-10"
+        aria-hidden
+      >
         <ConnectorDot color={accent.primary} reduced={reduced} inView={isInView} />
       </div>
 
-      {/* Right slot */}
-      <div className="pl-12 flex justify-start">
-        {!isLeft ? (
-          <div className="w-full max-w-[420px]">
-            <StepCard step={step} index={index} side="right" reduced={reduced} />
-          </div>
-        ) : (
-          <div className="flex-1 flex items-center pl-0">
-            <m.div
-              className="h-[1px] flex-1 max-w-[80px]"
-              style={{
-                background: `linear-gradient(to right, ${accent.primary}00, ${accent.primary}60)`,
-                originX: 0,
-              }}
-              initial={{ scaleX: 0 }}
-              animate={isInView ? { scaleX: 1 } : {}}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            />
-          </div>
-        )}
+      {/* Step card rendered once in DOM, alternating sides at lg breakpoint */}
+      <div
+        className={
+          isLeft
+            ? "lg:col-start-1 lg:pr-12 lg:flex lg:justify-end"
+            : "lg:col-start-2 lg:pl-12 lg:flex lg:justify-start"
+        }
+      >
+        <div className="w-full lg:max-w-[420px]">
+          <StepCard step={step} index={index} side={isLeft ? "left" : "right"} reduced={reduced} />
+        </div>
       </div>
-    </div>
+
+      {/* Decorative desktop horizontal connector toward opposite rail column */}
+      <div
+        aria-hidden
+        className={
+          isLeft
+            ? "hidden lg:flex lg:col-start-2 lg:row-start-1 lg:items-center lg:pl-0"
+            : "hidden lg:flex lg:col-start-1 lg:row-start-1 lg:items-center lg:justify-end lg:pr-0"
+        }
+      >
+        <m.div
+          className="h-[1px] flex-1 max-w-[80px]"
+          style={{
+            background: isLeft
+              ? `linear-gradient(to right, ${accent.primary}00, ${accent.primary}60)`
+              : `linear-gradient(to left, ${accent.primary}00, ${accent.primary}60)`,
+            originX: isLeft ? 0 : 1,
+          }}
+          initial={{ scaleX: 0 }}
+          animate={isInView ? { scaleX: 1 } : {}}
+          transition={{ duration: 0.6, delay: 0.2 }}
+        />
+      </div>
+    </li>
   );
 }
 
-function DesktopTimeline({
+function ProcessTimeline({
   steps,
   reduced,
 }: {
   steps: { title: string; description: string }[];
   reduced: boolean;
 }) {
-  return (
-    <div className="hidden lg:block relative">
-      <TimelineBeam reduced={reduced} />
-
-      <div className="relative space-y-16">
-        {steps.map((step, i) => (
-          <DesktopTimelineRow key={step.title} step={step} index={i} reduced={reduced} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ─── Mobile / Tablet Single Column ────────────────────────────────────────────
-
-function MobileTimelineItem({
-  step,
-  index,
-  reduced,
-}: {
-  step: { title: string; description: string };
-  index: number;
-  reduced: boolean;
-}) {
-  const accent = ACCENT_CYCLE[index % 3];
-  const dotRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(dotRef, { once: true, margin: "-60px" });
-
   return (
     <div className="relative">
-      {/* Dot on left rail */}
-      <div ref={dotRef} className="absolute -left-14 top-6 z-10">
-        <ConnectorDot color={accent.primary} reduced={reduced} inView={isInView} />
+      <div className="hidden lg:block" aria-hidden>
+        <TimelineBeam reduced={reduced} />
       </div>
-      <StepCard step={step} index={index} side="right" reduced={reduced} />
-    </div>
-  );
-}
-
-function MobileTimeline({
-  steps,
-  reduced,
-}: {
-  steps: { title: string; description: string }[];
-  reduced: boolean;
-}) {
-  return (
-    <div className="lg:hidden relative pl-14">
       <MobileTimelineLine reduced={reduced} />
 
-      <div className="space-y-10">
+      <ol className="relative space-y-10 lg:space-y-16">
         {steps.map((step, i) => (
-          <MobileTimelineItem key={step.title} step={step} index={i} reduced={reduced} />
+          <TimelineStepRow key={step.title} step={step} index={i} reduced={reduced} />
         ))}
-      </div>
+      </ol>
     </div>
   );
 }
@@ -674,10 +629,9 @@ function ProcessSummaryPanel({ reduced }: { reduced: boolean }) {
       transition={{ duration: 0.75, ease: EASE_PREMIUM }}
       className="relative mt-20 rounded-2xl overflow-hidden"
       style={{
-        background: "rgba(255,255,255,0.025)",
-        backdropFilter: "blur(24px)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        boxShadow: "0 16px 48px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)",
+        background: "#161513",
+        border: "1px solid rgba(255,255,255,0.08)",
+        boxShadow: "0 16px 48px rgba(0,0,0,0.35)",
       }}
       aria-label="Process summary"
     >
@@ -887,11 +841,8 @@ export default function ServiceProcess({ service }: ServiceProcessProps) {
           <SectionHeader service={service} inView={isHeaderInView} />
         </div>
 
-        {/* Desktop zigzag */}
-        <DesktopTimeline steps={steps} reduced={reduced} />
-
-        {/* Mobile single column */}
-        <MobileTimeline steps={steps} reduced={reduced} />
+        {/* Unified single-render timeline */}
+        <ProcessTimeline steps={steps} reduced={reduced} />
 
         {/* Summary panel */}
         <ProcessSummaryPanel reduced={reduced} />

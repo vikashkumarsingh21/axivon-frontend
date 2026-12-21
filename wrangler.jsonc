@@ -21,6 +21,8 @@
       "pattern": "axivontech.in",
       "custom_domain": true
     },
+    { "pattern": "intern.axivontech.in", "custom_domain": true },
+    { "pattern": "employee.axivontech.in", "custom_domain": true },
     {
       "pattern": "www.axivontech.in",
       "custom_domain": true

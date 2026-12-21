@@ -1,263 +1,398 @@
 /**
- * Centralized Web Analytics & Conversion Event Engine
+ * Axivon Technologies — Privacy-First Analytics & Consent-Gated Tracking
  *
- * Requirements:
- * - Production-ready GA4 & event tracking
- * - Strict PII sanitization (NEVER send emails, phones, passwords, full names, or private messages)
- * - Support for client-side SPA route transitions without duplicate events
- * - Safe server/client execution guards
+ * Implements SRS Section 16:
+ * - Zero non-essential analytics events before explicit consent (or when rejected)
+ * - Zero PII (no emails, phones, names, companies, or free-text messages)
+ * - Supports canonical events: view_campaign, select_service, form_start,
+ *   generate_lead, whatsapp_click, phone_click, consultation_click, download_resource
  */
 
-// Declare global gtag
+import { getStoredConsent, type CookieConsentPreferences } from "@/lib/legal/cookie-consent";
+import { captureFirstTouchAttribution } from "@/lib/attribution/utm";
+
+export const SRS_TRACKED_EVENTS = [
+  "view_campaign",
+  "select_service",
+  "form_start",
+  "generate_lead",
+  "whatsapp_click",
+  "phone_click",
+  "consultation_click",
+  "download_resource",
+] as const;
+
+export type SrsTrackedEventName = (typeof SRS_TRACKED_EVENTS)[number];
+
 declare global {
   interface Window {
-    dataLayer: any[];
-    gtag?: (...args: any[]) => void;
+    gtag?: (...args: unknown[]) => void;
+    dataLayer?: Record<string, unknown>[];
   }
 }
 
-import { getStoredConsent } from "@/lib/legal/cookie-consent";
-
-/** Blocklist of sensitive field names that must never be sent to analytics */
-const PII_EXACT_OR_SUFFIX = [
+const BLOCKED_PARAM_KEYS = new Set([
+  "name",
+  "fullname",
+  "contactname",
   "email",
   "phone",
   "mobile",
-  "telephone",
-  "password",
-  "fullname",
-  "full_name",
-  "firstname",
-  "first_name",
-  "lastname",
-  "last_name",
-  "name",
-  "applicantname",
-  "applicant_name",
-  "clientname",
-  "client_name",
-  "useremail",
-  "user_email",
-  "applicantphone",
-  "applicant_phone",
-  "address",
-  "resume",
-  "resumeurl",
-  "resume_url",
-  "token",
-  "secret",
-  "apikey",
-  "api_key",
-];
-
-const SAFE_NAME_KEYS = [
-  "servicename",
-  "service_name",
-  "pagename",
-  "page_name",
-  "eventname",
-  "event_name",
-  "brandname",
-  "brand_name",
-  "filename",
-  "file_name",
-  "tagname",
-  "tag_name",
-  "appname",
-  "app_name",
+  "whatsapp",
+  "company",
   "companyname",
-  "company_name",
-];
+  "website",
+  "message",
+  "notes",
+  "address",
+  "token",
+  "password",
+  "ip",
+  "useragent",
+  "utm_raw",
+]);
 
-const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-const PHONE_REGEX = /(?:\+?\d{1,3}[-.\s]*)?(?:\(?\d{2,5}\)?[-.\s]*)?\d{3,5}[-.\s]*\d{4,5}/;
+const EMAIL_VALUE_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$|[^\s@]+@[^\s@]+\.[^\s@]+/;
+const PHONE_VALUE_RE = /\+?\d[\d\s\-()]{6,}\d/;
 
-/**
- * Sanitizes an event parameter dictionary, stripping any field that matches PII patterns
- * and redacting any email or phone number embedded inside freeform string values.
- */
-export function sanitizeAnalyticsParams(params?: Record<string, any>): Record<string, any> {
-  if (!params) return {};
-  const cleaned: Record<string, any> = {};
-
-  for (const [key, value] of Object.entries(params)) {
-    const lowerKey = key.toLowerCase().replace(/[^a-z0-9_]/g, "");
-    const normalizedNoUnderscore = lowerKey.replace(/_/g, "");
-
-    const isSafe = SAFE_NAME_KEYS.some(
-      (safe) => lowerKey === safe || normalizedNoUnderscore === safe.replace(/_/g, "")
-    );
-
-    const isPiiKey =
-      !isSafe &&
-      PII_EXACT_OR_SUFFIX.some((pii) => {
-        const piiClean = pii.replace(/_/g, "");
-        return (
-          normalizedNoUnderscore === piiClean ||
-          normalizedNoUnderscore.endsWith(piiClean) ||
-          normalizedNoUnderscore.startsWith(piiClean)
-        );
-      });
-
-    if (!isPiiKey) {
-      if (typeof value === "string") {
-        if (EMAIL_REGEX.test(value)) {
-          cleaned[key] = "[REDACTED_EMAIL]";
-        } else if (PHONE_REGEX.test(value)) {
-          cleaned[key] = "[REDACTED_PHONE]";
-        } else {
-          cleaned[key] = value;
-        }
-      } else if (typeof value === "number" || typeof value === "boolean") {
-        cleaned[key] = value;
-      }
-    }
+function sanitizeValue(raw: unknown): string | number | boolean | undefined {
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) ? raw : undefined;
   }
-
-  return cleaned;
+  if (typeof raw === "boolean") {
+    return raw;
+  }
+  if (typeof raw === "string") {
+    const trimmed = raw.trim().slice(0, 120);
+    if (!trimmed) return undefined;
+    if (EMAIL_VALUE_RE.test(trimmed) || PHONE_VALUE_RE.test(trimmed)) {
+      return undefined;
+    }
+    return trimmed;
+  }
+  return undefined;
 }
 
 /**
- * Checks whether analytics is enabled and user has granted explicit cookie consent.
+ * Strips any potential PII keys or values from GA4/GTM event parameters.
+ */
+export function sanitizeAnalyticsParams(
+  params?: Record<string, unknown>
+): Record<string, string | number | boolean> {
+  if (!params || typeof params !== "object") return {};
+
+  const safe: Record<string, string | number | boolean> = {};
+  for (const [key, rawValue] of Object.entries(params)) {
+    const normalizedKey = key.toLowerCase().replace(/[^a-z0-9_]/g, "");
+    if (!normalizedKey || BLOCKED_PARAM_KEYS.has(normalizedKey)) {
+      continue;
+    }
+    const cleanVal = sanitizeValue(rawValue);
+    if (cleanVal !== undefined) {
+      safe[key] = cleanVal;
+    }
+  }
+  return safe;
+}
+
+/**
+ * Checks whether the visitor has explicitly opted into non-essential analytics cookies.
  */
 export function isAnalyticsAllowed(): boolean {
   if (typeof window === "undefined") return false;
-  if (typeof window.gtag !== "function") return false;
-  try {
-    const consent = getStoredConsent();
-    return Boolean(consent?.analytics);
-  } catch {
+  const consent = getStoredConsent();
+  return Boolean(consent && consent.analytics === true);
+}
+
+/**
+ * Checks whether the visitor has explicitly opted into marketing / ad cookies.
+ */
+export function isMarketingAllowed(): boolean {
+  if (typeof window === "undefined") return false;
+  const consent = getStoredConsent();
+  return Boolean(consent && consent.marketing === true);
+}
+
+export interface TagConsentResolutionInput {
+  isAppMode: boolean;
+  consent: Pick<CookieConsentPreferences, "analytics" | "marketing"> | null;
+  gaId?: string | null;
+  gtmId?: string | null;
+  adsId?: string | null;
+}
+
+export interface TagConsentResolution {
+  allowGa4: boolean;
+  allowGtm: boolean;
+  allowAds: boolean;
+  hasValidGaId: boolean;
+  hasValidGtmId: boolean;
+  hasValidAdsId: boolean;
+  consentMode: {
+    analytics_storage: "granted" | "denied";
+    ad_storage: "granted" | "denied";
+    ad_user_data: "granted" | "denied";
+    ad_personalization: "granted" | "denied";
+    functionality_storage: "granted";
+    security_storage: "granted";
+  };
+}
+
+/**
+ * Evaluates which third-party tag containers (GA4, GTM, Ads) may load and maps
+ * current consent preferences to Google Consent Mode v2 flags.
+ */
+export function resolveTagConsentFlags(input: TagConsentResolutionInput): TagConsentResolution {
+  const ga = (input.gaId || "").trim();
+  const gtm = (input.gtmId || "").trim();
+  const ads = (input.adsId || "").trim();
+
+  const hasValidGaId = /^G-[A-Z0-9]+$/.test(ga);
+  const hasValidGtmId = /^GTM-[A-Z0-9]+$/.test(gtm);
+  const hasValidAdsId = /^AW-[A-Z0-9]+$/.test(ads);
+
+  const analyticsGranted = !input.isAppMode && Boolean(input.consent?.analytics);
+  const marketingGranted = !input.isAppMode && Boolean(input.consent?.marketing);
+
+  return {
+    allowGa4: analyticsGranted && hasValidGaId,
+    allowGtm: (analyticsGranted || marketingGranted) && hasValidGtmId,
+    allowAds: marketingGranted && hasValidAdsId,
+    hasValidGaId,
+    hasValidGtmId,
+    hasValidAdsId,
+    consentMode: {
+      analytics_storage: analyticsGranted ? "granted" : "denied",
+      ad_storage: marketingGranted ? "granted" : "denied",
+      ad_user_data: marketingGranted ? "granted" : "denied",
+      ad_personalization: marketingGranted ? "granted" : "denied",
+      functionality_storage: "granted",
+      security_storage: "granted",
+    },
+  };
+}
+
+export interface AnalyticsDispatchDeps {
+  hasConsent?: () => boolean;
+  dispatchGtag?: (eventName: string, params: Record<string, string | number | boolean>) => void;
+  pushDataLayer?: (payload: Record<string, unknown>) => void;
+}
+
+function defaultGtagDispatch(eventName: string, params: Record<string, string | number | boolean>) {
+  if (typeof window !== "undefined" && typeof window.gtag === "function") {
+    window.gtag("event", eventName, params);
+  }
+}
+
+function defaultDataLayerPush(payload: Record<string, unknown>) {
+  if (typeof window !== "undefined" && Array.isArray(window.dataLayer)) {
+    window.dataLayer.push(payload);
+  }
+}
+
+/**
+ * Core consent-gated telemetry emitter (shared across browser and unit tests).
+ */
+export function emitConsentGatedEvent(
+  eventName: string,
+  params?: Record<string, unknown>,
+  deps?: AnalyticsDispatchDeps
+): boolean {
+  const allowed = deps?.hasConsent ? deps.hasConsent() : isAnalyticsAllowed();
+  if (!allowed) {
     return false;
   }
+
+  const safeParams = sanitizeAnalyticsParams(params);
+  const dispatchGtag = deps?.dispatchGtag || defaultGtagDispatch;
+  const pushDataLayer = deps?.pushDataLayer || defaultDataLayerPush;
+
+  dispatchGtag(eventName, safeParams);
+  pushDataLayer({ event: eventName, ...safeParams });
+  return true;
 }
 
-/**
- * Core event dispatcher — strictly does nothing unless analytics is enabled AND cookie consent is given.
- */
-export function trackEvent(eventName: string, params?: Record<string, any>) {
-  if (typeof window === "undefined") return;
-  if (!isAnalyticsAllowed()) return;
-
-  const sanitized = sanitizeAnalyticsParams(params);
-  window.gtag!("event", eventName, sanitized);
+export function trackEvent(eventName: string, params?: Record<string, unknown>): boolean {
+  return emitConsentGatedEvent(eventName, params);
 }
 
-/**
- * Track page view on client-side route transitions
- */
-export function trackPageView(url: string, title?: string) {
-  if (typeof window === "undefined") return;
+export function trackPageView(url: string, title?: string): boolean {
+  captureFirstTouchAttribution();
 
-  if (typeof window.gtag === "function") {
-    window.gtag("event", "page_view", {
-      page_path: url,
-      page_title: title || (typeof document !== "undefined" ? document.title : ""),
-    });
-  } else if (process.env.NODE_ENV === "development") {
-    console.debug(`[Analytics PageView] ${url}`);
+  let safePath = "/";
+  try {
+    const parsed = new URL(url, "https://axivontech.in");
+    safePath = parsed.pathname || "/";
+  } catch {
+    safePath = "/";
   }
-}
 
-/**
- * Meaningful Conversion Events
- */
-
-/**
- * Fires ONLY after server confirms successful creation of a client lead.
- */
-export function trackLeadSubmission(params: {
-  leadCode?: string;
-  service?: string;
-  serviceInterest?: string;
-  timeline?: string;
-  budget?: string;
-  sourcePage?: string;
-  [key: string]: any;
-}) {
-  trackEvent("generate_lead", {
-    lead_code: params.leadCode || "unknown",
-    service_type: params.service || params.serviceInterest || "unspecified",
-    timeline: params.timeline || "unspecified",
-    budget_range: params.budget || "unspecified",
-    source_page: params.sourcePage || "unknown",
-    ...params,
+  return emitConsentGatedEvent("page_view", {
+    page_path: safePath,
+    ...(title ? { page_title: title } : {}),
   });
 }
 
-/**
- * Fires ONLY after server confirms successful submission of a business partner application.
- */
-export function trackPartnerApplication(params: {
-  applicationCode?: string;
-  businessType?: string;
-  partnershipType?: string;
-  experienceLevel?: string;
-  [key: string]: any;
-}) {
-  trackEvent("partner_application", {
-    application_code: params.applicationCode || "unknown",
-    business_type: params.businessType || params.partnershipType || "unspecified",
-    experience_level: params.experienceLevel || "unspecified",
-    ...params,
+// ─── Canonical SRS Section 16.2 Event Helpers ─────────────────────────────────
+
+export function trackViewCampaign(params: {
+  campaign_id: string;
+  page_path?: string;
+  content_group?: string;
+}): boolean {
+  return emitConsentGatedEvent("view_campaign", {
+    campaign_id: params.campaign_id,
+    page_path: params.page_path || "/new-year-2027",
+    content_group: params.content_group || "campaign",
   });
 }
 
-/**
- * Fires when user views an interactive demo showcase.
- */
-export function trackDemoView(
-  demoSlugOrParams: string | { demoSlug: string; category?: string; isLive?: boolean },
-  category?: string
-) {
-  if (typeof demoSlugOrParams === "string") {
-    trackEvent("select_content", {
-      content_type: "demo_project",
-      item_id: demoSlugOrParams,
-      category: category || "General",
-    });
-  } else {
-    trackEvent("select_content", {
-      content_type: "demo_project",
-      item_id: demoSlugOrParams.demoSlug,
-      category: demoSlugOrParams.category || category || "General",
-    });
-  }
-}
-
-/**
- * Fires when user filters demo portfolio by category.
- */
-export function trackDemoFilter(category: string) {
-  trackEvent("filter_demo_portfolio", {
-    category,
+export function trackSelectService(params: {
+  service_id: string;
+  campaign_id?: string;
+  cta_location?: string;
+}): boolean {
+  return emitConsentGatedEvent("select_service", {
+    service_id: params.service_id,
+    ...(params.campaign_id ? { campaign_id: params.campaign_id } : {}),
+    cta_location: params.cta_location || "service_card",
   });
 }
 
-/**
- * Fires when user clicks WhatsApp direct consultation button.
- */
-export function trackWhatsAppClick(sourcePage: string) {
-  trackEvent("contact_whatsapp", {
-    channel: "whatsapp",
-    source_location: sourcePage,
+export function trackFormStart(params: {
+  form_id: string;
+  service_id?: string;
+  campaign_id?: string;
+}): boolean {
+  return emitConsentGatedEvent("form_start", {
+    form_id: params.form_id,
+    ...(params.service_id ? { service_id: params.service_id } : {}),
+    ...(params.campaign_id ? { campaign_id: params.campaign_id } : {}),
   });
 }
 
-/**
- * Fires when user clicks a primary Service CTA button.
- */
-export function trackServiceCtaClick(serviceSlug: string, ctaLocation: string) {
-  trackEvent("service_cta_click", {
-    service_slug: serviceSlug,
+export function trackGenerateLead(params: {
+  form_id?: string;
+  service_id?: string;
+  campaign_id?: string;
+  lead_reference_nonpersonal?: string;
+  marketing_opt_in?: boolean;
+}): boolean {
+  return emitConsentGatedEvent("generate_lead", {
+    form_id: params.form_id || "contact_form",
+    ...(params.service_id ? { service_id: params.service_id } : {}),
+    ...(params.campaign_id ? { campaign_id: params.campaign_id } : {}),
+    ...(params.lead_reference_nonpersonal
+      ? { lead_reference_nonpersonal: params.lead_reference_nonpersonal }
+      : {}),
+    ...(typeof params.marketing_opt_in === "boolean"
+      ? { marketing_opt_in: params.marketing_opt_in }
+      : {}),
+  });
+}
+
+export function trackWhatsAppClick(
+  ctaLocation: string,
+  serviceId?: string,
+  campaignId?: string
+): boolean {
+  return emitConsentGatedEvent("whatsapp_click", {
+    cta_location: ctaLocation,
+    ...(serviceId ? { service_id: serviceId } : {}),
+    ...(campaignId ? { campaign_id: campaignId } : {}),
+  });
+}
+
+export function trackPhoneClick(ctaLocation: string, serviceId?: string): boolean {
+  return emitConsentGatedEvent("phone_click", {
+    cta_location: ctaLocation,
+    ...(serviceId ? { service_id: serviceId } : {}),
+  });
+}
+
+export function trackConsultationClick(
+  ctaLocation: string,
+  serviceId?: string,
+  campaignId?: string
+): boolean {
+  return emitConsentGatedEvent("consultation_click", {
+    cta_location: ctaLocation,
+    ...(serviceId ? { service_id: serviceId } : {}),
+    ...(campaignId ? { campaign_id: campaignId } : {}),
+  });
+}
+
+export function trackDownloadResource(resourceId: string, ctaLocation = "download_page"): boolean {
+  return emitConsentGatedEvent("download_resource", {
+    resource_id: resourceId,
     cta_location: ctaLocation,
   });
 }
 
-/**
- * Fires when user clicks a primary conversion CTA button (e.g. Get Quote, Book Consultation).
- */
-export function trackCtaClick(ctaLabel: string, ctaLocation: string = "header") {
-  trackEvent("cta_click", {
+// ─── Legacy / Preserved Callers ───────────────────────────────────────────────
+
+export function trackLeadSubmission(params: {
+  leadCode?: string;
+  service?: string;
+  timeline?: string;
+  budget?: string;
+  campaignId?: string;
+  formId?: string;
+  marketingOptIn?: boolean;
+}): boolean {
+  return trackGenerateLead({
+    form_id: params.formId || "contact_form",
+    service_id: params.service,
+    campaign_id: params.campaignId,
+    lead_reference_nonpersonal: params.leadCode,
+    marketing_opt_in: params.marketingOptIn,
+  });
+}
+
+export function trackPartnerApplication(params: {
+  businessType?: string;
+  experienceLevel?: string;
+}): boolean {
+  return emitConsentGatedEvent("partner_application", {
+    business_type: params.businessType,
+    experience_level: params.experienceLevel,
+  });
+}
+
+export function trackDemoView(
+  paramsOrSlug: { demoSlug: string; category?: string; isLive?: boolean } | string,
+  categoryArg?: string
+): boolean {
+  if (typeof paramsOrSlug === "string") {
+    return emitConsentGatedEvent("select_content", {
+      content_type: "demo_project",
+      item_id: paramsOrSlug,
+      ...(categoryArg ? { category: categoryArg } : {}),
+    });
+  }
+  return emitConsentGatedEvent("select_content", {
+    content_type: "demo_project",
+    item_id: paramsOrSlug.demoSlug,
+    category: paramsOrSlug.category,
+    is_live: paramsOrSlug.isLive,
+  });
+}
+
+export function trackDemoFilter(category: string): boolean {
+  return emitConsentGatedEvent("filter_demo_portfolio", {
+    category,
+  });
+}
+
+export function trackServiceCtaClick(serviceSlug: string, ctaLocation: string): boolean {
+  return trackSelectService({
+    service_id: serviceSlug,
+    cta_location: ctaLocation,
+  });
+}
+
+export function trackCtaClick(ctaLabel: string, ctaLocation = "header"): boolean {
+  return emitConsentGatedEvent("consultation_click", {
     cta_label: ctaLabel,
     cta_location: ctaLocation,
   });

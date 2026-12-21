@@ -1,6 +1,8 @@
 // src/config/contact.ts
 // Axivon Technologies — Official Contact & Business Details Configuration
-// ─────────────────────────────────────────────────────────────────────────────
+// Derived from central COMPANY facts registry (src/lib/company.ts).
+
+import { COMPANY } from "@/lib/company";
 
 export interface ContactConfig {
   /** Primary contact email address */
@@ -15,26 +17,27 @@ export interface ContactConfig {
   whatsappMessage: string;
 
   // ── Optional Registered Business Details ──────────────────────────────────
-  // These fields are only rendered if explicitly set with verified values.
-  // Otherwise, they render nothing to prevent inventing unverified facts.
+  // Intentionally undefined when operating remote-first without a public office.
   officeCity?: string;
   officeAddress?: string;
   businessHours?: string;
+  responseSla?: string;
   gstNumber?: string;
   udyamNumber?: string;
 }
 
 export const CONTACT_CONFIG: ContactConfig = {
-  email: "info@axivontech.in",
-  phone: "+919473263768",
-  phoneDisplay: "+91 9473263768",
-  whatsappNumber: "919473263768",
-  whatsappMessage: "Hi Axivon, I'd like to discuss a project",
+  email: COMPANY.contact.email,
+  phone: COMPANY.contact.phone,
+  phoneDisplay: COMPANY.contact.phoneDisplay,
+  whatsappNumber: COMPANY.contact.whatsappNumber,
+  whatsappMessage: COMPANY.contact.whatsappMessage,
 
-  // Business address / registration fields — intentionally undefined until verified
+  // Remote-first / service-area model — do not invent a street office address
   officeCity: undefined,
   officeAddress: undefined,
-  businessHours: "Monday – Saturday: 9:30 AM – 6:30 PM IST",
+  businessHours: COMPANY.contact.businessHours,
+  responseSla: COMPANY.contact.responseSla,
   gstNumber: undefined,
   udyamNumber: undefined,
 };

@@ -205,9 +205,9 @@ export default function AdminPortfolioManagementPage() {
       fullDescription: "",
       problem: "",
       solution: "",
-      techStackStr: "Next.js 15, TypeScript, Tailwind CSS, PostgreSQL",
+      techStackStr: "Next.js 16, TypeScript, Tailwind CSS, PostgreSQL",
       keyFeaturesStr: "Responsive Architecture, Fast Load Times, SEO Optimization",
-      metricsStr: "99.9% Uptime, 95+ Lighthouse Score",
+      metricsStr: "TypeScript Architecture, Direct Delivery",
       completionDate: "2026",
       duration: "4-8 weeks",
       location: "India",
@@ -964,7 +964,7 @@ export default function AdminPortfolioManagementPage() {
                       type="text"
                       value={formData.techStackStr}
                       onChange={(e) => setFormData({ ...formData, techStackStr: e.target.value })}
-                      placeholder="Next.js 15, TypeScript, Tailwind CSS, Prisma"
+                      placeholder="Next.js 16, TypeScript, Tailwind CSS, Prisma"
                       className="w-full h-9 px-3 bg-[#0B0C0F] border border-white/[0.08] rounded-lg text-white focus:outline-none focus:border-red-500/50 font-mono"
                     />
                   </div>

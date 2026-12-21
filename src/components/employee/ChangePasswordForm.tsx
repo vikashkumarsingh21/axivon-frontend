@@ -5,6 +5,7 @@ import { EpButton } from "@/components/employee/EpButton";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export function ChangePasswordForm() {
   const [isOpen, setIsOpen] = useState(false);
@@ -31,7 +32,7 @@ export function ChangePasswordForm() {
     }
 
     try {
-      const res = await fetch("/api/v1/employee/profile/password", {
+      const res = await fetch(getClientApiUrl("/api/v1/employee/profile/password"), {
         credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },

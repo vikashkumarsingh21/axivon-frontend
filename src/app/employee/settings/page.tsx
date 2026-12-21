@@ -38,7 +38,7 @@ function ToggleSwitch({
   description: string;
 }) {
   return (
-    <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#0E0F12]/60 border border-[white/[0.07]] hover:border-[white/[0.14]] transition-colors">
+    <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#0E0F12]/60 border border-white/[0.07] hover:border-white/[0.14] transition-colors">
       <div className="pr-4">
         <div className="font-medium text-xs sm:text-sm text-[#F4F4F5]">{label}</div>
         <div className="text-[11px] sm:text-xs text-[#71717A] mt-0.5">{description}</div>
@@ -49,7 +49,7 @@ function ToggleSwitch({
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-          checked ? "bg-[#34D399]" : "bg-[white/[0.07]]"
+          checked ? "bg-[#34D399]" : "bg-white/[0.07]"
         }`}
       >
         <span
@@ -195,9 +195,9 @@ export default function EmployeeSettingsPage() {
       )}
 
       {/* Security: Password Change */}
-      <div className="p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
-        <div className="flex items-center gap-3 pb-3 border-b border-[white/[0.07]]">
-          <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399]">
+      <div className="p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/[0.07]">
+          <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399]">
             <Lock className="w-4 h-4" />
           </div>
           <div>
@@ -214,9 +214,9 @@ export default function EmployeeSettingsPage() {
       </div>
 
       {/* Workspace Notifications */}
-      <div className="p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-5">
-        <div className="flex items-center gap-3 pb-3 border-b border-[white/[0.07]]">
-          <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399]">
+      <div className="p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-5">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/[0.07]">
+          <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399]">
             <Bell className="w-4 h-4" />
           </div>
           <div>
@@ -297,9 +297,9 @@ export default function EmployeeSettingsPage() {
       </div>
 
       {/* Workplace Localization & Theme */}
-      <div className="p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
-        <div className="flex items-center gap-3 pb-3 border-b border-[white/[0.07]]">
-          <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#A1A1AA]">
+      <div className="p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/[0.07]">
+          <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#A1A1AA]">
             <Globe className="w-4 h-4" />
           </div>
           <div>
@@ -311,19 +311,19 @@ export default function EmployeeSettingsPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="p-3.5 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl space-y-1">
+          <div className="p-3.5 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl space-y-1">
             <div className="text-[#71717A]">Timezone</div>
             <div className="font-semibold text-[#F4F4F5]">
               {serverSettings.timezone} (IST, UTC+5:30)
             </div>
           </div>
 
-          <div className="p-3.5 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl space-y-1">
+          <div className="p-3.5 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl space-y-1">
             <div className="text-[#71717A]">Language & Format</div>
             <div className="font-semibold text-[#F4F4F5]">English (India) • DD/MM/YYYY</div>
           </div>
 
-          <div className="p-3.5 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl space-y-1">
+          <div className="p-3.5 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl space-y-1">
             <div className="text-[#71717A]">Display Theme</div>
             <div className="font-semibold text-[#34D399] flex items-center gap-1.5">
               <Moon className="w-3.5 h-3.5" /> Graphite & Emerald

@@ -17,6 +17,7 @@ import Image from "next/image";
 import { SectionHeader } from "@/components/ui";
 import type { ServiceData } from "@/lib/content/content-db";
 import { SITE_FACTS } from "@/config/siteFacts";
+import { trackSelectService } from "@/lib/analytics";
 
 interface FlagshipService {
   id: string;
@@ -219,15 +220,25 @@ export default function Services({ services }: ServicesProps = {}) {
                     </div>
 
                     {/* Feature Image */}
-                    <div className="relative mb-6 w-full overflow-hidden rounded-xl border border-studio-line aspect-[16/9]">
+                    <div
+                      className={`relative mb-6 w-full overflow-hidden rounded-xl border border-studio-line aspect-[16/9] ${
+                        srv.id === "web-dev" ? "bg-[#f5f4ef]" : "bg-[#151412]"
+                      }`}
+                    >
                       <Image
                         src={srv.image}
                         alt={srv.title}
                         fill
                         sizes="(max-width: 1024px) 100vw, 700px"
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        className={
+                          srv.id === "web-dev"
+                            ? "object-contain p-1"
+                            : "object-cover transition-transform duration-700 group-hover:scale-105"
+                        }
                       />
-                      <p className="service-image-caption">{srv.highlight}</p>
+                      {srv.id !== "web-dev" && (
+                        <p className="service-image-caption">{srv.highlight}</p>
+                      )}
                     </div>
 
                     {/* Title & Description */}
@@ -261,14 +272,31 @@ export default function Services({ services }: ServicesProps = {}) {
                     </div>
                   </div>
 
-                  {/* Card Bottom CTA Link */}
-                  <Link
-                    prefetch={false} href={srv.href}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-tight text-studio-accent transition-transform group-hover:translate-x-1"
-                  >
-                    <span>Service details</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
+                  {/* Card Bottom CTA Links */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Link
+                      prefetch={false} href={srv.href}
+                      onClick={() =>
+                        trackSelectService({
+                          service_id: srv.id,
+                          cta_location: "homepage_services_grid",
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-tight text-studio-accent transition-transform group-hover:translate-x-1"
+                    >
+                      <span>Service details</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                    {srv.id === "web-dev" && (
+                      <Link
+                        prefetch={false}
+                        href="/services/web-development#web-packages"
+                        className="rounded-full border border-[#e8a064]/35 bg-[#231b13] px-3 py-1 text-[11px] font-mono font-semibold text-[#e8a064] hover:bg-[#e8a064] hover:text-[#0f0f0f] transition-colors"
+                      >
+                        From ₹7,999 · 4 Tiers →
+                      </Link>
+                    )}
+                  </div>
                 </article>
               );
             })}
@@ -297,6 +325,12 @@ export default function Services({ services }: ServicesProps = {}) {
                   key={comp.title}
                   href={comp.href}
                   prefetch={false}
+                  onClick={() =>
+                    trackSelectService({
+                      service_id: comp.href.replace(/^\/services\//, ""),
+                      cta_location: "homepage_complementary_services",
+                    })
+                  }
                   className="service-depth group block p-5"
                 >
                   <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#1c1c1e] text-studio-muted transition-colors group-hover:text-studio-accent">

@@ -1,5 +1,29 @@
 import { getClientApiUrl } from "@/lib/public-api-cache";
 
+export class InternApiError extends Error {
+  status: number;
+  code?: string;
+  onboardingState?: string;
+  feeAmountInr?: number;
+
+  constructor(
+    message: string,
+    status: number,
+    details?: {
+      code?: string;
+      onboardingState?: string;
+      feeAmountInr?: number;
+    }
+  ) {
+    super(message);
+    this.name = "InternApiError";
+    this.status = status;
+    this.code = details?.code;
+    this.onboardingState = details?.onboardingState;
+    this.feeAmountInr = details?.feeAmountInr;
+  }
+}
+
 export async function internApi<T>(
   path: string,
   data?: object,
@@ -16,15 +40,22 @@ export async function internApi<T>(
   });
   if (response.status === 401) {
     window.location.assign("/login?expired=1");
-    throw new Error("Please sign in again");
+    throw new InternApiError("Please sign in again", 401, { code: "UNAUTHORIZED" });
   }
   const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new Error(
+  if (!response.ok) {
+    throw new InternApiError(
       body?.error?.message ||
         body?.message ||
         "Request failed. Please try again.",
+      response.status,
+      {
+        code: body?.code || body?.error?.code,
+        onboardingState: body?.onboardingState,
+        feeAmountInr: typeof body?.feeAmountInr === "number" ? body.feeAmountInr : undefined,
+      }
     );
+  }
   return body as T;
 }
 
@@ -35,7 +66,25 @@ export interface InternProfile {
   endsAt: string;
   headline: string;
   bio: string;
+  onboardingState?: string;
+  feePaymentRequired?: boolean;
+  amountInr?: number;
+  paid?: boolean;
+  paidAt?: string | null;
   user: { name: string; email: string; status: string };
+}
+
+export interface InternOnboardingFeeStatus {
+  success?: boolean;
+  onboardingState: string;
+  feePaymentRequired: boolean;
+  amountInr: number;
+  currency: string;
+  paid: boolean;
+  paidAt: string | null;
+  orderId: string | null;
+  paymentId: string | null;
+  explanation: string;
 }
 
 export interface Attempt {
@@ -208,10 +257,12 @@ export interface ReferralData {
 
 export interface DocumentsData {
   profile: InternProfile;
+  paidAt?: string | null;
   offerLetter: {
     ready: boolean;
     referenceCode: string;
     issuedAt: string;
+    paidAt?: string | null;
     fileUrl?: string | null;
   };
   workbook: {

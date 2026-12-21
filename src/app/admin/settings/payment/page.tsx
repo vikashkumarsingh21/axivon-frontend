@@ -106,7 +106,7 @@ export default function AdminPaymentSettingsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* BANK SECTION */}
-        <div className="bg-[#111215] border border-white/[0.07] rounded-2xl overflow-hidden shadow-2xl">
+        <div className="bg-[#111215] border border-white/[0.07] rounded-2xl overflow-hidden">
           <div className="p-4 border-b border-white/[0.07] flex items-center justify-between bg-[#14161B]/60">
             <div className="flex items-center gap-2 text-white font-medium">
               <Building2 size={18} className="text-neutral-400" /> Bank Transfer
@@ -199,7 +199,7 @@ export default function AdminPaymentSettingsPage() {
         </div>
 
         {/* UPI SECTION */}
-        <div className="bg-[#111215] border border-white/[0.07] rounded-2xl overflow-hidden shadow-2xl">
+        <div className="bg-[#111215] border border-white/[0.07] rounded-2xl overflow-hidden">
           <div className="p-4 border-b border-white/[0.07] flex items-center justify-between bg-[#14161B]/60">
             <div className="flex items-center gap-2 text-white font-medium">
               <Smartphone size={18} className="text-neutral-400" /> UPI Transfer

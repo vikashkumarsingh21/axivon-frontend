@@ -53,7 +53,7 @@ export default function CareersCTA({ settings }: CareersCTAProps = {}) {
 
             <p className="text-xs text-[#7E8997] pt-2">
               Reach our recruitment desk directly at{" "}
-              <a href={`mailto:${email}`} className="text-[#10B981] hover:underline">
+              <a href={`mailto:${email}`} className="font-medium text-stone-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2">
                 {email}
               </a>
             </p>

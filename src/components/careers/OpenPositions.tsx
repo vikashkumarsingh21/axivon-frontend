@@ -88,14 +88,13 @@ export default function OpenPositions({ initialJobs }: OpenPositionsProps = {}) 
     });
   }, [jobsList, selectedDept, debouncedQuery]);
 
-  const handleApplyClick = (jobTitle: string) => {
+  const handleApplyClick = (jobId: string, jobTitle: string) => {
     setActiveJobModal(null);
-    // Find select element in application form and update value
-    const selectEl = document.getElementById("position-select") as HTMLSelectElement | null;
-    if (selectEl) {
-      selectEl.value = jobTitle;
-      selectEl.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    window.dispatchEvent(
+      new CustomEvent("axivon:select-career-post", {
+        detail: { jobId, title: jobTitle },
+      })
+    );
     const formSection = document.getElementById("apply-form");
     if (formSection) {
       formSection.scrollIntoView({ behavior: "smooth" });
@@ -292,7 +291,7 @@ export default function OpenPositions({ initialJobs }: OpenPositionsProps = {}) 
                   </button>
 
                   <button
-                    onClick={() => handleApplyClick(job.title)}
+                    onClick={() => handleApplyClick(job.id, job.title)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#04130E] bg-[#10B981] hover:bg-[#059669] transition-colors py-2 px-3.5 min-h-[44px] whitespace-nowrap rounded-lg shadow-sm"
                   >
                     <span>Apply Now</span>
@@ -318,7 +317,7 @@ export default function OpenPositions({ initialJobs }: OpenPositionsProps = {}) 
             if (e.target === e.currentTarget) setActiveJobModal(null);
           }}
         >
-          <div className="bg-[#151A21] border border-[#29313B] rounded-2xl w-full max-w-2xl max-h-[90dvh] overflow-y-auto shadow-2xl flex flex-col">
+          <div className="bg-[#151A21] border border-[#29313B] rounded-2xl w-full max-w-2xl max-h-[90dvh] overflow-y-auto flex flex-col">
             {/* Modal Header */}
             <div className="p-6 border-b border-[#1E2530] flex items-start justify-between gap-4 sticky top-0 bg-[#151A21] z-10">
               <div>
@@ -411,7 +410,7 @@ export default function OpenPositions({ initialJobs }: OpenPositionsProps = {}) 
                 </Link>
               )}
               <button
-                onClick={() => handleApplyClick(activeJobModal.title)}
+                onClick={() => handleApplyClick(activeJobModal.id, activeJobModal.title)}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-[#04130E] font-semibold text-xs transition-colors shadow-sm"
               >
                 <span>Apply for this Role</span>

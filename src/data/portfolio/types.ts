@@ -19,6 +19,8 @@ export interface PortfolioProject {
 
   industry: string;
 
+  classification: "Client Project" | "Internal Platform" | "Academic / IoT Prototype";
+
   location?: string;
 
   // ==========================================

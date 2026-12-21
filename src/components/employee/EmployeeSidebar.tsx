@@ -226,7 +226,7 @@ export function EmployeeSidebar({ isOpen, onClose }: EmployeeSidebarProps) {
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 240 }}
-            className="fixed inset-y-0 left-0 z-50 lg:hidden shadow-2xl"
+            className="fixed inset-y-0 left-0 z-50 lg:hidden border-r border-white/[0.08]"
           >
             <SidebarInner pathname={pathname} onClose={onClose} />
           </m.div>

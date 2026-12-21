@@ -5,6 +5,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { trackConsultationClick } from "@/lib/analytics";
 
 export default function ServicesCTA() {
 
@@ -37,6 +38,7 @@ export default function ServicesCTA() {
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
                 href="/contact"
+                onClick={() => trackConsultationClick("services_page_cta")}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-8 py-4 text-sm font-semibold text-[#0f0f0f] transition-colors hover:bg-[#d4915c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414]"
               >
                 Start a Conversation

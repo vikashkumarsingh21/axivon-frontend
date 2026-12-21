@@ -707,7 +707,7 @@ export default function AdminAffiliatesPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. High-performance NVMe cloud VPS with 99.9% uptime"
+                  placeholder="e.g. High-performance NVMe cloud VPS for staging environments"
                   value={formTagline}
                   onChange={(e) => setFormTagline(e.target.value)}
                   className="w-full bg-[#0B0C0F] border border-white/[0.07] rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-white/20"

@@ -1,8 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { m } from "framer-motion";
-import { Home, Compass, MessageSquare } from "lucide-react";
+import { Home, Compass, FolderKanban, MessageSquare } from "lucide-react";
 
 export default function NotFound() {
   return (
@@ -11,12 +8,7 @@ export default function NotFound() {
       aria-labelledby="not-found-heading"
       className="bg-[#0f0f0f] text-[#f4f4f5] min-h-screen flex items-center justify-center p-6"
     >
-      <m.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: "easeOut" }}
-        className="mx-auto max-w-xl text-center"
-      >
+      <div className="mx-auto max-w-xl text-center">
         {/* Sleek 404 badge */}
         <span className="text-[#e8a064] font-mono text-sm tracking-widest uppercase mb-2 inline-block font-semibold">
           Error 404
@@ -41,32 +33,40 @@ export default function NotFound() {
         </p>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#e8a064] hover:bg-[#d4915c] text-[#0f0f0f] rounded-lg px-6 py-3 text-sm font-medium transition-colors"
+            className="inline-flex items-center justify-center gap-2 bg-[#e8a064] hover:bg-[#d4915c] text-[#0f0f0f] rounded-lg px-5 py-3 text-sm font-medium transition-colors"
           >
-            <Home className="h-4 w-4" />
+            <Home className="h-4 w-4" aria-hidden />
             <span>Return Home</span>
           </Link>
 
           <Link
             href="/services"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#2a2a2a] hover:border-[#e8a064]/40 text-[#f4f4f5] hover:text-[#e8a064] rounded-lg px-6 py-3 text-sm font-medium transition-colors"
+            className="inline-flex items-center justify-center gap-2 border border-[#2a2a2a] hover:border-[#e8a064]/40 text-[#f4f4f5] hover:text-[#e8a064] rounded-lg px-5 py-3 text-sm font-medium transition-colors"
           >
-            <Compass className="h-4 w-4" />
-            <span>View Services</span>
+            <Compass className="h-4 w-4" aria-hidden />
+            <span>Services</span>
+          </Link>
+
+          <Link
+            href="/portfolio"
+            className="inline-flex items-center justify-center gap-2 border border-[#2a2a2a] hover:border-[#e8a064]/40 text-[#f4f4f5] hover:text-[#e8a064] rounded-lg px-5 py-3 text-sm font-medium transition-colors"
+          >
+            <FolderKanban className="h-4 w-4" aria-hidden />
+            <span>Portfolio</span>
           </Link>
 
           <Link
             href="/contact"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#2a2a2a] hover:border-[#e8a064]/40 text-[#f4f4f5] hover:text-[#e8a064] rounded-lg px-6 py-3 text-sm font-medium transition-colors"
+            className="inline-flex items-center justify-center gap-2 border border-[#2a2a2a] hover:border-[#e8a064]/40 text-[#f4f4f5] hover:text-[#e8a064] rounded-lg px-5 py-3 text-sm font-medium transition-colors"
           >
-            <MessageSquare className="h-4 w-4" />
-            <span>Contact Support</span>
+            <MessageSquare className="h-4 w-4" aria-hidden />
+            <span>Contact</span>
           </Link>
         </div>
-      </m.div>
+      </div>
     </main>
   );
 }

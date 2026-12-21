@@ -24,6 +24,10 @@ import {
 } from "@/lib/content/content-db";
 import { normalizeExternalUrl } from "@/lib/utils/url";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { createPageMetadata, createNoIndexMetadata } from "@/lib/seo/metadata";
+import { buildCanonicalUrl } from "@/lib/seo/canonical";
+import { COMPANY } from "@/lib/company";
+import { getClassificationLabel } from "@/lib/portfolio/classification";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -41,39 +45,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const project = await getPublishedPortfolioProjectBySlug(slug);
 
   if (!project) {
-    return {
-      title: "Case Study Not Found | Axivon Technologies",
+    return createNoIndexMetadata({
+      title: "Case Study Not Found",
       description: "The requested portfolio case study could not be found.",
-    };
+    });
   }
 
-  const title = project.seoTitle || `${project.title} — Case Study | Axivon Technologies`;
-  const description = project.seoDescription || project.shortDescription;
-  const canonicalUrl = `https://axivontech.in/portfolio/${project.slug}`;
-
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      siteName: "Axivon Technologies",
-      type: "article",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
-  };
+  return createPageMetadata({
+    title: project.seoTitle || `${project.title} — Case Study`,
+    description: project.seoDescription || project.shortDescription,
+    path: `/portfolio/${project.slug}`,
+    type: "article",
+    image: project.heroImage || project.thumbnail,
+    imageAlt: `${project.title} — ${project.category}`,
+  });
 }
 
 export default async function PortfolioCaseStudyPage({ params }: PageProps) {
@@ -94,6 +79,8 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
       ? "bg-white/[0.04] text-neutral-300 border-white/[0.08]"
       : "bg-amber-500/10 text-amber-400 border-amber-500/20";
 
+  const canonicalUrl = buildCanonicalUrl(`/portfolio/${project.slug}`);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -101,16 +88,17 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
     applicationCategory: project.category,
     operatingSystem: "Web, Cloud, Cross-Platform",
     description: project.shortDescription,
-    url: `https://axivontech.in/portfolio/${project.slug}`,
+    url: canonicalUrl,
     creator: {
       "@type": "Organization",
-      name: "Axivon Technologies",
-      url: "https://axivontech.in",
+      "@id": `${COMPANY.canonicalUrl}/#organization`,
+      name: COMPANY.brandName,
+      url: COMPANY.canonicalUrl,
     },
   };
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-[#0a0a0a] text-white">
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "https://axivontech.in" },
@@ -125,7 +113,7 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
       />
 
       {/* Top Back Navigation Bar */}
-      <div className="border-b border-white/5 bg-[#0e0e0e]/80 backdrop-blur-md sticky top-0 z-20">
+      <div className="border-b border-white/5 bg-[#0e0e0e]/95 sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between text-xs sm:text-sm">
           <Link
             href="/portfolio"
@@ -134,7 +122,7 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
             <ArrowLeft className="w-4 h-4 text-[#e8a064] group-hover:-translate-x-0.5 transition-transform" />
             <span>Back to Portfolio</span>
           </Link>
-          <div className="hidden sm:flex items-center gap-2 text-gray-500 text-xs">
+          <div className="hidden sm:flex items-center gap-2 text-gray-400 text-xs">
             <span>Portfolio</span>
             <span>/</span>
             <span className="text-[#e8a064] truncate max-w-[200px]">{project.title}</span>
@@ -152,10 +140,13 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
                 <Layers className="w-3.5 h-3.5" />
                 {project.category}
               </span>
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#181714] text-[#d4d2cc] border border-[#2d2922]">
+                {getClassificationLabel(project.classification)}
+              </span>
               <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${statusColor}`}>
                 {project.status}
               </span>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-gray-400">
                 {project.industry}
               </span>
               {project.location && (
@@ -213,7 +204,7 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
           {/* Project Metadata Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 pt-8 border-t border-white/5">
             <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-              <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+              <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
                 <User className="w-3.5 h-3.5 text-[#e8a064]" />
                 <span>Client / Partner</span>
               </div>
@@ -221,7 +212,7 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
             </div>
 
             <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-              <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+              <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#e8a064]" />
                 <span>Our Role</span>
               </div>
@@ -229,7 +220,7 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
             </div>
 
             <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-              <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+              <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
                 <Clock className="w-3.5 h-3.5 text-[#e8a064]" />
                 <span>Duration</span>
               </div>
@@ -237,7 +228,7 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
             </div>
 
             <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5">
-              <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+              <div className="flex items-center gap-2 text-gray-400 text-xs mb-1">
                 <Calendar className="w-3.5 h-3.5 text-[#e8a064]" />
                 <span>Completion</span>
               </div>
@@ -341,7 +332,7 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
               </div>
               <div>
                 <h2 className="text-xl font-bold text-white">Technologies & Tools Deployed</h2>
-                <p className="text-xs text-gray-500">Frameworks, cloud infrastructure, and libraries</p>
+                <p className="text-xs text-gray-400">Frameworks, cloud infrastructure, and libraries</p>
               </div>
             </div>
 
@@ -430,6 +421,6 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

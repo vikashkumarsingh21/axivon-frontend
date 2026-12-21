@@ -5,7 +5,8 @@ import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
 import React, { useState } from "react";
 import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
-import { getClientApiUrl } from "@/lib/public-api-cache";
+import { readFirstTouchAttribution } from "@/lib/attribution/utm";
+import { trackFormStart, trackLeadSubmission } from "@/lib/analytics";
 
 interface LeadCaptureProps {
   onComplete: (name: string) => void;
@@ -25,6 +26,15 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
   const [success, setSuccess] = useState(false);
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
+  const [websiteTrap, setWebsiteTrap] = useState("");
+  const [formStarted, setFormStarted] = useState(false);
+
+  const notifyStart = () => {
+    if (!formStarted) {
+      setFormStarted(true);
+      trackFormStart({ form_id: "ai_widget_lead_capture", service_id: formData.serviceInterest || undefined });
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +61,7 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
     setError(null);
 
     try {
-      const res = await fetch(getClientApiUrl("/api/v1/public/leads"), {
+      const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -61,14 +71,23 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
           serviceInterest: formData.serviceInterest.trim() || undefined,
           message: formData.message.trim() || undefined,
           source: "WEBSITE_CHATBOT",
-          privacyPolicyAcknowledged: true,
-          policyVersion: "1.0.0",
+          formId: "ai_widget_lead_capture",
+          privacyAcknowledged: true,
+          marketingOptIn: false,
+          websiteTrap,
+          attribution: readFirstTouchAttribution() || undefined,
         }),
       });
 
-      const parsed = await parseApiResponse(res);
+      const parsed = await parseApiResponse<{ reference?: string; leadCode?: string }>(res);
       if (parsed.ok) {
         setSuccess(true);
+        trackLeadSubmission({
+          leadCode: parsed.data?.reference || parsed.data?.leadCode,
+          service: formData.serviceInterest.trim() || undefined,
+          formId: "ai_widget_lead_capture",
+          marketingOptIn: false,
+        });
         setTimeout(() => {
           onComplete(cleanName);
         }, 1500);
@@ -114,7 +133,8 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
             type="text"
             placeholder="e.g. Rahul Sharma"
             value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            onFocus={notifyStart}
+            onChange={(e) => { notifyStart(); setFormData({ ...formData, name: e.target.value }); }}
             className="w-full rounded-lg bg-[#101318] border border-[#29313B] px-3 py-2 text-xs text-[#F3F5F7] placeholder-[#7D8795] focus:border-[#10B981] focus:outline-none transition-colors"
             required
           />
@@ -179,6 +199,8 @@ export function LeadCapture({ onComplete, onCancel }: LeadCaptureProps) {
         <input
           type="text"
           name="website_trap"
+          value={websiteTrap}
+          onChange={(e) => setWebsiteTrap(e.target.value)}
           tabIndex={-1}
           autoComplete="off"
           className="hidden"

@@ -22,14 +22,6 @@ export interface OnboardingStatusData {
   };
 }
 
-declare global {
-  interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => {
-      open: () => void;
-    };
-  }
-}
-
 async function loadRazorpayScript(): Promise<boolean> {
   if (typeof window === "undefined") return false;
   if (window.Razorpay) return true;

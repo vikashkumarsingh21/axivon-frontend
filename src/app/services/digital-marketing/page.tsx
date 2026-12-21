@@ -11,6 +11,7 @@ import ServiceFAQ from "@/components/service-pages/ServiceFAQ";
 import CTA from "@/components/marketing/CTA";
 import ServiceSchema from "@/components/seo/ServiceSchema";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { createServiceMetadata } from "@/lib/seo/metadata";
 
 const SLUG = "digital-marketing";
 
@@ -18,55 +19,21 @@ export async function generateMetadata(): Promise<Metadata> {
   const service = (await getPublishedServiceBySlug(SLUG)) || getServiceBySlug(SLUG);
   if (!service) return {};
 
-  return {
-    title: service.metaTitle,
-    description: service.metaDescription,
-
-  keywords: [
-    "Digital Marketing Services",
-    "Online Marketing",
-    "Performance Marketing",
-    "Social Media Marketing",
-    "Google Ads",
-    "Meta Ads",
-    "Facebook Marketing",
-    "Instagram Marketing",
-    "Lead Generation",
-    "Digital Marketing Agency India",
-    "Business Growth Marketing",
-    "Axivon Technologies",
-  ],
-
-  openGraph: {
-    title: service.metaTitle,
-    description: service.metaDescription,
-    url: "https://axivontech.in/services/digital-marketing",
-    siteName: "Axivon Technologies",
-    type: "website",
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: service.metaTitle,
-    description: service.metaDescription,
-  },
-
-  alternates: {
-    canonical: "https://axivontech.in/services/digital-marketing",
-  },
-
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-    },
-  };
+  return createServiceMetadata({
+    slug: SLUG,
+    metaTitle: service.metaTitle,
+    metaDescription: service.metaDescription,
+    keywords: [
+      "Digital Marketing Services",
+      "Performance Marketing",
+      "Google Ads",
+      "Meta Ads",
+      "Lead Generation",
+      "Digital Marketing Agency India",
+      "Axivon Technologies",
+    ],
+    imageAlt: `${service.title} at Axivon Technologies`,
+  });
 }
 
 export default async function DigitalMarketingPage() {

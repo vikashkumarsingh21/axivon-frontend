@@ -1,4 +1,7 @@
 import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
+import { COMPANY } from "@/lib/company";
+import { buildCanonicalUrl } from "@/lib/seo/canonical";
+
 interface ServiceSchemaProps {
   name: string;
   description: string;
@@ -10,29 +13,21 @@ export default function ServiceSchema({
   description,
   url,
 }: ServiceSchemaProps) {
+  const canonicalUrl = buildCanonicalUrl(url);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
-
     serviceType: name,
-
     name,
-
     description,
-
     provider: {
       "@type": "Organization",
-      "@id": "https://axivontech.in/#organization",
-      name: "Axivon Technologies",
-      url: "https://axivontech.in",
+      "@id": `${COMPANY.canonicalUrl}/#organization`,
+      name: COMPANY.brandName,
+      url: COMPANY.canonicalUrl,
     },
-
-    areaServed: [
-      { "@type": "Country", name: "India" },
-      { "@type": "Country", name: "United States" },
-    ],
-
-    url,
+    areaServed: [...COMPANY.operatingModel.areaServed],
+    url: canonicalUrl,
   };
 
   return (

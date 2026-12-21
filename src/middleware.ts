@@ -8,7 +8,83 @@ import {
   canAccessPartnerPortal,
   resolveRoleDashboardUrl,
 } from "./lib/auth/roles";
+import {
+  canRoleAccessHostScope,
+  resolvePortalOriginForRole,
+  getPortalHostScope,
+  isS1ProfilePending,
+  resolveOnboardingLandingPath,
+  resolvePortalTargetUrl,
+} from "./lib/portal-routing";
+import { CANONICAL_ORIGIN, shouldRedirectToCanonicalHost } from "./lib/seo/canonical";
+import { isFilteredPortfolioQuery } from "./lib/portfolio/classification";
 import { isAllowedAppRoute } from "./features/app-mode/routing";
+
+const INTERN_SHORT_SECTIONS = new Set([
+  "/dashboard",
+  "/portfolio",
+  "/tasks",
+  "/online-presence",
+  "/leaderboard",
+  "/badges",
+  "/launchpad",
+  "/gold",
+  "/certificate",
+  "/offer-letter",
+  "/attendance",
+  "/work-reports",
+  "/profile",
+]);
+
+const EMPLOYEE_SHORT_SECTIONS = new Set([
+  "/dashboard",
+  "/onboarding",
+  "/profile",
+  "/attendance",
+  "/leave",
+  "/tasks",
+  "/work-reports",
+  "/projects",
+  "/project-library",
+  "/calendar",
+  "/announcements",
+  "/certificates",
+  "/chat",
+  "/documents",
+  "/notifications",
+  "/settings",
+  "/support",
+]);
+
+function isSharedAuthPath(pathname: string): boolean {
+  return (
+    pathname === "/login" || pathname === "/app/login" ||
+    pathname === "/logout" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
+    pathname === "/verify-email-change" ||
+    pathname === "/auth/change-password"
+  );
+}
+
+function isForeignPortalPath(pathname: string, ownPrefix: "/intern" | "/employee"): boolean {
+  const prefixes = [
+    "/intern",
+    "/employee",
+    "/admin",
+    "/executive",
+    "/manager",
+    "/broker",
+    "/partner-portal",
+    "/business-partner",
+    "/client",
+    "/crm",
+    "/app",
+  ];
+  return prefixes.some(
+    (p) => p !== ownPrefix && (pathname === p || pathname.startsWith(`${p}/`))
+  );
+}
 
 const SCANNER_DOTFILE_RE =
   /(?:^|\/)\.(?!well-known(?:\/|$))(?:env|git|hg|svn|htaccess|htpasswd|ds_store|aws|ssh|docker|vscode|idea)(?:$|\/|\.)/i;
@@ -45,16 +121,27 @@ async function verifyRequestSession(req: NextRequest) {
 
 export async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
+  const reqHost = (req.headers.get("host") || req.nextUrl.hostname || "")
+    .split(":")[0]
+    .trim()
+    .toLowerCase();
 
-  // Local Next.js can serve ignored files from public/. The vault is the only download route.
+  // Consolidate alternate www host directly onto https://axivontech.in (preserving UTM params)
+  if (shouldRedirectToCanonicalHost(reqHost)) {
+    return NextResponse.redirect(
+      new URL(`${pathname}${req.nextUrl.search}`, CANONICAL_ORIGIN),
+      { status: 301 }
+    );
+  }
+
+  const portalScope = getPortalHostScope(reqHost);
+
+  // Fast-reject vulnerability scanners before host routing
   let decoded = pathname;
   try { decoded = decodeURIComponent(pathname); } catch { return new NextResponse(null, { status: 400 }); }
   if (/^\/uploads\/(?:test-)?contracts(?:\/|$)/i.test(decoded)) {
     return new NextResponse(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
   }
-
-  // Fast-reject vulnerability scanners (/.env, /www/.env, /wp-admin, *.php, etc.)
-  // before running any headers/auth/SSR logic so Cloudflare Worker CPU stays near 0ms.
   if (isScannerOrBlockedPath(pathname)) {
     return new NextResponse(null, {
       status: 404,
@@ -63,6 +150,46 @@ export async function middleware(req: NextRequest) {
         "X-Robots-Tag": "noindex",
       },
     });
+  }
+
+  // Host-level portal scoping for dedicated subdomains (intern.axivontech.in / employee.axivontech.in)
+  if (portalScope === "INTERN_PORTAL" && !pathname.startsWith("/api/")) {
+    if (pathname === "/" || pathname === "/intern") {
+      return NextResponse.redirect(new URL("/intern/dashboard", req.url));
+    }
+    if (pathname === "/onboarding") {
+      return NextResponse.redirect(new URL("/intern/profile", req.url));
+    }
+    if (INTERN_SHORT_SECTIONS.has(pathname) || pathname.startsWith("/tasks/")) {
+      return NextResponse.redirect(new URL(`/intern${pathname}`, req.url));
+    }
+    const isInternScoped =
+      pathname.startsWith("/intern/") ||
+      isSharedAuthPath(pathname) ||
+      isForeignPortalPath(pathname, "/intern");
+    if (!isInternScoped) {
+      return NextResponse.redirect(
+        `https://axivontech.in${pathname}${req.nextUrl.search}`
+      );
+    }
+  }
+
+  if (portalScope === "EMPLOYEE_PORTAL" && !pathname.startsWith("/api/")) {
+    if (pathname === "/" || pathname === "/employee") {
+      return NextResponse.redirect(new URL("/employee/dashboard", req.url));
+    }
+    if (EMPLOYEE_SHORT_SECTIONS.has(pathname)) {
+      return NextResponse.redirect(new URL(`/employee${pathname}`, req.url));
+    }
+    const isEmployeeScoped =
+      pathname.startsWith("/employee/") ||
+      isSharedAuthPath(pathname) ||
+      isForeignPortalPath(pathname, "/employee");
+    if (!isEmployeeScoped) {
+      return NextResponse.redirect(
+        `https://axivontech.in${pathname}${req.nextUrl.search}`
+      );
+    }
   }
 
   // Fast-path public/auth/app API routes without allocating header clones or running JWT checks.
@@ -198,13 +325,36 @@ export async function middleware(req: NextRequest) {
   requestHeaders.set("x-axivon-pathname", pathname);
   const isNoIndexRoute =
     isProtectedRoute ||
+    portalScope === "INTERN_PORTAL" ||
+    portalScope === "EMPLOYEE_PORTAL" ||
     pathname === "/login" ||
     pathname === "/logout" ||
     pathname === "/forgot-password" ||
     pathname === "/reset-password" ||
     pathname === "/verify-email-change" ||
+    pathname === "/account-inactive" ||
+    pathname === "/preview-palettes" ||
+    pathname === "/preferences" ||
+    pathname.startsWith("/preferences/") ||
+    pathname === "/reminders" ||
+    pathname.startsWith("/reminders/") ||
     pathname === "/app" ||
-    pathname.startsWith("/app/");
+    pathname.startsWith("/app/") ||
+    pathname === "/auth" ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/partner-portal" ||
+    pathname.startsWith("/partner-portal/") ||
+    pathname === "/business-partner/apply" ||
+    pathname.startsWith("/business-partner/apply/") ||
+    pathname === "/business-partner/activate" ||
+    pathname.startsWith("/business-partner/activate/") ||
+    pathname === "/client/activate" ||
+    pathname.startsWith("/client/activate/") ||
+    pathname.startsWith("/pay/") ||
+    pathname.startsWith("/contracts/") ||
+    pathname.startsWith("/lead/") ||
+    pathname.startsWith("/project/start/") ||
+    pathname.startsWith("/portfolio/intern/");
 
   if (isNoIndexRoute) {
     requestHeaders.set("x-is-app-or-portal", "1");
@@ -261,10 +411,7 @@ export async function middleware(req: NextRequest) {
       }
       const payload = result.payload;
       const role = normalizeRole(payload.role);
-      const targetUrl = payload.mustChangePassword
-        ? "/auth/change-password"
-        : resolveRoleDashboardUrl(role);
-      return NextResponse.redirect(new URL(targetUrl, req.url));
+      return NextResponse.redirect(resolvePortalTargetUrl(role, req.url, payload));
     }
   }
 
@@ -293,12 +440,7 @@ export async function middleware(req: NextRequest) {
         }
         const payload = result.payload;
         const role = normalizeRole(payload.role);
-        const targetUrl = payload.mustChangePassword
-          ? role === "BUSINESS_PARTNER"
-            ? "/broker/onboarding"
-            : "/auth/change-password"
-          : resolveRoleDashboardUrl(role);
-        return NextResponse.redirect(new URL(targetUrl, req.url));
+        return NextResponse.redirect(resolvePortalTargetUrl(role, req.url, payload));
       }
     }
   }
@@ -327,7 +469,26 @@ export async function middleware(req: NextRequest) {
       const role = normalizeRole(payload.role);
       const mustChangePassword = !!payload.mustChangePassword;
 
-      // ── Forced First-Login Password Change Gate ──
+      // Enforce portal-subdomain role isolation (M3/M4)
+      const canonicalOrigin = resolvePortalOriginForRole(role, reqHost);
+      if (!isProtectedApiRoute && canonicalOrigin && (role === "EMPLOYEE" || role === "INTERN") &&
+          portalScope === "MAIN" && canonicalOrigin !== req.nextUrl.origin) {
+        return NextResponse.redirect(new URL(req.nextUrl.pathname + req.nextUrl.search, canonicalOrigin));
+      }
+      if (!canRoleAccessHostScope(role, portalScope)) {
+        if (isProtectedApiRoute) {
+          return NextResponse.json(
+            {
+              error: "PORTAL_ISOLATION",
+              message: "Your role is not authorized on this portal domain.",
+            },
+            { status: 403 }
+          );
+        }
+        return NextResponse.redirect(resolvePortalTargetUrl(role, req.url, payload));
+      }
+
+      // ── Forced First-Login Password Change Gate (S0_PROVISIONED) ──
       if (mustChangePassword) {
         const isPartnerGate =
           role === "BUSINESS_PARTNER" &&
@@ -342,7 +503,8 @@ export async function middleware(req: NextRequest) {
             return NextResponse.json(
               {
                 error: "PASSWORD_CHANGE_REQUIRED",
-                message: "Password change required before accessing platform features.",
+                onboardingState: "S0_PROVISIONED",
+                message: "Password change required before accessing onboarding or workspace features.",
                 mustChangePassword: true,
               },
               { status: 403 }
@@ -355,11 +517,60 @@ export async function middleware(req: NextRequest) {
           return NextResponse.redirect(new URL(target, req.url));
         }
       } else if (isChangePasswordRoute) {
-        // If password is already changed, send user to their dashboard
-        return NextResponse.redirect(new URL(resolveRoleDashboardUrl(role), req.url));
+        // Password change complete -> route to S1 onboarding profile if still pending, else dashboard
+        return NextResponse.redirect(resolvePortalTargetUrl(role, req.url, payload));
       }
 
-      if (isInternRoute && role !== "INTERN") return NextResponse.redirect(new URL(resolveRoleDashboardUrl(role), req.url));
+      // ── Mandatory Onboarding Profile Gate (S1_PROFILE_PENDING) ──
+      if (!mustChangePassword && isS1ProfilePending(payload)) {
+        if (role === "INTERN") {
+          const allowedInternS1Page = pathname === "/intern/profile";
+          const allowedInternS1Api =
+            pathname === "/api/v1/me/profile/email-change/request" ||
+            pathname === "/api/v1/intern/profile" ||
+            pathname === "/api/v1/intern/me";
+          if (!allowedInternS1Page && !allowedInternS1Api && !pathname.startsWith("/api/v1/auth/")) {
+            if (isProtectedApiRoute) {
+              return NextResponse.json(
+                {
+                  error: "PROFILE_INCOMPLETE",
+                  onboardingState: "S1_PROFILE_PENDING",
+                  message: "Complete your mandatory onboarding profile before accessing workspace features.",
+                },
+                { status: 403 }
+              );
+            }
+            return NextResponse.redirect(new URL("/intern/profile", req.url));
+          }
+        } else if (role === "EMPLOYEE") {
+          const allowedEmployeeS1Page =
+            pathname === "/employee/onboarding" || pathname === "/employee/profile";
+          const allowedEmployeeS1Api =
+            pathname === "/api/v1/me/profile/email-change/request" ||
+            pathname === "/api/v1/employee/onboarding" ||
+            pathname === "/api/v1/employee/onboarding/profile" ||
+            pathname === "/api/v1/employee/profile" ||
+            pathname === "/api/v1/employee/me" ||
+            pathname === "/api/v1/employee/notifications";
+          if (!allowedEmployeeS1Page && !allowedEmployeeS1Api && !pathname.startsWith("/api/v1/auth/")) {
+            if (isProtectedApiRoute) {
+              return NextResponse.json(
+                {
+                  error: "PROFILE_INCOMPLETE",
+                  onboardingState: "S1_PROFILE_PENDING",
+                  message: "Complete your mandatory onboarding profile before accessing workspace features.",
+                },
+                { status: 403 }
+              );
+            }
+            return NextResponse.redirect(new URL("/employee/onboarding", req.url));
+          }
+        }
+      }
+
+      if (isInternRoute && role !== "INTERN") {
+        return NextResponse.redirect(resolvePortalTargetUrl(role, req.url, payload));
+      }
       const getRoleRedirectUrl = (userRole: string) => {
         const target = resolveRoleDashboardUrl(userRole);
         if (target === pathname || pathname.startsWith(target)) {
@@ -463,6 +674,8 @@ export async function middleware(req: NextRequest) {
   });
   if (isNoIndexRoute) {
     publicRes.headers.set("X-Robots-Tag", "noindex, nofollow");
+  } else if (pathname === "/portfolio" && isFilteredPortfolioQuery(req.nextUrl.searchParams)) {
+    publicRes.headers.set("X-Robots-Tag", "noindex, follow");
   }
   return publicRes;
 }

@@ -58,7 +58,7 @@ export const SEED_DEMO_ORDERS: DemoOrder[] = [
     customerEmail: "alex.morgan@example.com",
     customerPhone: "+91 98765 43210",
     shippingAddress: {
-      address: "42, 100 Feet Road, Indiranagar",
+      address: "Demo delivery hub",
       city: "Bangalore",
       state: "Karnataka",
       postalCode: "560038",
@@ -88,7 +88,7 @@ export const SEED_DEMO_ORDERS: DemoOrder[] = [
     customerEmail: "rohan.varma@example.com",
     customerPhone: "+91 98123 45678",
     shippingAddress: {
-      address: "15B Cyber City, Phase 2",
+      address: "Demo collection desk",
       city: "Gurugram",
       state: "Haryana",
       postalCode: "122002",
@@ -126,7 +126,7 @@ export const SEED_DEMO_ORDERS: DemoOrder[] = [
     customerEmail: "priya.sharma@example.com",
     customerPhone: "+91 97654 32109",
     shippingAddress: {
-      address: "88 Jubilee Hills, Road No. 36",
+      address: "Demo pickup point",
       city: "Hyderabad",
       state: "Telangana",
       postalCode: "500033",
@@ -156,7 +156,7 @@ export const SEED_DEMO_ORDERS: DemoOrder[] = [
     customerEmail: "vikram.m@example.com",
     customerPhone: "+91 99887 76655",
     shippingAddress: {
-      address: "204 Sea Face Towers, Worli",
+      address: "Demo dispatch centre",
       city: "Mumbai",
       state: "Maharashtra",
       postalCode: "400018",

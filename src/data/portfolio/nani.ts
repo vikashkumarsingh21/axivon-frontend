@@ -16,6 +16,8 @@ export const naniProject: PortfolioProject = {
 
   industry: "Business Consulting & Digital Services",
 
+  classification: "Client Project",
+
   // ===============================
   // Descriptions
   // ===============================

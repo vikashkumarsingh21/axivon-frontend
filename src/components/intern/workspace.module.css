@@ -444,6 +444,188 @@
   padding: 10px 0;
   border-bottom: 1px solid #ddd4c9;
 }
+.navItemLink {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.navLockTag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eae3d9;
+  border: 1px solid #cfc6ba;
+  color: #65584e;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.lockStage {
+  background: #eae3d9;
+  border: 1px solid #cfc6ba;
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.lockStageBody {
+  display: grid;
+  gap: 6px;
+  max-width: 60ch;
+}
+.lockStageBody p {
+  margin: 0;
+  color: #4a4139;
+}
+.lockedSurfaceWrap {
+  position: relative;
+  border-radius: 10px;
+}
+.lockedSurfaceBtn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.shell .lockedOverlayCenter {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  cursor: pointer;
+}
+.lockedOverlayPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #faf7f2;
+  color: #1c1b19;
+  border: 1px solid #cfc6ba;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.lockedContentBlur {
+  filter: blur(5px);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.6;
+}
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 27, 25, 0.72);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.modalCard {
+  background: #faf7f2;
+  border: 1px solid #cfc6ba;
+  border-radius: 12px;
+  max-width: 480px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  width: 100%;
+  padding: 24px;
+  color: #1c1b19;
+  display: grid;
+  gap: 14px;
+}
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lockTitleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.lockIconBox {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #f4ebe4;
+  border: 1px solid #cfc6ba;
+  color: #a65336;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.modalHeading {
+  margin: 6px 0 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.modalCloseBtn {
+  background: #eae3d9;
+  color: #1c1b19;
+  border: 1px solid #cfc6ba;
+  border-radius: 8px;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.modalLead {
+  margin: 0;
+  font-weight: 600;
+  color: #1c1b19;
+  line-height: 1.45;
+}
+.modalInfoBox {
+  background: #f4efe8;
+  border: 1px solid #ddd4c9;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.lockBenefitRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #1c1b19;
+}
+.lockBenefitRow svg {
+  color: #a65336;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.verifiedFeeBar {
+  background: #faf7f2;
+  border: 1px solid #cfc6ba;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
 @media (max-width: 760px) {
   .shell {
     display: block;
@@ -466,3 +648,6 @@
     flex-wrap: wrap;
   }
 }
+
+.receiptActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.receiptId { overflow-wrap: anywhere; user-select: all; }

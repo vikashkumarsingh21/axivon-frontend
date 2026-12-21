@@ -226,13 +226,13 @@ export const BLOG_POSTS: BlogPost[] = [
         </div>
       </div>
 
-      <div class="my-8 p-6 bg-gradient-to-r from-indigo-950/40 via-blue-950/30 to-purple-950/40 border border-indigo-500/20 rounded-2xl text-center space-y-3">
+      <div class="my-8 p-6 bg-[#161513] border border-[#2a2723] rounded-2xl text-center space-y-3">
         <h3 class="text-xl font-bold text-white">Looking for a Trusted Technology Partner for Your Next Project?</h3>
         <p class="text-sm text-gray-300 max-w-xl mx-auto">
           Axivon Technologies (MSME Reg: UDYAM-BR-37-0082493) helps businesses across Gujarat, Bihar, and India design, build, and deploy production-ready web, mobile, and custom software systems.
         </p>
         <div class="pt-2">
-          <a href="/contact" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-lg shadow-indigo-600/20">
+          <a href="/contact" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e8a064] hover:bg-[#d4915c] text-[#0f0f0f] text-xs font-semibold transition-colors">
             Talk to Axivon Technologies &rarr;
           </a>
         </div>
@@ -379,13 +379,13 @@ export const BLOG_POSTS: BlogPost[] = [
         Axivon Technologies provides full-stack software development, custom CRM/ERP engineering, IoT dashboard creation, and cloud automation services tailored to enterprise and local industry needs nationwide.
       </p>
 
-      <div class="my-8 p-6 bg-gradient-to-r from-blue-950/40 via-indigo-950/30 to-purple-950/40 border border-blue-500/20 rounded-2xl text-center space-y-3">
+      <div class="my-8 p-6 bg-[#161513] border border-[#2a2723] rounded-2xl text-center space-y-3">
         <h3 class="text-xl font-bold text-white">Ready to Automate Your Business Operations?</h3>
         <p class="text-sm text-gray-300 max-w-xl mx-auto">
           Consult with Axivon Technologies to design a custom software, AI, or IoT solution tailored to your operational requirements.
         </p>
         <div class="pt-2">
-          <a href="/contact" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all shadow-lg shadow-blue-600/20">
+          <a href="/contact" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e8a064] hover:bg-[#d4915c] text-[#0f0f0f] text-xs font-semibold transition-colors">
             Schedule a Technology Consultation &rarr;
           </a>
         </div>

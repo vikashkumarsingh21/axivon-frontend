@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import PortfolioHero from "@/components/portfolio/PortfolioHero";
+import { createPageMetadata } from "@/lib/seo/metadata";
+import { isFilteredPortfolioQuery } from "@/lib/portfolio/classification";
+import { getPublishedPortfolioProjects } from "@/lib/content/content-db";
 
 const FeaturedWork = dynamic(() => import("@/components/portfolio/FeaturedWork"));
 const ProjectGrid = dynamic(() => import("@/components/portfolio/ProjectGrid"));
@@ -9,53 +13,46 @@ const TechCapabilities = dynamic(() => import("@/components/portfolio/TechCapabi
 const RelatedInsights = dynamic(() => import("@/components/portfolio/RelatedInsights"));
 const PortfolioCTA = dynamic(() => import("@/components/portfolio/PortfolioCTA"));
 
-export const metadata: Metadata = {
-  title: "Portfolio",
-  description:
-    "Explore the portfolio of Axivon Technologies. Discover our work in Web Development, Mobile App Development, AI Solutions, Cloud Solutions, UI/UX Design, MVP Development, and Custom Software Development.",
+interface PortfolioPageProps {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}
 
-  keywords: [
-    "Axivon Portfolio",
-    "Web Development Projects",
-    "Mobile App Projects",
-    "AI Projects",
-    "Cloud Solutions Portfolio",
-    "UI UX Design Portfolio",
-    "Software Development Projects",
-    "Technology Portfolio",
-    "Axivon Technologies",
-  ],
+export async function generateMetadata({ searchParams }: PortfolioPageProps): Promise<Metadata> {
+  const resolvedParams = searchParams ? await searchParams : {};
+  const isFiltered = isFilteredPortfolioQuery(resolvedParams);
 
-  alternates: {
-    canonical: "https://axivontech.in/portfolio",
-  },
-
-  openGraph: {
-    title: "Portfolio | Axivon Technologies",
+  return createPageMetadata({
+    title: "Portfolio & Case Studies",
     description:
-      "Explore our portfolio of innovative digital products, websites, mobile applications, AI solutions, and cloud platforms.",
-    url: "https://axivontech.in/portfolio",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Portfolio | Axivon Technologies",
-    description:
-      "Explore our portfolio of innovative digital products, websites, mobile applications, AI solutions, and cloud platforms.",
-  },
-  robots: {
-    index: true,
+      "Explore the portfolio of Axivon Technologies across client websites, business automation, internal platforms, and IoT prototypes.",
+    path: "/portfolio",
+    noindex: isFiltered,
     follow: true,
-  },
-};
-
-import { getPublishedPortfolioProjects } from "@/lib/content/content-db";
+    keywords: [
+      "Axivon Portfolio",
+      "Web Development Projects",
+      "Mobile App Projects",
+      "AI Projects",
+      "Cloud Solutions Portfolio",
+      "UI UX Design Portfolio",
+      "Software Development Projects",
+      "Technology Portfolio",
+      "Axivon Technologies",
+    ],
+  });
+}
 
 export default async function PortfolioPage() {
   const projects = await getPublishedPortfolioProjects();
 
   return (
-    <main className="bg-[#0f0f0f]">
+    <div className="bg-[#0f0f0f]">
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: "Portfolio", url: "/portfolio" },
+        ]}
+      />
       {/* Clean editorial hero */}
       <PortfolioHero />
 
@@ -76,6 +73,6 @@ export default async function PortfolioPage() {
 
       {/* Final call to action */}
       <PortfolioCTA />
-    </main>
+    </div>
   );
 }

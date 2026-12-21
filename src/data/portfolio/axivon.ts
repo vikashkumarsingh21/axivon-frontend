@@ -16,6 +16,8 @@ export const axivonProject: PortfolioProject = {
 
   industry: "Information Technology",
 
+  classification: "Internal Platform",
+
   // ===============================
   // Descriptions
   // ===============================

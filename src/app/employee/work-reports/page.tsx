@@ -248,8 +248,8 @@ export default function ReportsPage() {
       )}
 
       {/* Daily Submission Card */}
-      <div className="p-6 sm:p-7 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[white/[0.07]]">
+      <div className="p-6 sm:p-7 bg-[#111215] border border-white/[0.07] rounded-xl space-y-6 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-white/[0.07]">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-[#34D399]/12 border border-[#34D399]/28 flex items-center justify-center text-[#34D399] shrink-0">
               <FileText className="w-5 h-5" />
@@ -289,7 +289,7 @@ export default function ReportsPage() {
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 required
-                className="w-full h-10 px-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-sm text-[#F4F4F5] placeholder:text-xs placeholder:text-[neutral-500] focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all"
+                className="w-full h-10 px-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-sm text-[#F4F4F5] placeholder:text-xs placeholder:text-neutral-500 focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all"
               />
             </div>
             <div className="space-y-1.5">
@@ -305,7 +305,7 @@ export default function ReportsPage() {
                   value={hoursWorked}
                   onChange={(e) => setHoursWorked(e.target.value)}
                   required
-                  className="w-full h-10 px-3 pr-9 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-sm text-[#F4F4F5] font-mono focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all"
+                  className="w-full h-10 px-3 pr-9 bg-[#18191D] border border-white/[0.07] rounded-lg text-sm text-[#F4F4F5] font-mono focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all"
                 />
                 <span className="absolute right-3 top-2.5 text-xs text-[#71717A] pointer-events-none font-mono">
                   hrs
@@ -321,7 +321,7 @@ export default function ReportsPage() {
             </label>
             <textarea
               rows={4}
-              className="w-full bg-[#0B0C0F] border border-[white/[0.07]] rounded-lg p-3 text-sm text-[#F4F4F5] placeholder:text-xs placeholder:text-[neutral-500] focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all resize-none leading-relaxed"
+              className="w-full bg-[#0B0C0F] border border-white/[0.07] rounded-lg p-3 text-sm text-[#F4F4F5] placeholder:text-xs placeholder:text-neutral-500 focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all resize-none leading-relaxed"
               placeholder="Provide a breakdown of features coded, tests written, bug investigations, or client meetings..."
               value={workPerformed}
               onChange={(e) => setWorkPerformed(e.target.value)}
@@ -337,7 +337,7 @@ export default function ReportsPage() {
               </label>
               <textarea
                 rows={3}
-                className="w-full bg-[#0B0C0F] border border-[white/[0.07]] rounded-lg p-3 text-xs text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all resize-none leading-relaxed font-mono"
+                className="w-full bg-[#0B0C0F] border border-white/[0.07] rounded-lg p-3 text-xs text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all resize-none leading-relaxed font-mono"
                 placeholder="- Fixed task status update API&#10;- Merged employee sidebar navigation"
                 value={tasksCompleted}
                 onChange={(e) => setTasksCompleted(e.target.value)}
@@ -350,7 +350,7 @@ export default function ReportsPage() {
               </label>
               <textarea
                 rows={3}
-                className="w-full bg-[#0B0C0F] border border-[white/[0.07]] rounded-lg p-3 text-xs text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all resize-none leading-relaxed"
+                className="w-full bg-[#0B0C0F] border border-white/[0.07] rounded-lg p-3 text-xs text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all resize-none leading-relaxed"
                 placeholder="Mention API dependency delays, missing assets, or technical obstacles..."
                 value={challenges}
                 onChange={(e) => setChallenges(e.target.value)}
@@ -368,12 +368,12 @@ export default function ReportsPage() {
               placeholder="e.g. Complete responsive audit for employee calendar & document browser"
               value={nextSteps}
               onChange={(e) => setNextSteps(e.target.value)}
-              className="w-full h-10 px-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-sm text-[#F4F4F5] placeholder:text-xs placeholder:text-[neutral-500] focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all"
+              className="w-full h-10 px-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-sm text-[#F4F4F5] placeholder:text-xs placeholder:text-neutral-500 focus:outline-none focus:border-white/20 focus:ring-2 focus:ring-0/25 transition-all"
             />
           </div>
 
           {/* Submit Action */}
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[white/[0.07]]">
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/[0.07]">
             <p className="text-xs text-[#71717A]">
               Submitted reports are logged into team records and verified in management dashboards.
             </p>
@@ -395,8 +395,8 @@ export default function ReportsPage() {
       </div>
 
       {/* Past Reports History */}
-      <div className="p-6 sm:p-7 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[white/[0.07]]">
+      <div className="p-6 sm:p-7 bg-[#111215] border border-white/[0.07] rounded-xl space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
           <div>
             <h2 className="text-lg font-semibold text-[#F4F4F5] tracking-tight">
               Past Work Report Submissions
@@ -413,7 +413,7 @@ export default function ReportsPage() {
               placeholder="Search past reports..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-8 pr-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-none focus:border-white/20 focus:ring-1 focus:ring-0/30 transition-all"
+              className="w-full h-9 pl-8 pr-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-none focus:border-white/20 focus:ring-1 focus:ring-0/30 transition-all"
             />
           </div>
         </div>
@@ -454,7 +454,7 @@ export default function ReportsPage() {
               return (
                 <div
                   key={r.id}
-                  className="border border-[white/[0.07]] rounded-xl bg-[#18191D] overflow-hidden transition-all hover:border-[white/[0.14]] shadow-2xs"
+                  className="border border-white/[0.07] rounded-xl bg-[#18191D] overflow-hidden transition-all hover:border-white/[0.14] shadow-2xs"
                 >
                   {/* Collapsed Header */}
                   <div
@@ -470,7 +470,7 @@ export default function ReportsPage() {
                           <Calendar className="w-3 h-3 text-[#71717A]" />
                           {formattedDate}
                         </span>
-                        <span className="text-xs text-[#F4F4F5] bg-[#111215] border border-[white/[0.07]] px-2 py-0.5 rounded-md flex items-center gap-1 font-mono">
+                        <span className="text-xs text-[#F4F4F5] bg-[#111215] border border-white/[0.07] px-2 py-0.5 rounded-md flex items-center gap-1 font-mono">
                           <Clock className="w-3 h-3 text-[#34D399]" />
                           {r.hoursWorked || 8} hrs
                         </span>
@@ -490,12 +490,12 @@ export default function ReportsPage() {
 
                   {/* Expanded Details */}
                   {isExpanded && (
-                    <div className="p-4 pt-2 border-t border-[white/[0.07]] bg-[#111215] space-y-4 text-xs">
+                    <div className="p-4 pt-2 border-t border-white/[0.07] bg-[#111215] space-y-4 text-xs">
                       <div>
                         <div className="font-medium text-[#A1A1AA] uppercase tracking-wider text-[11px] mb-1.5">
                           Detailed Work Performed
                         </div>
-                        <div className="p-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-[#F4F4F5] whitespace-pre-wrap leading-relaxed text-xs">
+                        <div className="p-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-[#F4F4F5] whitespace-pre-wrap leading-relaxed text-xs">
                           {r.workPerformed}
                         </div>
                       </div>
@@ -505,7 +505,7 @@ export default function ReportsPage() {
                           <div className="font-medium text-[#A1A1AA] uppercase tracking-wider text-[11px] mb-1.5">
                             Specific Tasks Completed
                           </div>
-                          <div className="p-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-[#F4F4F5] whitespace-pre-wrap text-xs font-mono">
+                          <div className="p-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-[#F4F4F5] whitespace-pre-wrap text-xs font-mono">
                             {r.tasksCompleted}
                           </div>
                         </div>

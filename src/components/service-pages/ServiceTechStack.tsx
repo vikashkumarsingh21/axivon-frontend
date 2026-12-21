@@ -91,7 +91,7 @@ const STATUS_CYCLE: TechItem["status"][] = [
 
 const CATEGORY_MAP: Record<string, string> = {
   // Frontend
-  "Next.js 15": "Framework", "React 19": "UI Library", "React Native": "Mobile",
+  "Next.js 16": "Framework", "React 19": "UI Library", "React Native": "Mobile",
   "Expo": "Mobile", "Flutter": "Cross-Platform", "Tailwind CSS": "Styling",
   "Framer": "Animation", "Radix UI": "Components", "Storybook": "Design System",
   // Backend & APIs

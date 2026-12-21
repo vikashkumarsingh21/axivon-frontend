@@ -16,6 +16,8 @@ export const purvarangProject: PortfolioProject = {
 
   industry: "Restaurant / Food & Hospitality",
 
+  classification: "Client Project",
+
   location: "Lalganj, Vaishali, Bihar, India",
 
   // ===============================

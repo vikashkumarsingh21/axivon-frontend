@@ -2,11 +2,10 @@
 
 import { CONTACT_CONFIG } from "@/config/contact";
 import React, { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Eye, EyeOff, Lock, Mail, AlertCircle, CheckCircle2, ShieldCheck, Loader2, Fingerprint } from "lucide-react";
-import { resolveRoleDashboardUrl } from "@/lib/auth/roles";
+import { resolvePortalTargetUrl } from "@/lib/portal-routing";
 import { parseApiResponse } from "@/lib/errors/client";
 import { isBiometricsEnrolled, authenticateWithBiometrics, getEnrolledBiometricUser } from "@/lib/mobile/biometrics";
 import { toast } from "@/lib/notifications/toast";
@@ -32,7 +31,6 @@ export default function AppLoginPage() {
 
   const emailInputRef = useRef<HTMLInputElement>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
-  const router = useRouter();
 
   // Check biometric enrollment on mount
   useEffect(() => {
@@ -89,16 +87,14 @@ export default function AppLoginPage() {
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
             if (data?.authenticated && data?.user?.role) {
-              const target = data.mustChangePassword
-                ? "/auth/change-password"
-                : resolveRoleDashboardUrl(data.user.role);
+              const target = resolvePortalTargetUrl(data.user.role, window.location.href, data);
               window.location.replace(target);
             }
           })
           .catch(() => {});
       }
     }
-  }, [router]);
+  }, []);
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -144,6 +140,8 @@ export default function AppLoginPage() {
 
       const parsed = await parseApiResponse<{
         user?: { role?: string; mustChangePassword?: boolean };
+        onboardingState?: string;
+        profileComplete?: boolean;
         mustChangePassword?: boolean;
         retryAfter?: number;
       }>(response);
@@ -163,9 +161,9 @@ export default function AppLoginPage() {
       const userRole = parsed.data?.user?.role || "EMPLOYEE";
       const mustChange = parsed.data?.user?.mustChangePassword || parsed.data?.mustChangePassword;
 
-      const targetUrl = mustChange
-        ? "/auth/change-password"
-        : resolveRoleDashboardUrl(userRole);
+      const targetUrl = resolvePortalTargetUrl(userRole, window.location.href, {
+        ...parsed.data, mustChangePassword: mustChange,
+      });
       window.location.href = targetUrl;
     } catch (err) {
       setError("Unable to connect to server. Please check your internet connection.");
@@ -185,7 +183,7 @@ export default function AppLoginPage() {
           if (sessionRes.ok) {
             const data = await sessionRes.json();
             if (data?.authenticated && data?.user?.role) {
-              router.replace(resolveRoleDashboardUrl(data.user.role));
+              window.location.replace(resolvePortalTargetUrl(data.user.role, window.location.href, data));
               return;
             }
           }

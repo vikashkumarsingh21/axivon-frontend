@@ -39,35 +39,35 @@ export default function PricingComparison() {
         </div>
 
         {/* Responsive Table Wrapper */}
-        <div className="reveal-on-scroll overflow-x-auto rounded-2xl border border-[#222730] bg-[#141414] shadow-xl">
+        <div className="reveal-on-scroll overflow-x-auto rounded-2xl border border-[#2a2825] bg-[#141414]">
           <table className="w-full text-left border-collapse min-w-[720px]">
             {/* Table Header */}
             <thead>
-              <tr className="border-b border-[#222730] bg-[#101319]">
-                <th className="py-5 px-6 text-xs font-semibold uppercase tracking-wider text-[#7E8997] w-[32%]">
+              <tr className="border-b border-[#2a2825] bg-[#181715]">
+                <th className="py-5 px-6 text-xs font-semibold uppercase tracking-wider text-[#A7B0BC] w-[32%]">
                   Feature / Capability
                 </th>
                 <th className="py-5 px-4 text-xs font-bold text-[#F3F5F7] w-[17%]">
-                  Starter
+                  Tier 1 · Starter
                 </th>
                 <th className="py-5 px-4 text-xs font-bold text-[#e8a064] w-[17%]">
-                  Business
+                  Tier 2 · Business
                 </th>
                 <th className="py-5 px-4 text-xs font-bold text-[#F3F5F7] w-[17%]">
-                  Growth
+                  Tier 3 · E-Commerce
                 </th>
                 <th className="py-5 px-4 text-xs font-bold text-[#F3F5F7] w-[17%]">
-                  Custom / App / AI
+                  Tier 4 · Custom / SaaS
                 </th>
               </tr>
             </thead>
 
             {/* Table Body Categorized */}
-            <tbody className="divide-y divide-[#1e222a]">
+            <tbody className="divide-y divide-[#242320]">
               {PRICING_COMPARISON_MATRIX.map((section, sIdx) => (
                 <React.Fragment key={sIdx}>
                   {/* Category Header Row */}
-                  <tr className="bg-[#181c24]/70">
+                  <tr className="bg-[#1b1a18]">
                     <td
                       colSpan={5}
                       className="py-3 px-6 text-[11px] font-bold uppercase tracking-widest text-[#e8a064] font-heading"
@@ -105,40 +105,40 @@ export default function PricingComparison() {
 
             {/* Table Footer with Direct Action Buttons */}
             <tfoot>
-              <tr className="border-t border-[#222730] bg-[#101319]">
-                <td className="py-5 px-6 text-xs text-[#7E8997] font-medium">
+              <tr className="border-t border-[#2a2825] bg-[#181715]">
+                <td className="py-5 px-6 text-xs text-[#A7B0BC] font-medium">
                   Ready to proceed?
                 </td>
                 <td className="py-5 px-4">
                   <Link
                     href="/contact?service=web-development&package=starter#contact-form"
-                    className="inline-block text-[11px] font-semibold text-[#A7B0BC] hover:text-white transition-colors"
+                    className="inline-block text-[11px] font-semibold text-[#D1D5DB] hover:text-white transition-colors"
                   >
-                    Select Starter &rarr;
+                    Select Tier 1 &rarr;
                   </Link>
                 </td>
-                <td className="py-5 px-4 bg-[#e8a064]/[0.02]">
+                <td className="py-5 px-4 bg-[#e8a064]/[0.03]">
                   <Link
                     href="/contact?service=web-development&package=business#contact-form"
                     className="inline-block text-[11px] font-semibold text-[#e8a064] hover:underline"
                   >
-                    Select Business &rarr;
+                    Select Tier 2 &rarr;
                   </Link>
                 </td>
                 <td className="py-5 px-4">
                   <Link
-                    href="/contact?service=web-development&package=growth#contact-form"
+                    href="/contact?service=web-development&package=ecommerce#contact-form"
                     className="inline-block text-[11px] font-semibold text-[#A7B0BC] hover:text-white transition-colors"
                   >
-                    Select Growth &rarr;
+                    Select Tier 3 &rarr;
                   </Link>
                 </td>
                 <td className="py-5 px-4">
                   <Link
-                    href="/contact?service=custom-software-development&package=custom#contact-form"
+                    href="/contact?service=web-development&package=custom#contact-form"
                     className="inline-block text-[11px] font-semibold text-[#A7B0BC] hover:text-white transition-colors"
                   >
-                    Select Custom &rarr;
+                    Select Tier 4 &rarr;
                   </Link>
                 </td>
               </tr>

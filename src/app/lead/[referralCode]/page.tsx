@@ -7,7 +7,8 @@ import { CheckCircle2, ChevronRight, ChevronLeft, Check } from "lucide-react";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
-import { getClientApiUrl } from "@/lib/public-api-cache";
+import { readFirstTouchAttribution } from "@/lib/attribution/utm";
+import { trackLeadSubmission } from "@/lib/analytics";
 
 type FormState = {
   name: string;
@@ -41,6 +42,7 @@ export default function LeadFormPage() {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
 
   const [formData, setFormData] = useState<FormState>({
     name: "",
@@ -127,18 +129,21 @@ export default function LeadFormPage() {
     setError(null);
 
     try {
-      const res = await fetch(getClientApiUrl("/api/v1/public/leads"), {
+      const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
           referralCode,
-          privacyPolicyAcknowledged: true,
-          policyVersion: "1.0.0",
+          source: "PARTNER_REFERRAL",
+          formId: "referral_lead_form",
+          privacyAcknowledged: true,
+          marketingOptIn,
+          attribution: readFirstTouchAttribution() || undefined,
         }),
       });
 
-      const parsed = await parseApiResponse(res);
+      const parsed = await parseApiResponse<{ reference?: string; leadCode?: string }>(res);
 
       if (!parsed.ok) {
         const msg = parsed.errorMessage || "Failed to submit enquiry. Please try again.";
@@ -148,6 +153,14 @@ export default function LeadFormPage() {
       }
 
       setIsSuccess(true);
+      trackLeadSubmission({
+        leadCode: parsed.data?.reference || parsed.data?.leadCode,
+        service: formData.serviceInterest,
+        budget: formData.budget,
+        timeline: formData.timeline,
+        formId: "referral_lead_form",
+        marketingOptIn,
+      });
       toast.success("Enquiry submitted successfully! A solution architect will contact you shortly.");
       window.scrollTo(0, 0);
     } catch (err: unknown) {
@@ -553,7 +566,7 @@ export default function LeadFormPage() {
                   </div>
                 )}
 
-                {/* Mandatory Privacy Acknowledgement */}
+                {/* Mandatory Privacy Acknowledgement & Optional Marketing Opt-In */}
                 <div className="mt-6 pt-6 border-t border-white/10 space-y-4">
                   <RequiredPolicyAcknowledgement
                     checked={policyAcknowledged}
@@ -564,6 +577,17 @@ export default function LeadFormPage() {
                     policySlug="privacy-policy"
                     errorMessage={policyError || undefined}
                   />
+                  <label className="flex cursor-pointer items-start gap-2.5 text-xs text-gray-300">
+                    <input
+                      type="checkbox"
+                      checked={marketingOptIn}
+                      onChange={(e) => setMarketingOptIn(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-white/20 bg-[#1a1a1a] accent-[#e8a064]"
+                    />
+                    <span>
+                      Optional: Send me occasional updates and offers from Axivon Technologies.
+                    </span>
+                  </label>
                 </div>
               </div>
             )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
 
@@ -19,11 +19,10 @@ export default function LogoutPage() {
       setFailed(true);
     }
   }, []);
-  useEffect(() => { void logout(); }, [logout]);
   return (
     <main className="min-h-screen grid place-content-center gap-4 bg-stone-50 text-stone-900">
-      <h1 className="text-2xl" role="status">{failed ? "Sign-out could not be confirmed" : "Signing out…"}</h1>
-      {failed && <><button type="button" onClick={() => void logout()}>Retry sign-out</button><Link href="/dashboard">Return to dashboard</Link></>}
+      <h1 className="text-2xl" role="status">{failed ? "Sign-out could not be confirmed" : "Sign out of Axivon?"}</h1>
+      <button type="button" onClick={() => void logout()}>{failed ? "Retry sign-out" : "Sign out"}</button><Link href="/dashboard">Return to dashboard</Link>
     </main>
   );
 }

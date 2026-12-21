@@ -6,6 +6,7 @@ import { Star, ChevronLeft, ChevronRight, User } from 'lucide-react';
 import Link from 'next/link';
 import { SectionHeader } from '@/components/ui';
 import { fetchCachedJson } from '@/lib/public-api-cache';
+import { filterApprovedReviews } from '@/lib/reviews/moderation';
 
 interface Review {
   id: string;
@@ -17,6 +18,7 @@ interface Review {
   service?: string;
   photoUrl?: string;
   isFeatured: boolean;
+  status?: string;
   createdAt: string;
 }
 
@@ -47,7 +49,8 @@ export default function ClientReviews() {
         });
         if (isCancelled) return;
         if (data.success || data.reviews) {
-          setReviews(Array.isArray(data.reviews) ? data.reviews : []);
+          const list: Review[] = Array.isArray(data.reviews) ? data.reviews : [];
+          setReviews(filterApprovedReviews(list));
           if (data.stats) setStats(data.stats);
         } else {
           setError(true);
@@ -218,6 +221,10 @@ function ReviewCard({ review }: { review: Review }) {
             <img
               src={review.photoUrl}
               alt={review.reviewerName}
+              width={40}
+              height={40}
+              loading="lazy"
+              decoding="async"
               className="h-10 w-10 rounded-full object-cover border border-studio-line"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.display = "none";

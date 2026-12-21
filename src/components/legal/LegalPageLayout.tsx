@@ -222,7 +222,7 @@ export default function LegalPageLayout({ policy, relatedPolicies = [] }: LegalP
     <div className="min-h-screen bg-[#0B0D10] text-[#F3F5F7] selection:bg-emerald-500/20 selection:text-emerald-300">
       {/* Print-only Header */}
       <div className="hidden print:block p-8 border-b border-black text-black">
-        <h1 className="text-2xl font-bold">Axivon Technologies</h1>
+        <p className="text-2xl font-bold">Axivon Technologies</p>
         <p className="text-sm">Official Legal Policy Document - {policy.title}</p>
         <p className="text-xs text-gray-600">
           Version: {policy.version} | Last Reviewed: {new Date(policy.lastReviewedAt).toLocaleDateString("en-US", { timeZone: "UTC" })}

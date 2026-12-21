@@ -247,7 +247,7 @@ export default function NovaCartAccountPage() {
                 </div>
                 <div className="rounded-lg border border-[#DCDDD5] p-4 text-xs space-y-1">
                   <p className="font-bold text-[#1C1D1A]">Alex Morgan</p>
-                  <p className="text-[#696D66]">42, 100 Feet Road, Indiranagar</p>
+                  <p className="text-[#696D66]">Demo delivery hub</p>
                   <p className="text-[#696D66]">Bangalore, Karnataka — 560038</p>
                   <p className="text-[#696D66]">Phone: +91 98765 43210</p>
                 </div>

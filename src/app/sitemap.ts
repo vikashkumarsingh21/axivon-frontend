@@ -4,66 +4,88 @@ import { DEMO_PROJECTS, getDemoProjectSlug } from "@/data/demo-projects";
 import { isCareersPageEnabled, getPublishedJobs } from "@/lib/careers/careers-db";
 import { getPublishedArticles, getPublishedServices, getSeoSettings } from "@/lib/content/content-db";
 import { getBackendBaseUrl } from "@/lib/api-url";
+import { buildCanonicalUrl } from "@/lib/seo/canonical";
+import { FOCUSED_FUNNEL_LIST, getCampaignStatus, NEW_YEAR_2027_CAMPAIGN } from "@/config/campaigns";
+
+const STATIC_REVIEWED_LASTMOD = "2026-12-21";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const seo = await getSeoSettings();
-  const baseUrl = seo.canonicalBase || "https://axivontech.in";
-  const lastModified = new Date().toISOString().split("T")[0];
+  if (!seo.allowIndexing) {
+    return [];
+  }
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified, changeFrequency: "weekly", priority: 1.0 },
-    { url: `${baseUrl}/about`, lastModified, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${baseUrl}/services`, lastModified, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/portfolio`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/industries`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/business-partner`, lastModified, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/reviews`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/demo-projects`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/demo-projects/business/corporatepro`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/demo-projects/healthcare/medicare`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/demo-projects/food/foodiehub`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/demo-projects/education/edusmart`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/demo-projects/ecommerce/novacart`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/demo-projects/fitness/fitzone`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/demo-projects/real-estate/estatevista`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/demo-projects/saas/leadpilot`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/blog`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/resources`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/pricing`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/contact`, lastModified, changeFrequency: "monthly", priority: 0.8 },
-    // Legal & Compliance Pages
-    { url: `${baseUrl}/legal`, lastModified, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${baseUrl}/privacy-policy`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/terms`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/terms-and-conditions`, lastModified, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${baseUrl}/cookie-policy`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/disclaimer`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/legal/company-information`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/refund-cancellation-policy`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/service-delivery-policy`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/payment-terms`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/intellectual-property`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/acceptable-use-policy`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/security-policy`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/privacy-requests`, lastModified, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${baseUrl}/ai-usage`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/careers-privacy`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/business-partner-terms`, lastModified, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${baseUrl}/accessibility`, lastModified, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 1.0 },
+    { url: buildCanonicalUrl("/about"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "monthly", priority: 0.9 },
+    { url: buildCanonicalUrl("/services"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.9 },
+    { url: buildCanonicalUrl("/solutions"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.9 },
+    ...FOCUSED_FUNNEL_LIST.map((funnel) => ({
+      url: buildCanonicalUrl(`/solutions/${funnel.slug}`),
+      lastModified: STATIC_REVIEWED_LASTMOD,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
+    ...(getCampaignStatus(NEW_YEAR_2027_CAMPAIGN) === "ACTIVE"
+      ? [
+          {
+            url: buildCanonicalUrl(`/${NEW_YEAR_2027_CAMPAIGN.slug}`),
+            lastModified: STATIC_REVIEWED_LASTMOD,
+            changeFrequency: "weekly" as const,
+            priority: 0.85,
+          },
+        ]
+      : []),
+    { url: buildCanonicalUrl("/portfolio"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.8 },
+    { url: buildCanonicalUrl("/industries"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.8 },
+    { url: buildCanonicalUrl("/business-partner"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "monthly", priority: 0.7 },
+    { url: buildCanonicalUrl("/reviews"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.8 },
+    { url: buildCanonicalUrl("/download"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "monthly", priority: 0.6 },
+    { url: buildCanonicalUrl("/demo-projects"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.8 },
+    { url: buildCanonicalUrl("/demo-projects/business/corporatepro"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.7 },
+    { url: buildCanonicalUrl("/demo-projects/healthcare/medicare"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.7 },
+    { url: buildCanonicalUrl("/demo-projects/food/foodiehub"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.7 },
+    { url: buildCanonicalUrl("/demo-projects/education/edusmart"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.7 },
+    { url: buildCanonicalUrl("/demo-projects/ecommerce/novacart"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.7 },
+    { url: buildCanonicalUrl("/demo-projects/fitness/fitzone"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.7 },
+    { url: buildCanonicalUrl("/demo-projects/real-estate/estatevista"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.7 },
+    { url: buildCanonicalUrl("/demo-projects/saas/leadpilot"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.7 },
+    { url: buildCanonicalUrl("/blog"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.8 },
+    { url: buildCanonicalUrl("/resources"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.8 },
+    { url: buildCanonicalUrl("/pricing"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "weekly", priority: 0.8 },
+    { url: buildCanonicalUrl("/contact"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "monthly", priority: 0.8 },
+    // Canonical Legal & Compliance Pages (aliases intentionally excluded)
+    { url: buildCanonicalUrl("/legal"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "monthly", priority: 0.6 },
+    { url: buildCanonicalUrl("/privacy-policy"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/terms"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/cookie-policy"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/disclaimer"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/legal/company-information"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/refund-cancellation-policy"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/service-delivery-policy"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/payment-terms"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/intellectual-property"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/acceptable-use-policy"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/security-policy"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/privacy-requests"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "monthly", priority: 0.5 },
+    { url: buildCanonicalUrl("/ai-usage"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/careers-privacy"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/business-partner-terms"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
+    { url: buildCanonicalUrl("/accessibility"), lastModified: STATIC_REVIEWED_LASTMOD, changeFrequency: "yearly", priority: 0.4 },
   ];
 
-  // Dynamic Service Pages from CMS
+  // Dynamic Service Pages
   const services = await getPublishedServices();
   const servicePages: MetadataRoute.Sitemap = services.map((s) => ({
-    url: `${baseUrl}/services/${s.slug}`,
-    lastModified,
+    url: buildCanonicalUrl(`/services/${s.slug}`),
+    lastModified: STATIC_REVIEWED_LASTMOD,
     changeFrequency: "monthly",
     priority: 0.9,
   }));
 
   const portfolioPages: MetadataRoute.Sitemap = portfolioProjects.map((project) => ({
-    url: `${baseUrl}/portfolio/${project.slug}`,
-    lastModified,
+    url: buildCanonicalUrl(`/portfolio/${project.slug}`),
+    lastModified: project.completionDate || STATIC_REVIEWED_LASTMOD,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
@@ -81,8 +103,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const data = await res.json();
       if (Array.isArray(data.slugs) && data.slugs.length > 0) {
         blogPages = data.slugs.map((item: { slug: string; updatedAt?: string }) => ({
-          url: `${baseUrl}/blog/${item.slug}`,
-          lastModified: item.updatedAt ? new Date(item.updatedAt).toISOString().split("T")[0] : lastModified,
+          url: buildCanonicalUrl(`/blog/${item.slug}`),
+          lastModified: item.updatedAt
+            ? new Date(item.updatedAt).toISOString().split("T")[0]
+            : STATIC_REVIEWED_LASTMOD,
           changeFrequency: "weekly",
           priority: 0.8,
         }));
@@ -92,41 +116,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Continue with fallback
   }
 
-  // Fallback to static articles if API returned zero entries or failed
   if (blogPages.length === 0) {
     const articles = await getPublishedArticles();
     blogPages = articles.map((post) => ({
-      url: `${baseUrl}/blog/${post.slug}`,
-      lastModified: post.publishedDate || lastModified,
+      url: buildCanonicalUrl(`/blog/${post.slug}`),
+      lastModified: post.updatedDate || post.publishedDate || STATIC_REVIEWED_LASTMOD,
       changeFrequency: "monthly",
       priority: 0.8,
     }));
   }
 
-  // Dynamic Careers Sitemap: only included if the administrator has enabled the careers page
+  // Dynamic Careers Sitemap: only included if enabled
   const careersEnabled = await isCareersPageEnabled();
   const careerPages: MetadataRoute.Sitemap = [];
 
   if (careersEnabled) {
     careerPages.push({
-      url: `${baseUrl}/careers`,
-      lastModified,
+      url: buildCanonicalUrl("/careers"),
+      lastModified: STATIC_REVIEWED_LASTMOD,
       changeFrequency: "weekly",
       priority: 0.7,
     });
 
     const publishedJobs = await getPublishedJobs();
     for (const job of publishedJobs) {
-      let jobLastMod = lastModified;
+      let jobLastMod = STATIC_REVIEWED_LASTMOD;
       if (job.publishedAt) {
         try {
           jobLastMod = new Date(job.publishedAt).toISOString().split("T")[0];
         } catch {
-          jobLastMod = lastModified;
+          jobLastMod = STATIC_REVIEWED_LASTMOD;
         }
       }
       careerPages.push({
-        url: `${baseUrl}/careers/${job.slug}`,
+        url: buildCanonicalUrl(`/careers/${job.slug}`),
         lastModified: jobLastMod,
         changeFrequency: "weekly",
         priority: 0.7,
@@ -134,12 +157,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  const demoProjectDetailPages: MetadataRoute.Sitemap = DEMO_PROJECTS.map((project) => ({
-    url: `${baseUrl}/demo-projects/${getDemoProjectSlug(project)}`,
-    lastModified,
-    changeFrequency: project.status === "Live Demo" ? "weekly" : "monthly",
-    priority: project.status === "Live Demo" ? 0.8 : 0.6,
+  // Include only indexable Live Demo entries (non-live Coming Soon pages emit noindex)
+  const demoProjectDetailPages: MetadataRoute.Sitemap = DEMO_PROJECTS.filter(
+    (project) => project.status === "Live Demo"
+  ).map((project) => ({
+    url: buildCanonicalUrl(`/demo-projects/${getDemoProjectSlug(project)}`),
+    lastModified: STATIC_REVIEWED_LASTMOD,
+    changeFrequency: "weekly",
+    priority: 0.7,
   }));
 
-  return [...staticPages, ...servicePages, ...portfolioPages, ...blogPages, ...careerPages, ...demoProjectDetailPages];
+  // Deduplicate final URL list cleanly
+  const deduped = new Map<string, MetadataRoute.Sitemap[number]>();
+  for (const entry of [
+    ...staticPages,
+    ...servicePages,
+    ...portfolioPages,
+    ...blogPages,
+    ...careerPages,
+    ...demoProjectDetailPages,
+  ]) {
+    if (!deduped.has(entry.url)) {
+      deduped.set(entry.url, entry);
+    }
+  }
+
+  return Array.from(deduped.values());
 }

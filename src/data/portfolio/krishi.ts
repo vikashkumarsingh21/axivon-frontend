@@ -16,6 +16,8 @@ export const krishiProject: PortfolioProject = {
 
   industry: "Agriculture Technology (AgriTech)",
 
+  classification: "Academic / IoT Prototype",
+
   // ===============================
   // Descriptions
   // ===============================

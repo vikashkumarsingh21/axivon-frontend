@@ -418,16 +418,6 @@ export default function BusinessPartnerApplicationsPage() {
                               Create Login
                             </button>
                           )}
-                          {app.status !== "APPROVED" && app.status !== "REJECTED" && !app.loginCreated && !app.hasUsableLogin && (
-                            <button
-                              onClick={() => setSelectedAppForLogin(app)}
-                              className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 transition-colors"
-                              title="Approve application and create login credentials"
-                            >
-                              <UserPlus className="w-3 h-3" />
-                              Approve & Create Login
-                            </button>
-                          )}
                           {app.loginCreated && app.canResendOnboarding && (
                             <button
                               type="button"

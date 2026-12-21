@@ -401,7 +401,7 @@ export default function FitZoneTrialBooking({
 
                   {/* Arrival Instructions */}
                   <div className="mt-4 text-[11px] text-[#858D96] space-y-1">
-                    <p>&bull; Address: 480 Olympic Way, Performance District</p>
+                    <p>&bull; Address: FitZone demo training centre</p>
                     <p>&bull; Free locker, chilled towel, and cold plunge access included.</p>
                   </div>
                 </div>

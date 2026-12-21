@@ -22,6 +22,7 @@ interface Project {
   id: string;
   title: string;
   category: string;
+  classification?: "Client Project" | "Internal Platform" | "Academic / IoT Prototype";
   industry?: string;
   location?: string;
   description: string;
@@ -43,6 +44,7 @@ const PROJECTS: Project[] = [
     id: "axivon-technologies",
     title: "Axivon Technologies Platform",
     category: "Agency Digital Platform",
+    classification: "Internal Platform",
     industry: "Digital Engineering & Architecture",
     description:
       "Modern technology agency digital architecture with integrated service exploration, real-time consultation intake, and responsive cross-platform interfaces.",
@@ -58,6 +60,7 @@ const PROJECTS: Project[] = [
     id: "purvarang-family-restaurant",
     title: "Purvarang Family Restaurant",
     category: "Website Development",
+    classification: "Client Project",
     industry: "Restaurant / Food & Hospitality",
     location: "Lalganj, Vaishali, Bihar, India",
     description:
@@ -74,6 +77,7 @@ const PROJECTS: Project[] = [
     id: "udaan-furniture",
     title: "Udaan Furniture",
     category: "Website Development",
+    classification: "Client Project",
     industry: "Furniture / Retail / Home Interiors",
     location: "Rajkot, Gujarat, India",
     description:
@@ -90,10 +94,11 @@ const PROJECTS: Project[] = [
     id: "krishi-drishti",
     title: "Krishi Drishti",
     category: "Smart Agriculture & IoT",
+    classification: "Academic / IoT Prototype",
     industry: "Agriculture Technology (AgriTech)",
     description:
       "AI-driven smart irrigation and telemetry platform featuring real-time soil moisture sensor monitoring, agricultural weather analytics, and automated water management.",
-    status: "Live",
+    status: "Completed",
     technologies: ["IoT Telemetry", "JavaScript", "Firebase", "Node.js", "Sensors"],
     liveUrl: "https://krishi-drishti.onrender.com/",
     githubUrl: "https://github.com/vikashkumarsingh21/KRISHI-DRISHTI",
@@ -105,10 +110,11 @@ const PROJECTS: Project[] = [
     id: "jalmitra",
     title: "JalMitra",
     category: "Environmental Technology",
+    classification: "Academic / IoT Prototype",
     industry: "Environmental IoT & Water Systems",
     description:
       "Automated solar-powered water purification and environmental telemetry system designed to harvest surface debris and monitor municipal water body quality.",
-    status: "Live",
+    status: "Completed",
     technologies: ["Solar Automation", "Embedded IoT", "Node.js", "Firebase"],
     liveUrl: "https://jal-mitraafrontend.onrender.com/",
     githubUrl: "https://github.com/vikashkumarsingh21/jalmitra",
@@ -120,10 +126,11 @@ const PROJECTS: Project[] = [
     id: "nani-tathagat",
     title: "Nani Tathagat",
     category: "Business Automation & CRM",
-    industry: "Cultural Archive & Publishing",
+    classification: "Client Project",
+    industry: "Business Consulting & Digital Services",
     description:
       "Operational workflow automation and lead capture system that streamlines client communication, automated reporting, and customer pipeline management.",
-    status: "Live",
+    status: "Completed",
     technologies: ["Automation Engine", "Node.js", "SQL", "Google Cloud", "REST APIs"],
     liveUrl: "https://nanitathagat.in/",
     githubUrl: "https://github.com/vikashkumarsingh21/nanitathagat",
@@ -142,6 +149,7 @@ export default function Portfolio({ projects }: PortfolioProps = {}) {
             id: p.slug || p.id,
             title: p.title,
             category: p.category,
+            classification: p.classification || staticMatch?.classification,
             industry: p.industry || staticMatch?.industry,
             location: p.location || staticMatch?.location,
             description: p.shortDescription || staticMatch?.description || "",

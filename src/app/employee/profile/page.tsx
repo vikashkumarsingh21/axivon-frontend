@@ -9,6 +9,8 @@ import { PageHeader } from "@/components/employee/PageHeader";
 import { EpButton } from "@/components/employee/EpButton";
 import { SkeletonCard } from "@/components/employee/SkeletonCard";
 import { ChangePasswordForm } from "@/components/employee/ChangePasswordForm";
+import { RequiredProfileOnboardingCard } from "@/components/onboarding/RequiredProfileOnboardingCard";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import { useAppMode } from "@/features/app-mode/useAppMode";
 import { useInternshipStatus } from "@/components/employee/InternshipStatusContext";
 import { MobileEmployeeProfile } from "@/components/mobile/employee/MobileEmployeeProfile";
@@ -69,7 +71,7 @@ export default function EmployeeProfilePage() {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch("/api/v1/employee/profile", {
+      const res = await fetch(getClientApiUrl("/api/v1/employee/profile"), {
         credentials: "include" });
       const data = await res.json();
 
@@ -134,7 +136,7 @@ export default function EmployeeProfilePage() {
     }
 
     try {
-      const res = await fetch("/api/v1/employee/profile", {
+      const res = await fetch(getClientApiUrl("/api/v1/employee/profile"), {
         credentials: "include",
         method: "PATCH",
         headers: {
@@ -232,7 +234,7 @@ export default function EmployeeProfilePage() {
       )}
 
       {/* Profile Overview Card */}
-      <div className="p-6 md:p-8 bg-[#111215] border border-[white/[0.07]] rounded-xl relative overflow-hidden">
+      <div className="p-6 md:p-8 bg-[#111215] border border-white/[0.07] rounded-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
             {profile?.avatarUrl ? (
@@ -240,10 +242,10 @@ export default function EmployeeProfilePage() {
               <img
                 src={profile.avatarUrl}
                 alt={profile.name}
-                className="w-20 h-20 rounded-xl object-cover border border-[white/[0.07]]"
+                className="w-20 h-20 rounded-xl object-cover border border-white/[0.07]"
               />
             ) : (
-              <div className="w-20 h-20 rounded-xl bg-[#18191D] text-[#34D399] border border-[white/[0.07]] flex items-center justify-center font-bold text-2xl shadow-sm">
+              <div className="w-20 h-20 rounded-xl bg-[#18191D] text-[#34D399] border border-white/[0.07] flex items-center justify-center font-bold text-2xl shadow-sm">
                 {profile?.name?.charAt(0).toUpperCase() || "E"}
               </div>
             )}
@@ -272,10 +274,10 @@ export default function EmployeeProfilePage() {
               <span>Attendance & Hours</span>
               <ExternalLink className="w-3 h-3 ml-0.5" />
             </Link>
-            <div className="px-3 py-1.5 rounded-lg bg-[#18191D] border border-[white/[0.07]] text-[#71717A]">
+            <div className="px-3 py-1.5 rounded-lg bg-[#18191D] border border-white/[0.07] text-[#71717A]">
               ID: <span className="font-mono text-[#F4F4F5]">{profile?.employeeId}</span>
             </div>
-            <div className="px-3 py-1.5 rounded-lg bg-[#18191D] border border-[white/[0.07]] text-[#71717A]">
+            <div className="px-3 py-1.5 rounded-lg bg-[#18191D] border border-white/[0.07] text-[#71717A]">
               Role: <span className="font-medium text-[#34D399]">{profile?.role}</span>
             </div>
           </div>
@@ -285,13 +287,13 @@ export default function EmployeeProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Organization & Readonly Info */}
         <div className="space-y-6">
-          <div className="p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[white/[0.07]]">
+          <div className="p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[#71717A] flex items-center gap-2">
                 <Lock className="w-4 h-4 text-[#71717A]" />
                 Employment Details
               </h3>
-              <span className="text-[10px] text-[#71717A] bg-[#18191D] border border-[white/[0.07]] px-2 py-0.5 rounded">
+              <span className="text-[10px] text-[#71717A] bg-[#18191D] border border-white/[0.07] px-2 py-0.5 rounded">
                 Admin Managed
               </span>
             </div>
@@ -344,8 +346,8 @@ export default function EmployeeProfilePage() {
           </div>
 
           {/* Security Card */}
-          <div className="p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[white/[0.07]]">
+          <div className="p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[#71717A] flex items-center gap-2">
                 <Lock className="w-4 h-4 text-[#71717A]" />
                 Security
@@ -365,7 +367,7 @@ export default function EmployeeProfilePage() {
 
         {/* Right Column: Editable Profile Details */}
         <div className="lg:col-span-2">
-          <div className="p-6 md:p-8 bg-[#111215] border border-[white/[0.07]] rounded-xl">
+          <div className="p-6 md:p-8 bg-[#111215] border border-white/[0.07] rounded-xl">
             <h3 className="text-base font-semibold text-[#F4F4F5] mb-1 flex items-center gap-2">
               <User className="w-5 h-5 text-[#34D399]" />
               Edit Personal Information
@@ -388,7 +390,7 @@ export default function EmployeeProfilePage() {
                   onChange={(e) => handleInputChange("name", e.target.value)}
                   placeholder="e.g. John Doe"
                   required
-                  className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                  className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                 />
                 {fieldErrors.name && (
                   <p className="text-xs text-[#F87171] mt-1">{fieldErrors.name}</p>
@@ -408,7 +410,7 @@ export default function EmployeeProfilePage() {
                       value={formData.phone}
                       onChange={(e) => handleInputChange("phone", e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                      className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                     />
                     <Phone className="w-4 h-4 text-[#71717A] absolute right-3 top-2.5 pointer-events-none" />
                   </div>
@@ -431,7 +433,7 @@ export default function EmployeeProfilePage() {
                       value={formData.emergencyContact}
                       onChange={(e) => handleInputChange("emergencyContact", e.target.value)}
                       placeholder="Name / Relationship & Phone"
-                      className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                      className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                     />
                     <HeartPulse className="w-4 h-4 text-[#71717A] absolute right-3 top-2.5 pointer-events-none" />
                   </div>
@@ -455,7 +457,7 @@ export default function EmployeeProfilePage() {
                   value={formData.avatarUrl}
                   onChange={(e) => handleInputChange("avatarUrl", e.target.value)}
                   placeholder="https://example.com/avatar.jpg"
-                  className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                  className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                 />
                 {fieldErrors.avatarUrl && (
                   <p className="text-xs text-[#F87171] mt-1">{fieldErrors.avatarUrl}</p>
@@ -480,7 +482,7 @@ export default function EmployeeProfilePage() {
                     value={formData.address}
                     onChange={(e) => handleInputChange("address", e.target.value)}
                     placeholder="City, State, Country"
-                    className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                    className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                   />
                   <MapPin className="w-4 h-4 text-[#71717A] absolute right-3 top-2.5 pointer-events-none" />
                 </div>
@@ -490,7 +492,7 @@ export default function EmployeeProfilePage() {
               </div>
 
               {/* Submit Button */}
-              <div className="pt-4 border-t border-[white/[0.07]] flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-white/[0.07] flex items-center justify-end gap-3">
                 <EpButton
                   type="button"
                   variant="secondary"
@@ -516,6 +518,13 @@ export default function EmployeeProfilePage() {
           </div>
         </div>
       </div>
+      <RequiredProfileOnboardingCard
+        roleHint="EMPLOYEE"
+        unlockRedirectOnComplete={false}
+        onCompleted={() => {
+          void fetchProfile();
+        }}
+      />
     </m.div>
   );
 }

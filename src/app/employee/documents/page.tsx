@@ -149,7 +149,7 @@ export default function DocumentsPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-3">
+      <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-3">
         <div className="relative">
           <Search className="w-4 h-4 text-[#71717A] absolute left-3 top-3 pointer-events-none" />
           <input
@@ -157,7 +157,7 @@ export default function DocumentsPage() {
             placeholder="Search documents by name, category, or keyword..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+            className="w-full pl-9 pr-3 py-2 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
           />
         </div>
 
@@ -170,7 +170,7 @@ export default function DocumentsPage() {
               className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors cursor-pointer text-xs ${
                 selectedCategory === cat
                   ? "bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 font-semibold"
-                  : "bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] border border-[white/[0.07]]"
+                  : "bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] border border-white/[0.07]"
               }`}
             >
               {cat === "ALL" ? "All Categories" : cat.replace("_", " ")}
@@ -187,7 +187,7 @@ export default function DocumentsPage() {
           ))}
         </div>
       ) : filteredDocs.length === 0 ? (
-        <div className="p-12 text-center bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
+        <div className="p-12 text-center bg-[#111215] border border-white/[0.07] rounded-xl space-y-2">
           <FolderOpen className="w-10 h-10 text-[#71717A] mx-auto" />
           <h3 className="text-base font-semibold text-[#F4F4F5]">No documents available</h3>
           <p className="text-xs text-[#71717A]">
@@ -201,11 +201,11 @@ export default function DocumentsPage() {
           {filteredDocs.map((d) => (
             <div
               key={d.id}
-              className="p-5 bg-[#111215] border border-[white/[0.07]] rounded-xl hover:border-[white/[0.14]] transition-colors flex flex-col justify-between space-y-4"
+              className="p-5 bg-[#111215] border border-white/[0.07] rounded-xl hover:border-white/[0.14] transition-colors flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399] shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399] shrink-0">
                     <FileText className="w-5 h-5" />
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -218,7 +218,7 @@ export default function DocumentsPage() {
                         Pending Ack
                       </StatusBadge>
                     )}
-                    <span className="text-[10px] font-medium text-[#A1A1AA] bg-[#18191D] border border-[white/[0.07]] px-2 py-0.5 rounded uppercase">
+                    <span className="text-[10px] font-medium text-[#A1A1AA] bg-[#18191D] border border-white/[0.07] px-2 py-0.5 rounded uppercase">
                       {d.category.replace("_", " ")}
                     </span>
                   </div>
@@ -233,7 +233,7 @@ export default function DocumentsPage() {
                   )}
                 </div>
 
-                <div className="pt-2 border-t border-[white/[0.07]] flex items-center justify-between text-[11px] text-[#71717A]">
+                <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-[#71717A]">
                   <span>{formatFileSize(d.fileSize)}</span>
                   <span>{new Date(d.createdAt).toLocaleDateString()}</span>
                 </div>

@@ -306,7 +306,7 @@ export default function LeavePage() {
       {/* Leave Quota Cards with Progress Bars */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Sick Leave */}
-        <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2.5">
+        <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-2.5">
           <div className="flex items-center justify-between text-xs text-[#71717A] font-medium">
             <span>Sick Leave</span>
             <span className="text-[#A1A1AA]">{balances.sick.used} used</span>
@@ -315,7 +315,7 @@ export default function LeavePage() {
             <span className="text-2xl font-semibold text-[#F4F4F5]">{balances.sick.balance}</span>
             <span className="text-xs text-[#71717A]">/ {balances.sick.total} days</span>
           </div>
-          <div className="h-1.5 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-[white/[0.07]]">
+          <div className="h-1.5 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-white/[0.07]">
             <div
               className="h-full bg-[#34D399] rounded-full transition-all"
               style={{ width: `${Math.min(100, (balances.sick.used / balances.sick.total) * 100)}%` }}
@@ -324,7 +324,7 @@ export default function LeavePage() {
         </div>
 
         {/* Casual Leave */}
-        <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2.5">
+        <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-2.5">
           <div className="flex items-center justify-between text-xs text-[#71717A] font-medium">
             <span>Casual Leave</span>
             <span className="text-[#A1A1AA]">{balances.casual.used} used</span>
@@ -333,7 +333,7 @@ export default function LeavePage() {
             <span className="text-2xl font-semibold text-[#F4F4F5]">{balances.casual.balance}</span>
             <span className="text-xs text-[#71717A]">/ {balances.casual.total} days</span>
           </div>
-          <div className="h-1.5 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-[white/[0.07]]">
+          <div className="h-1.5 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-white/[0.07]">
             <div
               className="h-full bg-[#A1A1AA] rounded-full transition-all"
               style={{ width: `${Math.min(100, (balances.casual.used / balances.casual.total) * 100)}%` }}
@@ -342,7 +342,7 @@ export default function LeavePage() {
         </div>
 
         {/* Paid Time Off */}
-        <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2.5">
+        <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-2.5">
           <div className="flex items-center justify-between text-xs text-[#71717A] font-medium">
             <span>Paid Time Off (PTO)</span>
             <span className="text-[#A1A1AA]">{balances.paid.used} used</span>
@@ -351,7 +351,7 @@ export default function LeavePage() {
             <span className="text-2xl font-semibold text-[#D97706]">{balances.paid.balance}</span>
             <span className="text-xs text-[#71717A]">/ {balances.paid.total} days</span>
           </div>
-          <div className="h-1.5 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-[white/[0.07]]">
+          <div className="h-1.5 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-white/[0.07]">
             <div
               className="h-full bg-[#D97706] rounded-full transition-all"
               style={{ width: `${Math.min(100, (balances.paid.used / balances.paid.total) * 100)}%` }}
@@ -360,7 +360,7 @@ export default function LeavePage() {
         </div>
 
         {/* Unpaid Leave */}
-        <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2.5">
+        <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-2.5">
           <div className="flex items-center justify-between text-xs text-[#71717A] font-medium">
             <span>Unpaid Leave</span>
             <span className="text-[#71717A]">Manager review</span>
@@ -369,7 +369,7 @@ export default function LeavePage() {
             <span className="text-2xl font-semibold text-[#F4F4F5]">{balances.unpaid.used}</span>
             <span className="text-xs text-[#71717A]">days taken</span>
           </div>
-          <div className="h-1.5 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-[white/[0.07]]">
+          <div className="h-1.5 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-white/[0.07]">
             <div
               className="h-full bg-[#F87171] rounded-full transition-all"
               style={{ width: `${balances.unpaid.used > 0 ? 100 : 0}%` }}
@@ -379,9 +379,9 @@ export default function LeavePage() {
       </div>
 
       {/* New Leave Application Card */}
-      <div className="p-5 sm:p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-5">
-        <div className="flex items-center gap-3 pb-3 border-b border-[white/[0.07]]">
-          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399]">
+      <div className="p-5 sm:p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-5">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/[0.07]">
+          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399]">
             <Coffee className="w-5 h-5" />
           </div>
           <div>
@@ -406,7 +406,7 @@ export default function LeavePage() {
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="w-full h-10 px-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs sm:text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0 cursor-pointer"
+                className="w-full h-10 px-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs sm:text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0 cursor-pointer"
               >
                 <option value="SICK">Sick Leave</option>
                 <option value="CASUAL">Casual Leave</option>
@@ -424,7 +424,7 @@ export default function LeavePage() {
                 value={form.start}
                 onChange={(e) => setForm({ ...form, start: e.target.value })}
                 required
-                className="w-full h-10 px-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs sm:text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                className="w-full h-10 px-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs sm:text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
               />
             </div>
 
@@ -438,7 +438,7 @@ export default function LeavePage() {
                 min={form.start}
                 onChange={(e) => setForm({ ...form, end: e.target.value })}
                 required
-                className="w-full h-10 px-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs sm:text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                className="w-full h-10 px-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs sm:text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
               />
             </div>
           </div>
@@ -462,7 +462,7 @@ export default function LeavePage() {
               value={form.reason}
               onChange={(e) => setForm({ ...form, reason: e.target.value })}
               required
-              className="w-full h-10 px-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs sm:text-sm text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+              className="w-full h-10 px-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs sm:text-sm text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
             />
           </div>
 
@@ -483,8 +483,8 @@ export default function LeavePage() {
       </div>
 
       {/* Leave History Card */}
-      <div className="p-5 sm:p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[white/[0.07]]">
+      <div className="p-5 sm:p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.07]">
           <div>
             <h2 className="text-base sm:text-lg font-semibold text-[#F4F4F5]">Leave Requests History</h2>
             <p className="text-xs text-[#71717A]">All submitted leave applications and their status</p>
@@ -499,7 +499,7 @@ export default function LeavePage() {
                 className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors cursor-pointer text-xs ${
                   selectedStatus === st
                     ? "bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 font-semibold"
-                    : "bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] border border-[white/[0.07]]"
+                    : "bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] border border-white/[0.07]"
                 }`}
               >
                 {st}
@@ -532,11 +532,11 @@ export default function LeavePage() {
               return (
                 <div
                   key={r.id}
-                  className="p-4 border border-[white/[0.07]] rounded-xl bg-[#0E0F12]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[white/[0.14]] transition-colors"
+                  className="p-4 border border-white/[0.07] rounded-xl bg-[#0E0F12]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-white/[0.14] transition-colors"
                 >
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-[#F4F4F5] bg-[#18191D] border border-[white/[0.07]] px-2.5 py-0.5 rounded">
+                      <span className="text-xs font-semibold text-[#F4F4F5] bg-[#18191D] border border-white/[0.07] px-2.5 py-0.5 rounded">
                         {r.leaveType} LEAVE
                       </span>
                       <span className="text-xs text-[#34D399] bg-[#34D399]/10 border border-[#34D399]/25 px-2 py-0.5 rounded font-medium">

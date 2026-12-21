@@ -26,7 +26,7 @@ export default function PortfolioHero() {
           sizes="100vw"
         />
         {/* Subtle Dark / Brand Overlay */}
-        <div className="absolute inset-0 bg-[#0f0f0f]/85 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-[#0f0f0f]/88" />
         {/* Gradient fade into the next section */}
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#0f0f0f] to-transparent" />
       </div>
@@ -37,7 +37,7 @@ export default function PortfolioHero() {
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-full border border-white/10 px-4 py-1.5 bg-[#0f0f0f]/60 backdrop-blur-sm"
+          className="rounded-full border border-white/10 px-4 py-1.5 bg-[#141414]/95"
         >
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e8a064]">
             Our Work

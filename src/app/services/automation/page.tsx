@@ -8,8 +8,11 @@ import ServiceBenefits from "@/components/service-pages/ServiceBenefits";
 import ServiceProcess from "@/components/service-pages/ServiceProcess";
 import ServiceTechStack from "@/components/service-pages/ServiceTechStack";
 import ServiceFAQ from "@/components/service-pages/ServiceFAQ";
+import { FocusedSolutionCallout } from "@/components/solutions/FocusedSolutionCallout";
+import CTA from "@/components/marketing/CTA";
 import ServiceSchema from "@/components/seo/ServiceSchema";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { createServiceMetadata } from "@/lib/seo/metadata";
 
 const SLUG = "automation";
 
@@ -17,38 +20,20 @@ export async function generateMetadata(): Promise<Metadata> {
   const service = (await getPublishedServiceBySlug(SLUG)) || getServiceBySlug(SLUG);
   if (!service) return {};
 
-  return {
-    title: service.metaTitle,
-    description: service.metaDescription,
-    alternates: {
-      canonical: `https://axivontech.in/services/${SLUG}`,
-    },
-    openGraph: {
-      title: service.metaTitle,
-      description: service.metaDescription,
-      url: `https://axivontech.in/services/${SLUG}`,
-      siteName: "Axivon Technologies",
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: service.metaTitle,
-      description: service.metaDescription,
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
+  return createServiceMetadata({
+    slug: SLUG,
+    metaTitle: service.metaTitle,
+    metaDescription: service.metaDescription,
     keywords: [
       "Business Process Automation",
       "Workflow Automation",
       "API Integrations",
       "Data Pipelines",
       "Custom Integrations",
-      "Zapier Alternatives",
       "Axivon Technologies",
     ],
-  };
+    imageAlt: `${service.title} engineering at Axivon Technologies`,
+  });
 }
 
 export default async function AutomationPage() {
@@ -74,6 +59,13 @@ export default async function AutomationPage() {
       <ServiceProcess service={service} />
       <ServiceTechStack service={service} />
       <ServiceFAQ service={service} />
+      <FocusedSolutionCallout
+        title="Automate Lead Triage, Notifications & Internal Ops"
+        description="See exact webhook, email, WhatsApp, and AI safety boundaries on our dedicated AI & Business Automation track."
+        funnelHref="/solutions/ai-business-automation"
+        funnelLabel="AI & Automation Funnel"
+      />
+      <CTA />
     </main>
   );
 }

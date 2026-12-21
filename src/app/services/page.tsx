@@ -7,6 +7,7 @@ import ServicesHero from "@/components/services/ServicesHero";
 
 const SolutionAreas = dynamic(() => import("@/components/services/SolutionAreas"));
 const CoreServices = dynamic(() => import("@/components/services/CoreServices"));
+const WebDevelopmentPackages = dynamic(() => import("@/components/service-pages/WebDevelopmentPackages"));
 const ServiceExplorer = dynamic(() => import("@/components/services/ServiceExplorer"));
 const TechnologyCapabilities = dynamic(() => import("@/components/services/TechnologyCapabilities"));
 const HowWeWork = dynamic(() => import("@/components/services/HowWeWork"));
@@ -54,6 +55,9 @@ export default async function ServicesPage() {
 
       {/* 03 - Core Services */}
       <CoreServices services={services} />
+
+      {/* 03b - Web Development Visual Sheets & Tier Packages */}
+      <WebDevelopmentPackages variant="hub" />
 
       {/* 04 - Explore Services */}
       <ServiceExplorer />

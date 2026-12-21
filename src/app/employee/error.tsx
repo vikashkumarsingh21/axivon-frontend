@@ -17,8 +17,8 @@ export default function EmployeeError({
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center p-4 sm:p-6 bg-[#09090B] text-[#F4F4F5]">
-      <div className="w-full max-w-md bg-[#111215] border border-white/[0.08] rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-2xl">
-        <div className="w-14 h-14 rounded-2xl bg-[#18191D] border border-white/[0.08] text-[#D97706] flex items-center justify-center mx-auto shadow-xs">
+      <div className="w-full max-w-md bg-[#111215] border border-white/[0.08] rounded-2xl p-6 sm:p-8 text-center space-y-6">
+        <div className="w-14 h-14 rounded-2xl bg-[#18191D] border border-white/[0.08] text-[#D97706] flex items-center justify-center mx-auto">
           <AlertTriangle className="w-6 h-6 text-[#D97706]" />
         </div>
 
@@ -40,7 +40,7 @@ export default function EmployeeError({
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <button
             onClick={() => reset()}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#F4F4F5] hover:bg-white text-[#09090B] text-xs font-semibold shadow-md transition-colors cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#F4F4F5] hover:bg-white text-[#09090B] text-xs font-semibold transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reload View</span>

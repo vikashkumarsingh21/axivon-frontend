@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { ArrowRight, Clock, Mail, MessageCircle, Rocket, Shield, Zap } from "lucide-react";
 import { Badge } from "@/components/ui";
+import { trackConsultationClick, trackWhatsAppClick } from "@/lib/analytics";
 import type { HomepageContent } from "@/lib/content/content-db";
 
 const WHATSAPP_LINK = "https://wa.me/919473263768";
@@ -87,6 +88,7 @@ export default function CTA({ content }: CTAProps = {}) {
             <div className="flex flex-col gap-4">
               <a
                 href={content?.primaryButtonLink || CONSULTATION_LINK}
+                onClick={() => trackConsultationClick("homepage_closing_cta")}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e8a064] px-7 py-4 text-sm font-semibold text-[#0f0f0f] transition-all hover:bg-[#f0b07a] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#e8a064]"
               >
                 <span>{content?.primaryButtonText || "Get Free Consultation"}</span>
@@ -97,6 +99,7 @@ export default function CTA({ content }: CTAProps = {}) {
                 href={content?.secondaryButtonLink || WHATSAPP_LINK}
                 target={content?.secondaryButtonLink?.startsWith("http") ? "_blank" : undefined}
                 rel={content?.secondaryButtonLink?.startsWith("http") ? "noopener noreferrer" : undefined}
+                onClick={() => trackWhatsAppClick("homepage_closing_cta")}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#303030] bg-[#292622] px-7 py-4 text-sm font-semibold text-[#d4d4d4] transition-all hover:border-[rgba(232,160,100,0.4)] hover:text-studio-accent hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#e8a064]"
               >
                 <MessageCircle className="h-4 w-4 text-studio-accent" strokeWidth={2} />

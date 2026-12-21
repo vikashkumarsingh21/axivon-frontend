@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { normalizeExternalUrl } from "@/lib/utils/url";
 import { getPublishedDemoProjects } from "@/lib/content/content-db";
+import { createPageMetadata, createNoIndexMetadata } from "@/lib/seo/metadata";
 import {
   DEMO_PROJECTS,
   getDemoProjectBySlug,
@@ -58,44 +59,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const project = await resolveDemoProject(slug);
 
   if (!project) {
-    return {
-      title: "Project Not Found | Axivon Technologies",
-    };
+    return createNoIndexMetadata({ title: "Project Not Found" });
   }
 
-  const title = `${project.name} — ${project.category} Digital Showcase | Axivon Technologies`;
-  const description = `${project.shortDescription} Explore interactive frontend architecture created by Axivon Technologies.`;
-  const canonicalUrl = `https://axivontech.in/demo-projects/${project.slug || project.id}`;
+  const canonicalSlug = getDemoProjectSlug(project);
   const imageUrl = getDemoProjectImage(project);
   const isLive = project.status === "Live Demo";
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      siteName: "Axivon Technologies",
-      images: [
-        {
-          url: imageUrl,
-          width: 1200,
-          height: 630,
-          alt: `${project.name} Architecture Showcase`,
-        },
-      ],
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [imageUrl],
-    },
+  return createPageMetadata({
+    title: `${project.name} — ${project.category} Digital Showcase`,
+    description: `${project.shortDescription} Explore interactive frontend architecture created by Axivon Technologies.`,
+    path: `/demo-projects/${canonicalSlug}`,
+    noindex: !isLive,
+    follow: true,
+    image: imageUrl,
+    imageAlt: `${project.name} Architecture Showcase`,
     keywords: [
       project.name,
       project.category,
@@ -105,13 +83,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       "Custom Software",
       ...project.features,
     ],
-    ...(!isLive && {
-      robots: {
-        index: false,
-        follow: true,
-      },
-    }),
-  };
+  });
 }
 
 export default async function DemoProjectDetailPage({ params }: PageProps) {
@@ -455,7 +427,7 @@ export default async function DemoProjectDetailPage({ params }: PageProps) {
                   <span>Technology Stack</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {(project.techStack || ["Next.js 15", "TypeScript", "Tailwind CSS", "Framer Motion", "Lucide React"]).map(
+                  {(project.techStack || ["Next.js 16", "TypeScript", "Tailwind CSS", "Framer Motion", "Lucide React"]).map(
                     (tech) => (
                       <span
                         key={tech}

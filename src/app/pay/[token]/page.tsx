@@ -188,14 +188,19 @@ export default function BrandedPaymentPortalPage({
     fetchPaymentDetails();
   }, [token]);
 
-  // Re-check persisted/gateway payment status when returning from an external Razorpay tab
+  // Re-check persisted/gateway payment status when returning from an external Razorpay tab or resuming visibility
   useEffect(() => {
     if (payment?.status !== "PENDING") return;
-    const onFocus = () => {
+    const onFocusOrVisible = () => {
+      if (document.visibilityState && document.visibilityState !== "visible") return;
       void fetchPaymentDetails({ silent: true });
     };
-    window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    return () => {
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
   }, [payment?.status, token]);
 
   // Expiry Countdown interval
@@ -566,7 +571,7 @@ export default function BrandedPaymentPortalPage({
             {/* Expiry Countdown Bar */}
             <div className="bg-[#141820] border border-amber-500/20 rounded-2xl p-4 flex items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 text-amber-400 font-semibold">
-                <Clock className="w-4 h-4 animate-pulse shrink-0" />
+                <Clock className="w-4 h-4 shrink-0" />
                 <span>Link Expires In:</span>
               </div>
               <div className="flex items-center gap-1.5 font-mono text-sm font-bold text-white">

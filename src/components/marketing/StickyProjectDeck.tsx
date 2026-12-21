@@ -9,6 +9,7 @@ export interface DeckProject {
   id: string;
   title: string;
   category: string;
+  classification?: "Client Project" | "Internal Platform" | "Academic / IoT Prototype";
   industry?: string;
   location?: string;
   description: string;
@@ -51,16 +52,31 @@ export function StickyProjectDeck({ projects }: StickyProjectDeckProps) {
                 {/* Ambient vignette overlay */}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/30 to-transparent" />
 
-                {/* Category Pill */}
-                <div className="absolute left-4 top-4 flex items-center gap-2">
-                  <span className="rounded-full border border-white/10 bg-studio-panel px-3 py-1 font-mono text-[11px] font-medium text-[#d4d4d4]  shadow-sm">
+                {/* Category & Classification Pills */}
+                <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2 pr-24">
+                  <span className="rounded-full border border-white/10 bg-studio-panel px-3 py-1 font-mono text-[11px] font-medium text-[#d4d4d4] shadow-sm">
                     {project.category}
                   </span>
+                  {project.classification && (
+                    <span className="rounded-full border border-[#e8a064]/30 bg-[#1a1815] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#e8a064]">
+                      {project.classification}
+                    </span>
+                  )}
                 </div>
 
                 {/* Status Badge */}
-                <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-studio-panel px-3 py-1 text-[11px] font-medium text-emerald-400  shadow-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span
+                  className={`absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-studio-panel px-3 py-1 text-[11px] font-medium shadow-sm ${
+                    project.status === "Live"
+                      ? "border border-emerald-500/30 text-emerald-400"
+                      : "border border-[#e8a064]/30 text-[#e8a064]"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      project.status === "Live" ? "bg-emerald-400" : "bg-[#e8a064]"
+                    }`}
+                  />
                   {project.status}
                 </span>
               </div>

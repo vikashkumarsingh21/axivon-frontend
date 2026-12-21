@@ -7,13 +7,22 @@ import HiringProcess from "@/components/careers/HiringProcess";
 import CareersCTA from "@/components/careers/CareersCTA";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { getPublishedJobs, getCareersPageSettings } from "@/lib/careers/careers-db";
+import { createPageMetadata, createNoIndexMetadata } from "@/lib/seo/metadata";
 
 // Client interactive components
 const OpenPositions = dynamic(() => import("@/components/careers/OpenPositions"), {
   loading: () => (
-    <div className="py-20 text-center text-[#7E8997] bg-[#0B0D10]">
-      <div className="w-8 h-8 rounded-full border-2 border-[#10B981] border-t-transparent animate-spin mx-auto mb-3" />
-      <p className="text-xs">Loading open positions...</p>
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading open positions"
+      className="mx-auto max-w-5xl px-4 py-16 bg-[#0B0D10]"
+    >
+      <span className="sr-only">Loading open positions</span>
+      <div className="space-y-4 animate-pulse">
+        <div className="h-24 rounded-xl border border-white/[0.06] bg-[#141414]" />
+        <div className="h-24 rounded-xl border border-white/[0.06] bg-[#141414]" />
+      </div>
     </div>
   ),
 });
@@ -21,9 +30,14 @@ const OpenPositions = dynamic(() => import("@/components/careers/OpenPositions")
 const CareersFAQ = dynamic(() => import("@/components/careers/CareersFAQ"));
 const CareerApplication = dynamic(() => import("@/components/careers/CareerApplication"), {
   loading: () => (
-    <div className="py-20 text-center text-[#7E8997] bg-[#0B0D10]">
-      <div className="w-8 h-8 rounded-full border-2 border-[#10B981] border-t-transparent animate-spin mx-auto mb-3" />
-      <p className="text-xs">Loading application form...</p>
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading application form"
+      className="mx-auto max-w-3xl px-4 py-16 bg-[#0B0D10]"
+    >
+      <span className="sr-only">Loading application form</span>
+      <div className="h-64 rounded-xl border border-white/[0.06] bg-[#141414] animate-pulse" />
     </div>
   ),
 });
@@ -35,20 +49,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
   // If the administrator has turned the Careers page OFF, do not index or expose metadata
   if (!settings.careersPageEnabled) {
-    return {
-      title: "Not Found | Axivon Technologies",
-      robots: { index: false, follow: false },
-    };
+    return createNoIndexMetadata({ title: "Not Found" });
   }
 
-  const title = settings.seoTitle || "Careers & Open Positions | Axivon Technologies";
-  const description =
-    settings.seoDescription ||
-    "Join Axivon Technologies. Explore engineering, AI, and design opportunities. 100% remote-first.";
-
-  return {
-    title,
-    description,
+  return createPageMetadata({
+    title: settings.seoTitle || "Careers & Open Positions",
+    description:
+      settings.seoDescription ||
+      "Join Axivon Technologies. Explore engineering, AI, and design opportunities. 100% remote-first.",
+    path: "/careers",
     keywords: [
       "Axivon Careers",
       "Technology Careers",
@@ -56,26 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Software Development Opportunities",
       "Axivon Technologies",
     ],
-    alternates: {
-      canonical: "https://axivontech.in/careers",
-    },
-    openGraph: {
-      title,
-      description,
-      url: "https://axivontech.in/careers",
-      siteName: "Axivon Technologies",
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
-  };
+  });
 }
 
 export default async function CareersPage() {

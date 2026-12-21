@@ -2,38 +2,22 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ChevronDown, PlayCircle, Shield, Code, Cpu, Target, Briefcase, ChevronRight } from "lucide-react";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { createPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "About Axivon Technologies | Website & Software Development Company",
   description:
-    "Learn about Axivon Technologies, founded by Vikash Kumar. We specialize in Website Development, Mobile App Development, AI Solutions, UI/UX Design and Custom Software Development.",
-  alternates: {
-    canonical: "https://axivontech.in/about",
-  },
-  openGraph: {
-    title: "About Axivon Technologies",
-    description:
-      "Discover our mission, vision, values, executive leadership and technology solutions that help businesses grow digitally.",
-    url: "https://axivontech.in/about",
-    siteName: "Axivon Technologies",
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About Axivon Technologies",
-    description:
-      "Learn more about Axivon Technologies and our digital transformation services.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+    "Learn about Axivon Technologies, founded by Vikash Kumar and P. Rokhiya Khanam. Remote-first web development, mobile apps, AI solutions, UI/UX design, and custom software.",
+  path: "/about",
+  absoluteTitle: true,
+});
 
 import { getAboutPageContent, DEFAULT_ABOUT_CONTENT } from "@/lib/content/content-db";
 import ScrollReveal from "@/components/shared/ScrollReveal";
 import { getStaggerDelay } from "@/lib/utils";
+import { COMPANY } from "@/lib/company";
+import { SITE_FACTS } from "@/config/siteFacts";
 
 export default async function AboutPage() {
   const content = (await getAboutPageContent()) || DEFAULT_ABOUT_CONTENT;
@@ -44,6 +28,12 @@ export default async function AboutPage() {
 
   return (
     <div className="bg-[#0a0a0a] text-white selection:bg-[#e8a064] selection:text-[#0a0a0a] min-h-screen font-sans">
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: "About", url: "/about" },
+        ]}
+      />
       
       {/* 01 — ABOUT HERO */}
       <section className="relative w-full h-[90vh] min-h-[600px] flex items-center pt-24 overflow-hidden border-b border-white/[0.05]">
@@ -130,6 +120,43 @@ export default async function AboutPage() {
                     </p>
                   </>
                 )}
+              </div>
+
+              {/* Verified Operating Model & Portfolio Summary */}
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-white/[0.08] pt-8">
+                <div className="rounded-xl border border-white/[0.08] bg-[#141414] p-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8a064]">
+                    Operating Model
+                  </p>
+                  <p className="mt-1.5 text-sm font-medium text-white">
+                    {COMPANY.operatingModel.serviceAreaHeadline}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-400">
+                    Online consultations & remote sprints (no walk-in storefront).
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/[0.08] bg-[#141414] p-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8a064]">
+                    {SITE_FACTS.projects.display} Case Studies
+                  </p>
+                  <p className="mt-1.5 text-sm font-medium text-white">
+                    {SITE_FACTS.projects.clientCount} Client Projects · 1 Internal · 2 IoT Prototypes
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-400">
+                    Every portfolio work labeled by scope and status.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/[0.08] bg-[#141414] p-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8a064]">
+                    Direct Contact
+                  </p>
+                  <p className="mt-1.5 text-sm font-medium text-white">
+                    {COMPANY.contact.email}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-400">
+                    {COMPANY.contact.phoneDisplay} · {COMPANY.contact.responseSla}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -302,7 +329,7 @@ export default async function AboutPage() {
       </section>
 
       {/* 08 — HUMAN / FOUNDER SECTION */}
-      <section className="py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0a0a0a]">
+      <section id="leadership" className="py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0a0a0a]">
         <div className="container mx-auto px-6 lg:px-12">
           <div className="mb-16 md:mb-24 max-w-2xl">
             <h2 className="text-[#e8a064] font-semibold tracking-widest text-xs uppercase mb-4">
@@ -319,14 +346,14 @@ export default async function AboutPage() {
               <div className="flex flex-col group">
                 <div className="relative aspect-[4/5] w-full max-w-[280px] mb-8 overflow-hidden bg-[#111] border border-white/10 rounded-sm">
                   <Image
-                    src={founder.image || "/assets/images/team/vikas-kumar-founder.jpg"}
-                    alt={`${founder.name || "Vikas Kumar"}, ${founder.role || "Founder"} of Axivon Technologies`}
+                    src={founder.image || COMPANY.founders[0].image}
+                    alt={`${founder.name || COMPANY.founders[0].name}, ${founder.role || COMPANY.founders[0].role} of Axivon Technologies`}
                     fill
                     className="object-cover object-top"
                   />
                 </div>
-                <h4 className="text-2xl font-medium text-white mb-1">{founder.name || "Vikas Kumar"}</h4>
-                <p className="text-[#e8a064] text-sm font-semibold mb-4">{founder.role || "Founder"}</p>
+                <h4 className="text-2xl font-medium text-white mb-1">{founder.name || COMPANY.founders[0].name}</h4>
+                <p className="text-[#e8a064] text-sm font-semibold mb-4">{founder.role || COMPANY.founders[0].role}</p>
                 <div className="text-gray-400 font-light leading-relaxed space-y-4 max-w-sm">
                   <p>
                     <strong className="text-gray-300 font-medium">Focus:</strong> {founder.bio || "Strategic Direction, Software Architecture & AI Innovation"}

@@ -1,40 +1,22 @@
 import type { Metadata } from "next";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import ResourcesClientView, { AffiliateToolItem } from "@/components/resources/ResourcesClientView";
 import { getBackendBaseUrl } from "@/lib/api-url";
+import { createPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Tools & Infrastructure We Use | Axivon Technologies",
+export const metadata: Metadata = createPageMetadata({
+  title: "Tools & Infrastructure Stack",
   description:
-    "Explore the verified cloud hosting providers, developer platforms, VPS infrastructure, and SaaS tools powering Axivon Technologies' production applications.",
+    "Explore the cloud hosting providers, developer platforms, DNS/edge infrastructure, and developer tools powering Axivon Technologies engineering.",
+  path: "/resources",
   keywords: [
     "Axivon Tech Stack",
-    "Cloud Hosting Recommendations",
-    "Best Developer Tools",
-    "VPS Infrastructure Gujarat",
-    "Production SaaS Tools",
+    "Cloud Hosting Stack",
+    "Developer Tools",
+    "Cloudflare Infrastructure",
+    "Next.js Engineering Stack",
   ],
-  alternates: {
-    canonical: "https://axivontech.in/resources",
-  },
-  openGraph: {
-    title: "Tools & Infrastructure We Use | Axivon Technologies",
-    description:
-      "The verified cloud hosting providers, developer platforms, and VPS infrastructure powering Axivon production systems.",
-    url: "https://axivontech.in/resources",
-    siteName: "Axivon Technologies",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Tools & Infrastructure We Use | Axivon Technologies",
-    description:
-      "Explore the cloud hosting, VPS infrastructure, and SaaS platforms powering Axivon Technologies.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+});
 
 // Fallback curated stack if database is fresh
 const FALLBACK_STACK: AffiliateToolItem[] = [
@@ -43,10 +25,10 @@ const FALLBACK_STACK: AffiliateToolItem[] = [
     name: "Hostinger VPS & Cloud",
     slug: "hostinger-vps",
     category: "Hosting & VPS",
-    tagline: "High-performance NVMe cloud VPS with dedicated IP and automated backups.",
+    tagline: "NVMe cloud VPS infrastructure with dedicated IP and automated backups.",
     description:
-      "Our go-to affordable VPS hosting for microservices, staging environments, and client websites needing 99.9% uptime with reliable European and Asian datacenters.",
-    badgeText: "Recommended VPS",
+      "Affordable VPS hosting option for microservices, staging environments, and client web deployments across European and Asian datacenters.",
+    badgeText: "VPS Option",
     displayOrder: 1,
   },
   {
@@ -54,10 +36,10 @@ const FALLBACK_STACK: AffiliateToolItem[] = [
     name: "DigitalOcean Droplets",
     slug: "digitalocean",
     category: "Hosting & VPS",
-    tagline: "Reliable developer cloud compute with managed Kubernetes and block storage.",
+    tagline: "Developer cloud compute with managed Kubernetes and block storage.",
     description:
-      "Scalable infrastructure with predictable pricing, automated snapshots, and VPC networking for deploying production backend APIs and worker clusters.",
-    badgeText: "We Use This",
+      "Scalable infrastructure with predictable pricing, automated snapshots, and VPC networking for backend APIs and worker clusters.",
+    badgeText: "Cloud Compute",
     displayOrder: 2,
   },
   {
@@ -65,10 +47,10 @@ const FALLBACK_STACK: AffiliateToolItem[] = [
     name: "Cloudflare Edge & DNS",
     slug: "cloudflare",
     category: "Domains & DNS",
-    tagline: "Enterprise DDoS protection, CDN edge caching, and zero-trust security.",
+    tagline: "DDoS mitigation, CDN edge caching, Workers, and zero-trust DNS routing.",
     description:
-      "Powers DNS routing, SSL certificates, R2 object storage, and edge caching across every single Axivon client deployment.",
-    badgeText: "Production Default",
+      "Powers DNS routing, SSL certificates, R2 object storage, and edge Workers across Axivon platforms and supported client deployments.",
+    badgeText: "Edge & DNS",
     displayOrder: 3,
   },
   {
@@ -76,10 +58,10 @@ const FALLBACK_STACK: AffiliateToolItem[] = [
     name: "Resend Email Platform",
     slug: "resend",
     category: "Developer Tools",
-    tagline: "Modern transactional email API for React and Next.js applications.",
+    tagline: "Transactional email API for React and Next.js web applications.",
     description:
-      "Fast, reliable email delivery with first-class React Email component rendering, domain verification, and 99.9% inbox placement rates.",
-    badgeText: "Top Choice",
+      "Modern transactional email delivery with domain verification, webhook telemetry, and clean template rendering.",
+    badgeText: "Email Delivery",
     displayOrder: 4,
   },
   {
@@ -87,10 +69,10 @@ const FALLBACK_STACK: AffiliateToolItem[] = [
     name: "Render Cloud Application Hosting",
     slug: "render",
     category: "Cloud & DevOps",
-    tagline: "Zero-DevOps deployment platform for Node.js, Express, Docker, and PostgreSQL.",
+    tagline: "Managed application hosting for Node.js, Docker, and PostgreSQL.",
     description:
-      "Hosts our standalone Express microservices with automated GitHub CI/CD, managed SSL certificates, and zero-downtime rolling deploys.",
-    badgeText: "Backend Infrastructure",
+      "Supports standalone Node.js and Docker services with automated GitHub deploys and managed TLS certificates.",
+    badgeText: "Service Hosting",
     displayOrder: 5,
   },
   {
@@ -98,9 +80,9 @@ const FALLBACK_STACK: AffiliateToolItem[] = [
     name: "Vercel Frontend Cloud",
     slug: "vercel",
     category: "Cloud & DevOps",
-    tagline: "High-speed global edge network optimized for Next.js and frontend applications.",
+    tagline: "Edge deployment network tailored for Next.js frontend applications.",
     description:
-      "Delivers sub-100ms global latency for our client portals, static pages, and server components with automated preview deployments.",
+      "Alternative hosting option for Next.js interfaces, static pages, and preview branch deployments.",
     badgeText: "Frontend Host",
     displayOrder: 6,
   },
@@ -126,7 +108,7 @@ export default async function ResourcesPage() {
           category: a.category,
           tagline: a.tagline || a.description || "",
           description: a.description || "",
-          badgeText: a.badgeText || "We Use This",
+          badgeText: a.badgeText || "Verified Stack",
           logoUrl: a.logoUrl || null,
           displayOrder: a.displayOrder || 0,
         }));
@@ -143,6 +125,12 @@ export default async function ResourcesPage() {
 
   return (
     <main className="min-h-screen bg-[#09090B] text-white">
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: "Resources", url: "/resources" },
+        ]}
+      />
       <ResourcesClientView initialAffiliates={affiliates} />
     </main>
   );

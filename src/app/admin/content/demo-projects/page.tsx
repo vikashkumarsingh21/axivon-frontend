@@ -149,7 +149,7 @@ export default function AdminDemoProjectsPage() {
       problemStatement: "",
       solutionOverview: "",
       featuresStr: "",
-      techStackStr: "Next.js 15, TypeScript, Tailwind CSS",
+      techStackStr: "Next.js 16, TypeScript, Tailwind CSS",
       image: "",
     });
     setSaveError(null);
@@ -805,7 +805,7 @@ export default function AdminDemoProjectsPage() {
                     type="text"
                     value={formData.techStackStr}
                     onChange={(e) => setFormData({ ...formData, techStackStr: e.target.value })}
-                    placeholder="e.g. Next.js 15, TypeScript, Tailwind CSS, Framer Motion"
+                    placeholder="e.g. Next.js 16, TypeScript, Tailwind CSS, Framer Motion"
                     className="w-full h-9 px-3 bg-[#0B0C0F] border border-white/[0.08] rounded-lg text-white focus:outline-none focus:border-red-500/30 font-mono"
                   />
                 </div>

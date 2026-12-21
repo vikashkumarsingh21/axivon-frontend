@@ -66,7 +66,7 @@ export function EmployeePortalClient({
 
   const fetchMobileUnread = useCallback(async () => {
     try {
-      const res = await fetch("/api/v1/employee/notifications?unreadOnly=true", { credentials: "include" });
+      const res = await fetch(getClientApiUrl("/api/v1/employee/notifications?unreadOnly=true"), { credentials: "include" });
       if (res.ok) {
         const data = await res.json();
         if (data?.total !== undefined) setUnread(data.total);

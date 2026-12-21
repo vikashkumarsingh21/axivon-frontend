@@ -11,6 +11,7 @@ import ServiceFAQ from "@/components/service-pages/ServiceFAQ";
 import CTA from "@/components/marketing/CTA";
 import ServiceSchema from "@/components/seo/ServiceSchema";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { createServiceMetadata } from "@/lib/seo/metadata";
 
 const SLUG = "cloud-solutions";
 
@@ -18,56 +19,23 @@ export async function generateMetadata(): Promise<Metadata> {
   const service = (await getPublishedServiceBySlug(SLUG)) || getServiceBySlug(SLUG);
   if (!service) return {};
 
-  return {
-    title: service.metaTitle,
-    description: service.metaDescription,
-
-  keywords: [
-    "Cloud Solutions",
-    "Cloud Computing Services",
-    "AWS Development",
-    "Microsoft Azure",
-    "Google Cloud Platform",
-    "Cloud Infrastructure",
-    "Cloud Migration",
-    "Cloud Security",
-    "DevOps Services",
-    "Cloud Deployment",
-    "Scalable Cloud Applications",
-    "Cloud Consulting",
-    "Axivon Technologies",
-  ],
-
-  openGraph: {
-    title: service.metaTitle,
-    description: service.metaDescription,
-    url: "https://axivontech.in/services/cloud-solutions",
-    siteName: "Axivon Technologies",
-    type: "website",
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: service.metaTitle,
-    description: service.metaDescription,
-  },
-
-  alternates: {
-    canonical: "https://axivontech.in/services/cloud-solutions",
-  },
-
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+  return createServiceMetadata({
+    slug: SLUG,
+    metaTitle: service.metaTitle,
+    metaDescription: service.metaDescription,
+    keywords: [
+      "Cloud Solutions",
+      "Cloud Computing Services",
+      "Cloud Infrastructure",
+      "Cloud Migration",
+      "Cloud Security",
+      "DevOps Services",
+      "Scalable Cloud Applications",
+      "Cloud Consulting",
+      "Axivon Technologies",
+    ],
+    imageAlt: `${service.title} engineering at Axivon Technologies`,
+  });
 }
 
 export default async function CloudSolutionsPage() {

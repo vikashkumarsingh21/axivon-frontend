@@ -35,7 +35,7 @@ export default function NovaCartCheckoutPage() {
     email: "alex.morgan@example.com",
     phone: "+91 98765 43210",
     fullName: "Alex Morgan",
-    address: "42, 100 Feet Road, Indiranagar",
+    address: "Demo delivery hub",
     city: "Bangalore",
     state: "Karnataka",
     postalCode: "560038",

@@ -16,6 +16,8 @@ export const udaanProject: PortfolioProject = {
 
   industry: "Furniture / Retail / Home Interiors",
 
+  classification: "Client Project",
+
   location: "Rajkot, Gujarat, India",
 
   // ===============================

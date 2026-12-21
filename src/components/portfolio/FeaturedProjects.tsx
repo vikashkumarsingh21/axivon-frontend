@@ -558,6 +558,9 @@ function ProjectCard({ project, index, reduced }: { project: PortfolioProject; i
              <img
                src={project.thumbnail || project.heroImage || "/assets/images/placeholder.jpg"}
                alt={project.title}
+               width={640}
+               height={384}
+               decoding="async"
                className="w-full h-full object-cover object-top opacity-85 group-hover:opacity-100 transition-opacity duration-300"
                loading="lazy"
              />

@@ -15,6 +15,7 @@ import {
 import { ChevronDown, Briefcase, Sparkles, ArrowRight } from "lucide-react";
 import { isPortalOrStandaloneRoute } from "@/lib/utils";
 import { trackCtaClick } from "@/lib/analytics";
+import { captureFirstTouchAttribution } from "@/lib/attribution/utm";
 
 const EASE_NAV = [0.22, 1, 0.36, 1] as const;
 
@@ -164,6 +165,10 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [portfolioOpen]);
+
+  useEffect(() => {
+    captureFirstTouchAttribution();
+  }, [pathname]);
 
   const handleMouseEnterPortfolio = () => {
     if (closeTimeoutRef.current) {
@@ -419,7 +424,6 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
             href="/contact#contact-form"
             onClick={() => trackCtaClick("Get Quote", "header_mobile")}
             className="inline-flex xl:hidden items-center justify-center rounded-full bg-[#e8a064] px-3.5 py-2 text-xs font-bold tracking-tight text-[#0f0f0f] shadow-[0_2px_0_#6b4633] hover:bg-[#f0b07a] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/50 whitespace-nowrap min-h-[40px] sm:min-h-[44px]"
-            aria-label="Get Free Project Quote"
           >
             Get Quote
           </Link>

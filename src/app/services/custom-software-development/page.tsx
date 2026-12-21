@@ -8,9 +8,11 @@ import ServiceBenefits from "@/components/service-pages/ServiceBenefits";
 import ServiceProcess from "@/components/service-pages/ServiceProcess";
 import ServiceTechStack from "@/components/service-pages/ServiceTechStack";
 import ServiceFAQ from "@/components/service-pages/ServiceFAQ";
+import { FocusedSolutionCallout } from "@/components/solutions/FocusedSolutionCallout";
 import CTA from "@/components/marketing/CTA";
 import ServiceSchema from "@/components/seo/ServiceSchema";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { createServiceMetadata } from "@/lib/seo/metadata";
 
 const SLUG = "custom-software-development";
 
@@ -18,56 +20,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const service = (await getPublishedServiceBySlug(SLUG)) || getServiceBySlug(SLUG);
   if (!service) return {};
 
-  return {
-    title: service.metaTitle,
-    description: service.metaDescription,
-
-  keywords: [
-    "Custom Software Development",
-    "Business Software Development",
-    "Enterprise Software Solutions",
-    "CRM Development",
-    "ERP Development",
-    "Web Application Development",
-    "Software Consulting",
-    "Custom Business Applications",
-    "Workflow Automation",
-    "Enterprise Solutions",
-    "Software Development Company",
-    "Axivon Technologies",
-  ],
-
-  openGraph: {
-    title: service.metaTitle,
-    description: service.metaDescription,
-    url: "https://axivontech.in/services/custom-software-development",
-    siteName: "Axivon Technologies",
-    type: "website",
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: service.metaTitle,
-    description: service.metaDescription,
-  },
-
-  alternates: {
-    canonical:
-      "https://axivontech.in/services/custom-software-development",
-  },
-
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
-  },
-  };
+  return createServiceMetadata({
+    slug: SLUG,
+    metaTitle: service.metaTitle,
+    metaDescription: service.metaDescription,
+    keywords: [
+      "Custom Software Development",
+      "Business Software Development",
+      "Enterprise Software Solutions",
+      "CRM Development",
+      "ERP Development",
+      "Web Application Development",
+      "Workflow Automation",
+      "Axivon Technologies",
+    ],
+    imageAlt: `${service.title} engineering at Axivon Technologies`,
+  });
 }
 
 export default async function CustomSoftwareDevelopmentPage() {
@@ -113,6 +81,13 @@ export default async function CustomSoftwareDevelopmentPage() {
 
       {/* FAQ Section */}
       <ServiceFAQ service={service} />
+
+      <FocusedSolutionCallout
+        title="Planning an internal ERP, CRM, or Multi-Role Portal?"
+        description="Review milestone pricing framing, relational database ownership guarantees, explicit scope exclusions, and real portal architecture proof."
+        funnelHref="/solutions/custom-software-erp"
+        funnelLabel="Custom Software & ERP Funnel"
+      />
 
       {/* CTA Section */}
       <CTA />

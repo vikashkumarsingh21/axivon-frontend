@@ -38,7 +38,7 @@ export default function PricingFAQSection() {
               <div
                 key={idx}
                 style={{ transitionDelay: `${Math.min(idx * 30, 180)}ms` }}
-                className="reveal-on-scroll rounded-2xl border border-[#222730] bg-[#141414] overflow-hidden transition-colors hover:border-[#2d3440]"
+                className="reveal-on-scroll rounded-2xl border border-[#2a2825] bg-[#161513] overflow-hidden transition-colors hover:border-[#3a3630]"
               >
                 <button
                   type="button"

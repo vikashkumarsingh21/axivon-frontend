@@ -11,6 +11,7 @@ const VALID_SECTIONS = [
   "launchpad",
   "gold",
   "certificate",
+  "offer-letter",
   "attendance",
   "work-reports",
   "profile",

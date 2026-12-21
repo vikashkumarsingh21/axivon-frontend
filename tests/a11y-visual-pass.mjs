@@ -1,11 +1,12 @@
 import http from "node:http";
+import { checkSrsInteractions } from "./srs-ux-browser.mjs";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 
 const FRONTEND_PORT = 3099;
 const BACKEND_PORT = 4099;
-const BASE_URL = `http://127.0.0.1:${FRONTEND_PORT}`;
+const BASE_URL = `http://localhost:${FRONTEND_PORT}`;
 
 const PUBLIC_ROUTES = ["/", "/about", "/services", "/blog", "/careers", "/login"];
 const ROLE_ROUTES = [
@@ -28,11 +29,14 @@ function startMockBackend() {
   const server = http.createServer((req, res) => {
     const url = req.url || "/";
     res.setHeader("Content-Type", "application/json");
+    if (url.startsWith("/api/v1/public/careers/settings")) return res.end(JSON.stringify({ setting: { careersPageEnabled: true } }));
+    if (url.startsWith("/api/v1/public/careers/jobs")) return res.end(JSON.stringify({ jobs: [] }));
     if (url.startsWith("/api/v1/auth/session") || url.startsWith("/api/v1/auth/me")) {
       const auth = String(req.headers.authorization || "");
       const cookie = String(req.headers.cookie || "");
       const roleMatch = (auth + ";" + cookie).match(/pw-role-([A-Z_]+)/);
-      const role = roleMatch ? roleMatch[1] : "ADMIN";
+      if (!roleMatch) return res.end(JSON.stringify({ authenticated: false }));
+      const role = roleMatch[1];
       return res.end(
         JSON.stringify({
           authenticated: true,
@@ -97,7 +101,7 @@ async function run() {
         BACKEND_URL: `http://127.0.0.1:${BACKEND_PORT}`,
         NEXT_PUBLIC_API_BASE_URL: `http://127.0.0.1:${BACKEND_PORT}`,
         NEXT_PUBLIC_API_URL: `http://127.0.0.1:${BACKEND_PORT}`,
-        ALLOW_CONTENT_FALLBACK_IN_BUILD: "true",
+        ALLOW_CONTENT_FALLBACK_ON_BUILD: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],
     },
@@ -118,12 +122,17 @@ async function run() {
         "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     });
 
+    if (process.argv.includes("--interactions")) {
+      await checkSrsInteractions(browser, BASE_URL);
+      if (!process.env.AXE_ROUTE) return;
+    }
+
     for (const theme of THEMES) {
       for (const vp of VIEWPORTS) {
         for (const target of [
           ...PUBLIC_ROUTES.map((r) => ({ route: r, role: "PUBLIC" })),
           ...ROLE_ROUTES,
-        ]) {
+        ].filter(target => !process.env.AXE_ROUTE || target.route === process.env.AXE_ROUTE)) {
           const context = await browser.newContext({
             viewport: { width: vp.width, height: vp.height },
             colorScheme: theme,
@@ -134,8 +143,7 @@ async function run() {
               {
                 name: "axivon_session",
                 value: `pw-role-${target.role}`,
-                domain: "127.0.0.1",
-                path: "/",
+                url: BASE_URL,
               },
             ]);
           }
@@ -143,6 +151,7 @@ async function run() {
           await context.route("**/api/v1/**", async (route) => {
             const url = route.request().url();
             if (url.includes("/auth/me") || url.includes("/auth/session")) {
+              if (target.role === "PUBLIC") return route.fulfill({ json: { authenticated: false } });
               return route.fulfill({
                 status: 200,
                 contentType: "application/json",
@@ -182,9 +191,17 @@ async function run() {
 
           const page = await context.newPage();
           console.error(`[a11y] ${theme} ${vp.name} ${target.route}`);
-          await page.goto(`${BASE_URL}${target.route}`, { waitUntil: "domcontentloaded", timeout: 45_000 });
+          await Promise.all([
+            target.route === "/login" && page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/auth/session"),
+            page.goto(`${BASE_URL}${target.route}`, { waitUntil: "domcontentloaded", timeout: 45_000 }),
+          ]);
           await page.waitForTimeout(400);
 
+          if (target.route === "/login") {
+            const toggle = page.getByRole("button", { name: "Show password" });
+            await toggle.click();
+            await page.getByRole("button", { name: "Hide password" }).click();
+          }
           const axe = await new AxeBuilder({ page }).analyze();
           const metrics = await page.evaluate(() => {
             const overflowX = document.documentElement.scrollWidth > window.innerWidth;
@@ -196,6 +213,7 @@ async function run() {
             return { overflowX, modalBackdropsWithBlur, finalPath: window.location.pathname };
           });
 
+          if (metrics.finalPath !== target.route) throw new Error(`Expected ${target.route}, reached ${metrics.finalPath}`);
           results.push({
             route: target.route,
             finalPath: metrics.finalPath,
@@ -220,10 +238,17 @@ async function run() {
   } finally {
     if (browser) await browser.close();
     nextProc.kill("SIGTERM");
+    mockBackend.closeAllConnections();
     await new Promise((resolve) => mockBackend.close(() => resolve()));
   }
 
   console.log(JSON.stringify(results, null, 2));
+  if (!results.length) throw new Error("No accessibility routes matched");
+  const failures = results.flatMap(result => result.violations
+    .filter(rule => rule.impact === "serious" || rule.impact === "critical")
+    .map(rule => [result.route, result.theme, result.viewport, rule.id, rule.sampleTargets.join(", ")].join(" ")));
+  if (failures.length) throw new Error("Serious or critical axe violations:\n" + failures.join("\n"));
+
 }
 
 run().catch((err) => {

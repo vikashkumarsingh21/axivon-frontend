@@ -9,6 +9,7 @@ import {
 import { getPublishedJobBySlug, getPublishedJobs, isCareersPageEnabled } from "@/lib/careers/careers-db";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import CareerApplication from "@/components/careers/CareerApplication";
+import { createPageMetadata, createNoIndexMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 0;
 
@@ -19,45 +20,25 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const enabled = await isCareersPageEnabled();
   if (!enabled) {
-    return {
-      title: "Not Found | Axivon Technologies",
-      robots: { index: false, follow: false },
-    };
+    return createNoIndexMetadata({ title: "Not Found" });
   }
 
   const { slug } = await params;
   const job = await getPublishedJobBySlug(slug);
 
   if (!job) {
-    return {
-      title: "Job Position Not Found | Axivon Technologies",
+    return createNoIndexMetadata({
+      title: "Job Position Not Found",
       description: "The requested job position is no longer active or does not exist.",
-      robots: { index: false, follow: false },
-    };
+    });
   }
 
-  const title = job.seoTitle || `${job.title} | Careers at Axivon Technologies`;
-  const description = job.seoDescription || job.summary;
-
   const skills = Array.isArray(job.skills) ? job.skills : [];
-  const publishedIso = (() => {
-    try {
-      return job.publishedAt ? new Date(job.publishedAt).toISOString() : new Date().toISOString();
-    } catch {
-      return new Date().toISOString();
-    }
-  })();
-  const deadlineIso = (() => {
-    try {
-      return job.deadline ? new Date(job.deadline).toISOString() : undefined;
-    } catch {
-      return undefined;
-    }
-  })();
 
-  return {
-    title,
-    description,
+  return createPageMetadata({
+    title: job.seoTitle || `${job.title} | Careers`,
+    description: job.seoDescription || job.summary,
+    path: `/careers/${job.slug}`,
     keywords: [
       job.title,
       job.department,
@@ -65,17 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "Technology Careers",
       ...skills,
     ],
-    alternates: {
-      canonical: `https://axivontech.in/careers/${job.slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `https://axivontech.in/careers/${job.slug}`,
-      siteName: "Axivon Technologies",
-      type: "website",
-    },
-  };
+  });
 }
 
 export default async function JobDetailPage({ params }: Props) {

@@ -17,8 +17,8 @@ export default function PayError({
 
   return (
     <div className="min-h-screen bg-[#0A0D12] text-[#F3F5F7] flex items-center justify-center p-4 sm:p-6 font-sans">
-      <div className="w-full max-w-md bg-[#12161F] rounded-2xl border border-white/10 shadow-2xl p-6 sm:p-8 text-center space-y-5">
-        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto shadow-xs">
+      <div className="w-full max-w-md bg-[#12161F] rounded-2xl border border-white/10 p-6 sm:p-8 text-center space-y-5">
+        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
           <CreditCard className="w-7 h-7" />
         </div>
 

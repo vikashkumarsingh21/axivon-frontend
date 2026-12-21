@@ -8,9 +8,11 @@ import ServiceBenefits from "@/components/service-pages/ServiceBenefits";
 import ServiceProcess from "@/components/service-pages/ServiceProcess";
 import ServiceTechStack from "@/components/service-pages/ServiceTechStack";
 import ServiceFAQ from "@/components/service-pages/ServiceFAQ";
+import { FocusedSolutionCallout } from "@/components/solutions/FocusedSolutionCallout";
 import CTA from "@/components/marketing/CTA";
 import ServiceSchema from "@/components/seo/ServiceSchema";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { createServiceMetadata } from "@/lib/seo/metadata";
 
 const SLUG = "ai-solutions";
 
@@ -18,9 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const service = (await getPublishedServiceBySlug(SLUG)) || getServiceBySlug(SLUG);
   if (!service) return {};
 
-  return {
-    title: service.metaTitle,
-    description: service.metaDescription,
+  return createServiceMetadata({
+    slug: SLUG,
+    metaTitle: service.metaTitle,
+    metaDescription: service.metaDescription,
     keywords: [
       "AI Solutions",
       "Artificial Intelligence",
@@ -31,26 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
       "Business Automation",
       "Axivon Technologies",
     ],
-    alternates: {
-      canonical: `https://axivontech.in/services/${SLUG}`,
-    },
-    openGraph: {
-      title: service.metaTitle,
-      description: service.metaDescription,
-      url: `https://axivontech.in/services/${SLUG}`,
-      siteName: "Axivon Technologies",
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: service.metaTitle,
-      description: service.metaDescription,
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
-  };
+    imageAlt: `${service.title} engineering at Axivon Technologies`,
+  });
 }
 
 export default async function AISolutionsPage() {
@@ -96,6 +81,13 @@ export default async function AISolutionsPage() {
 
       {/* FAQ Section */}
       <ServiceFAQ service={service} />
+
+      <FocusedSolutionCallout
+        title="Looking for practical AI & Business Automation?"
+        description="Explore structured lead triage, CRM/WhatsApp workflow automation, human-in-the-loop safeguards, and realistic pilot timelines."
+        funnelHref="/solutions/ai-business-automation"
+        funnelLabel="AI & Automation Funnel"
+      />
 
       {/* CTA Section */}
       <CTA />

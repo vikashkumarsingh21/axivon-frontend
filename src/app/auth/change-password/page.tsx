@@ -1,13 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ShieldCheck, Lock, Eye, EyeOff, Check, X, ArrowRight, Loader2, LogOut } from "lucide-react";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { getClientApiUrl } from "@/lib/public-api-cache";
 
 export default function ChangePasswordPage() {
-  const router = useRouter();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -47,7 +45,8 @@ export default function ChangePasswordPage() {
     setError("");
 
     try {
-      const res = await fetch("/api/v1/auth/change-password", { credentials: "include",
+      const res = await fetch(getClientApiUrl("/api/v1/auth/change-password"), {
+        credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -69,10 +68,10 @@ export default function ChangePasswordPage() {
       const safeRedirect =
         rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
           ? rawRedirect
-          : "/broker/onboarding";
+          : "/dashboard";
       setTimeout(() => {
-        router.push(safeRedirect);
-      }, 1200);
+        window.location.assign(safeRedirect);
+      }, 900);
     } catch (err: unknown) {
       setError(getErrorMessage(err));
     } finally {
@@ -108,8 +107,8 @@ export default function ChangePasswordPage() {
       </div>
 
       {/* Main Container */}
-      <div className="max-w-md w-full mx-auto my-8 bg-[#111111] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C2A878] via-emerald-500 to-[#C2A878]" />
+      <div className="max-w-md w-full mx-auto my-8 bg-[#111111] border border-white/10 rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-[#C2A878]" />
 
         <div className="mb-6">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#C2A878]/10 border border-[#C2A878]/20 text-[#C2A878] text-[11px] font-semibold mb-3">
@@ -117,7 +116,7 @@ export default function ChangePasswordPage() {
           </div>
           <h1 className="text-2xl font-bold text-white tracking-tight mb-2">Set Your Permanent Password</h1>
           <p className="text-gray-400 text-xs leading-relaxed">
-            For your security, you must replace the temporary password issued for your partner account before continuing to the platform.
+            For your security, please replace the temporary password issued for your Axivon Portal account before continuing.
           </p>
         </div>
 
@@ -133,17 +132,18 @@ export default function ChangePasswordPage() {
               <Check className="w-6 h-6" />
             </div>
             <h2 className="text-base font-bold text-white">Password Updated!</h2>
-            <p className="text-xs text-gray-300">Redirecting to your partner onboarding workspace...</p>
+            <p className="text-xs text-gray-300">Redirecting to your onboarding workspace...</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Current Password */}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+              <label htmlFor="current-password" className="block text-xs font-semibold text-gray-300 mb-1.5">
                 Current / Temporary Password
               </label>
               <div className="relative">
                 <input
+                  id="current-password"
                   type={showCurrent ? "text" : "password"}
                   required
                   value={currentPassword}
@@ -153,6 +153,8 @@ export default function ChangePasswordPage() {
                 />
                 <button
                   type="button"
+                  aria-controls="current-password"
+                  aria-label={showCurrent ? "Hide current password" : "Show current password"}
                   onClick={() => setShowCurrent(!showCurrent)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                 >
@@ -163,9 +165,10 @@ export default function ChangePasswordPage() {
 
             {/* New Password */}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">New Password</label>
+              <label htmlFor="new-password" className="block text-xs font-semibold text-gray-300 mb-1.5">New Password</label>
               <div className="relative">
                 <input
+                  id="new-password"
                   type={showNew ? "text" : "password"}
                   required
                   value={newPassword}
@@ -175,6 +178,8 @@ export default function ChangePasswordPage() {
                 />
                 <button
                   type="button"
+                  aria-controls="new-password"
+                  aria-label={showNew ? "Hide new password" : "Show new password"}
                   onClick={() => setShowNew(!showNew)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                 >
@@ -185,15 +190,15 @@ export default function ChangePasswordPage() {
 
             {/* Password Rules Checklist */}
             <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl space-y-1.5 text-[11px]">
-              <div className={`flex items-center gap-1.5 ${hasMinLength ? "text-emerald-400" : "text-gray-500"}`}>
+              <div className={`flex items-center gap-1.5 ${hasMinLength ? "text-emerald-400" : "text-stone-300"}`}>
                 {hasMinLength ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
                 <span>At least 10 characters</span>
               </div>
-              <div className={`flex items-center gap-1.5 ${hasUpper && hasLower ? "text-emerald-400" : "text-gray-500"}`}>
+              <div className={`flex items-center gap-1.5 ${hasUpper && hasLower ? "text-emerald-400" : "text-stone-300"}`}>
                 {hasUpper && hasLower ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
                 <span>Uppercase and lowercase letters</span>
               </div>
-              <div className={`flex items-center gap-1.5 ${hasNumber && hasSymbol ? "text-emerald-400" : "text-gray-500"}`}>
+              <div className={`flex items-center gap-1.5 ${hasNumber && hasSymbol ? "text-emerald-400" : "text-stone-300"}`}>
                 {hasNumber && hasSymbol ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
                 <span>At least one number & one symbol (!@#$%^&*)</span>
               </div>
@@ -207,9 +212,10 @@ export default function ChangePasswordPage() {
 
             {/* Confirm Password */}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">Confirm New Password</label>
+              <label htmlFor="confirm-password" className="block text-xs font-semibold text-gray-300 mb-1.5">Confirm New Password</label>
               <div className="relative">
                 <input
+                  id="confirm-password"
                   type={showConfirm ? "text" : "password"}
                   required
                   value={confirmPassword}
@@ -223,6 +229,8 @@ export default function ChangePasswordPage() {
                 />
                 <button
                   type="button"
+                  aria-controls="confirm-password"
+                  aria-label={showConfirm ? "Hide password confirmation" : "Show password confirmation"}
                   onClick={() => setShowConfirm(!showConfirm)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                 >
@@ -237,7 +245,7 @@ export default function ChangePasswordPage() {
             <button
               type="submit"
               disabled={!isFormValid || loading}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#C2A878] to-[#b39564] hover:opacity-95 disabled:opacity-40 text-black font-semibold text-sm transition-all shadow-lg shadow-[#C2A878]/20 flex items-center justify-center gap-2 mt-4 cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl bg-[#C2A878] hover:bg-[#b39564] disabled:opacity-40 text-black font-semibold text-sm transition-colors flex items-center justify-center gap-2 mt-4 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -255,7 +263,7 @@ export default function ChangePasswordPage() {
       </div>
 
       {/* Footer */}
-      <div className="text-center text-xs text-gray-500">
+      <div className="text-center text-xs text-stone-300">
         &copy; {new Date().getFullYear()} Axivon Technologies. All rights reserved.
       </div>
     </div>

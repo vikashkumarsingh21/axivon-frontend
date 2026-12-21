@@ -83,7 +83,7 @@ export default function EmployeeProjectsPage() {
               placeholder="Search projects..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-8 pr-3 bg-[#111215] border border-[white/[0.07]] rounded-lg text-xs text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+              className="w-full h-9 pl-8 pr-3 bg-[#111215] border border-white/[0.07] rounded-lg text-xs text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
             />
           </div>
         }
@@ -96,8 +96,8 @@ export default function EmployeeProjectsPage() {
           ))}
         </div>
       ) : filteredProjects.length === 0 ? (
-        <div className="p-12 text-center bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-xl bg-[#18191D] flex items-center justify-center border border-[white/[0.07]]">
+        <div className="p-12 text-center bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-xl bg-[#18191D] flex items-center justify-center border border-white/[0.07]">
             <Briefcase className="w-7 h-7 text-[#34D399]" />
           </div>
           <div>
@@ -114,12 +114,12 @@ export default function EmployeeProjectsPage() {
           {filteredProjects.map((p) => (
             <div
               key={p.id}
-              className="p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4 hover:border-[white/[0.14]] transition-colors flex flex-col justify-between"
+              className="p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4 hover:border-white/[0.14] transition-colors flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399] shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399] shrink-0">
                       <Briefcase className="w-5 h-5" />
                     </div>
                     <div>
@@ -141,7 +141,7 @@ export default function EmployeeProjectsPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[white/[0.07]] text-xs text-[#71717A]">
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/[0.07] text-xs text-[#71717A]">
                 <div className="flex items-center gap-1.5">
                   <CheckSquare className="w-4 h-4 text-[#34D399]" />
                   <span className="text-[#F4F4F5] font-medium">{p._count?.tasks || 0}</span>

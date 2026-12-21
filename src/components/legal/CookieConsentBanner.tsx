@@ -62,7 +62,7 @@ export default function CookieConsentBanner() {
           aria-label="Cookie consent banner"
           className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-in slide-in-from-bottom-5 duration-300"
         >
-          <div className="bg-[#10151B] border border-[#1E2530] rounded-2xl p-5 shadow-2xl backdrop-blur-xl relative">
+          <div className="bg-[#161513] border border-[#2d2923] rounded-2xl p-5 shadow-2xl relative">
             <div className="flex items-start gap-3 mb-3">
               <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
                 <Cookie className="w-5 h-5" />
@@ -73,11 +73,11 @@ export default function CookieConsentBanner() {
                 </h3>
                 <p className="text-xs text-[#A7B0BC] leading-relaxed">
                   We use cookies to maintain secure sessions, verify anti-bot protection, and understand how our services are used in compliance with the DPDP Act 2023. Read our{" "}
-                  <Link href="/cookie-policy" className="text-emerald-400 hover:underline">
+                  <Link href="/cookie-policy" className="text-emerald-400 underline underline-offset-2 hover:text-emerald-300">
                     Cookie Policy
                   </Link>{" "}
                   and{" "}
-                  <Link href="/privacy-policy" className="text-emerald-400 hover:underline">
+                  <Link href="/privacy-policy" className="text-emerald-400 underline underline-offset-2 hover:text-emerald-300">
                     Privacy Policy
                   </Link>.
                 </p>
@@ -106,7 +106,7 @@ export default function CookieConsentBanner() {
               </button>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="w-full py-1.5 text-[11px] font-medium text-[#7E8997] hover:text-emerald-400 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-1.5 text-[11px] font-medium text-[#a7b0bc] hover:text-emerald-400 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Sliders className="w-3 h-3" />
                 Customize Preferences

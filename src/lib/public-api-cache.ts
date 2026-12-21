@@ -11,6 +11,8 @@ const inFlightRequests = new Map<string, Promise<unknown>>();
 const DIRECT_BACKEND_HOSTS = new Set([
   "axivontech.in",
   "www.axivontech.in",
+  "intern.axivontech.in",
+  "employee.axivontech.in",
 ]);
 
 /**

@@ -5,6 +5,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { trackConsultationClick } from "@/lib/analytics";
 
 export default function ServicesHero() {
 
@@ -54,6 +55,7 @@ export default function ServicesHero() {
           </Link>
           <Link
             href="/contact"
+            onClick={() => trackConsultationClick("services_hero")}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-studio-panel border border-studio-line px-8 py-3.5 text-sm font-semibold tracking-tight text-studio-ink transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] w-full sm:w-auto"
           >
             Discuss a Project

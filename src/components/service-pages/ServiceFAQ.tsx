@@ -10,13 +10,14 @@ import {
 } from "framer-motion";
 import { Plus, MessageCircle, CalendarCheck, Sparkles } from "lucide-react";
 import ServiceFAQSchema from "@/components/seo/ServiceFAQSchema";
+import { trackConsultationClick, trackWhatsAppClick } from "@/lib/analytics";
 const EASE_FAQ = [0.16, 1, 0.3, 1] as const;
 
 /**
  * ServiceFAQ.tsx
  * Axivon Technologies — ultra-premium reusable FAQ section.
  *
- * Stack: Next.js 15 / TypeScript / Tailwind CSS / Framer Motion / Lucide React
+ * Stack: Next.js 16 / TypeScript / Tailwind CSS / Framer Motion / Lucide React
  *
  * Drop into any service page:
  *   <ServiceFAQ service={service} />
@@ -348,9 +349,11 @@ function FAQCard({ item, index, isOpen, onToggle }: FAQCardProps) {
 function CTAStrip({
   consultationHref,
   whatsappHref,
+  serviceSlug,
 }: {
   consultationHref: string;
   whatsappHref: string;
+  serviceSlug?: string;
 }) {
   return (
     <m.div
@@ -358,28 +361,10 @@ function CTAStrip({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.4 }}
       transition={{ duration: 0.6, ease: EASE_FAQ  }}
-      className="relative mt-16 overflow-hidden rounded-3xl border border-white/10 px-6 py-10 text-center sm:px-12 sm:py-14"
+      className="relative mt-16 overflow-hidden rounded-3xl border border-[#2a2721] bg-[#161513] px-6 py-10 text-center sm:px-12 sm:py-14"
     >
-      {/* glassmorphism + gradient overlay */}
-      <div className="absolute inset-0 bg-[#141414]/[0.04] backdrop-blur-xl" />
-      <div
-        className="absolute inset-0 opacity-90"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(232,160,100,0.18), rgba(201,146,42,0.16) 45%, rgba(212,145,92,0.12))",
-        }}
-      />
-      {/* glow pulse */}
-      <m.div
-        aria-hidden
-        className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-        style={{ background: "rgba(212,145,92,0.25)" }}
-        animate={{ opacity: [0.3, 0.6, 0.3], scale: [0.9, 1.05, 0.9] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" as any }}
-      />
-
       <div className="relative">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414]/5 px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-[#d4915c]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3a332a] bg-[#211d17] px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-[#d4915c]">
           <Sparkles className="h-3 w-3" />
           Let&apos;s talk
         </span>
@@ -394,23 +379,23 @@ function CTAStrip({
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <m.a
             href={consultationHref}
-            whileHover={{ y: -3, scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3.5 text-sm font-semibold text-white shadow-[0_10px_40px_-10px_rgba(232,160,100,0.7)] sm:w-auto"
-            style={{
-              background: "linear-gradient(135deg, #e8a064, #c9922a)",
-            }}
+            onClick={() => trackConsultationClick("service_faq_cta", serviceSlug)}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e8a064] px-7 py-3.5 text-sm font-semibold text-[#11100e] transition-colors hover:bg-[#f0b07a] sm:w-auto"
           >
-            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
             <CalendarCheck className="h-4 w-4" />
             Book Consultation
           </m.a>
 
           <m.a
             href={whatsappHref}
-            whileHover={{ y: -3, scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-[#141414]/5 px-7 py-3.5 text-sm font-semibold text-white/90 backdrop-blur-md transition-colors duration-300 hover:border-[#d4915c]/40 hover:bg-[#141414]/10 sm:w-auto"
+            target={whatsappHref.startsWith("http") ? "_blank" : undefined}
+            rel={whatsappHref.startsWith("http") ? "noopener noreferrer" : undefined}
+            onClick={() => trackWhatsAppClick("service_faq_cta", serviceSlug)}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#353028] bg-[#1e1c18] px-7 py-3.5 text-sm font-semibold text-[#f3f2ef] transition-colors hover:border-[#d4915c]/60 hover:text-[#e8a064] sm:w-auto"
           >
             <MessageCircle className="h-4 w-4 text-[#d4915c]" />
             WhatsApp Chat
@@ -521,6 +506,7 @@ export default function ServiceFAQ({ service }: ServiceFAQProps) {
         <CTAStrip
           consultationHref={consultationHref}
           whatsappHref={whatsappHref}
+          serviceSlug={service?.slug}
         />
       </div>
     </section>

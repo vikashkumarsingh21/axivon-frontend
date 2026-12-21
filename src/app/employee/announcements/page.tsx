@@ -135,7 +135,7 @@ export default function AnnouncementsPage() {
       />
 
       {/* Search & Priority Filter Bar */}
-      <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-3">
+      <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-3">
         <div className="relative">
           <Search className="w-4 h-4 text-[#71717A] absolute left-3 top-3 pointer-events-none" />
           <input
@@ -143,7 +143,7 @@ export default function AnnouncementsPage() {
             placeholder="Search announcements by title or content..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+            className="w-full pl-9 pr-3 py-2 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
           />
         </div>
 
@@ -162,7 +162,7 @@ export default function AnnouncementsPage() {
               className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors cursor-pointer text-xs ${
                 selectedPriority === tab.id
                   ? "bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 font-semibold"
-                  : "bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] border border-[white/[0.07]]"
+                  : "bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] border border-white/[0.07]"
               }`}
             >
               {tab.label}
@@ -179,7 +179,7 @@ export default function AnnouncementsPage() {
           ))}
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="p-12 text-center bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
+        <div className="p-12 text-center bg-[#111215] border border-white/[0.07] rounded-xl space-y-2">
           <Megaphone className="w-10 h-10 text-[#71717A] mx-auto" />
           <h3 className="text-base font-semibold text-[#F4F4F5]">No announcements found</h3>
           <p className="text-xs text-[#71717A]">
@@ -194,7 +194,7 @@ export default function AnnouncementsPage() {
             <div
               key={a.id}
               onClick={() => handleOpenAnnouncement(a)}
-              className="p-5 bg-[#111215] border border-[white/[0.07]] rounded-xl hover:border-[white/[0.14]] transition-colors cursor-pointer space-y-3 relative group"
+              className="p-5 bg-[#111215] border border-white/[0.07] rounded-xl hover:border-white/[0.14] transition-colors cursor-pointer space-y-3 relative group"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-1.5 min-w-0 flex-1">
@@ -210,7 +210,7 @@ export default function AnnouncementsPage() {
                       </StatusBadge>
                     )}
                     {a.category && (
-                      <span className="text-[11px] text-[#A1A1AA] bg-[#18191D] border border-[white/[0.07]] px-2 py-0.5 rounded flex items-center gap-1 font-medium">
+                      <span className="text-[11px] text-[#A1A1AA] bg-[#18191D] border border-white/[0.07] px-2 py-0.5 rounded flex items-center gap-1 font-medium">
                         <Tag className="w-3 h-3 text-[#34D399]" />
                         {a.category}
                       </span>
@@ -241,7 +241,7 @@ export default function AnnouncementsPage() {
               </p>
 
               {a.createdBy && (
-                <div className="pt-2 border-t border-[white/[0.07]] flex items-center gap-2 text-[11px] text-[#71717A]">
+                <div className="pt-2 border-t border-white/[0.07] flex items-center gap-2 text-[11px] text-[#71717A]">
                   <User className="w-3.5 h-3.5 text-[#71717A]" />
                   <span>Published by {a.createdBy.name}</span>
                 </div>
@@ -254,8 +254,8 @@ export default function AnnouncementsPage() {
       {/* Reader Modal */}
       {activeAnnouncement && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-[#111215] border border-[white/[0.07]] rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="p-5 border-b border-[white/[0.07]] bg-[#0E0F12] flex items-start justify-between gap-4">
+          <div className="bg-[#111215] border border-white/[0.07] rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="p-5 border-b border-white/[0.07] bg-[#0E0F12] flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   {activeAnnouncement.priority && (
@@ -264,7 +264,7 @@ export default function AnnouncementsPage() {
                     </StatusBadge>
                   )}
                   {activeAnnouncement.category && (
-                    <span className="text-[10px] text-[#A1A1AA] bg-[#18191D] border border-[white/[0.07]] px-2 py-0.5 rounded font-medium">
+                    <span className="text-[10px] text-[#A1A1AA] bg-[#18191D] border border-white/[0.07] px-2 py-0.5 rounded font-medium">
                       {activeAnnouncement.category}
                     </span>
                   )}
@@ -293,7 +293,7 @@ export default function AnnouncementsPage() {
               {activeAnnouncement.content}
             </div>
 
-            <div className="p-4 border-t border-[white/[0.07]] bg-[#0E0F12] flex justify-end">
+            <div className="p-4 border-t border-white/[0.07] bg-[#0E0F12] flex justify-end">
               <EpButton
                 variant="secondary"
                 size="sm"

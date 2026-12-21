@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Search, Clock, Calendar, ArrowRight, Sparkles, BookOpen } from "lucide-react";
 import { ScrollRevealBlock } from "@/components/blog/BlogScrollExperience";
+import { resolvePublicAuthorProfile } from "@/lib/company";
 
 export interface PublicArticleSummary {
   id: string;
@@ -197,7 +198,7 @@ export default function PublicBlogIndexClient({
                   {/* Card Footer */}
                   <div className="pt-3 border-t border-white/[0.05] flex items-center justify-between text-xs">
                     <span className="text-neutral-500 truncate max-w-[160px]">
-                      {post.authorName || "Axivon Engineering"}
+                      {resolvePublicAuthorProfile(post.authorName, post.category).name}
                     </span>
                     <span className="inline-flex items-center gap-1 font-medium text-neutral-300 group-hover:text-white group-hover:translate-x-0.5 transition-all">
                       Read Article <ArrowRight className="w-3.5 h-3.5" />

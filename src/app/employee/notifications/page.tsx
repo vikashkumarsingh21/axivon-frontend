@@ -208,12 +208,12 @@ export default function NotificationsPage() {
       />
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-[white/[0.07]] pb-2 text-xs">
+      <div className="flex items-center gap-2 border-b border-white/[0.07] pb-2 text-xs">
         <button
           onClick={() => setFilterMode("ALL")}
           className={`px-3.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
             filterMode === "ALL"
-              ? "bg-[#18191D] text-[#F4F4F5] border border-[white/[0.07]]"
+              ? "bg-[#18191D] text-[#F4F4F5] border border-white/[0.07]"
               : "text-[#71717A] hover:text-[#F4F4F5]"
           }`}
         >
@@ -244,8 +244,8 @@ export default function NotificationsPage() {
           <SkeletonCard />
         </div>
       ) : displayedItems.length === 0 ? (
-        <div className="p-12 text-center bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center mx-auto text-[#71717A]">
+        <div className="p-12 text-center bg-[#111215] border border-white/[0.07] rounded-xl space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-[#18191D] border border-white/[0.07] flex items-center justify-center mx-auto text-[#71717A]">
             <Bell className="w-6 h-6" />
           </div>
           <h3 className="text-base font-semibold text-[#F4F4F5]">No notifications</h3>
@@ -270,7 +270,7 @@ export default function NotificationsPage() {
                 <div
                   className={`p-4 sm:p-5 rounded-xl border transition-colors ${
                     n.isRead
-                      ? "bg-[#111215] border-[white/[0.07]]"
+                      ? "bg-[#111215] border-white/[0.07]"
                       : "bg-[#18191D] border-[#34D399]/40 shadow-xs"
                   }`}
                 >
@@ -279,7 +279,7 @@ export default function NotificationsPage() {
                       <div
                         className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
                           n.isRead
-                            ? "bg-[#0E0F12] border border-[white/[0.07]]"
+                            ? "bg-[#0E0F12] border border-white/[0.07]"
                             : "bg-[#34D399]/10 border border-[#34D399]/25"
                         }`}
                       >
@@ -336,7 +336,7 @@ export default function NotificationsPage() {
                       <button
                         onClick={() => deleteNotification(n.id)}
                         disabled={deletingId === n.id}
-                        className="p-1.5 rounded-lg border border-transparent hover:border-[white/[0.07]] text-[#71717A] hover:text-[#F87171] hover:bg-[#111215] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg border border-transparent hover:border-white/[0.07] text-[#71717A] hover:text-[#F87171] hover:bg-[#111215] transition-colors cursor-pointer"
                         title="Delete notification"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

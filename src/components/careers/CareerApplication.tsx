@@ -57,14 +57,18 @@ export default function CareerApplication({
   const defaultPosition =
     preselectedJobTitle ||
     (initialJobs && initialJobs[0]?.title) ||
-    "General Engineering Speculative";
+    "";
+  const defaultJobId =
+    preselectedJobId ||
+    (initialJobs && initialJobs[0]?.id) ||
+    "";
 
   const [form, setForm] = useState<ApplicationFormData>({
     fullName: "",
     email: "",
     phone: "",
     position: defaultPosition,
-    jobId: preselectedJobId || (initialJobs && initialJobs[0]?.id),
+    jobId: defaultJobId,
     location: "",
     experience: "",
     linkedin: "",
@@ -83,34 +87,70 @@ export default function CareerApplication({
 
   // Sync preselected position if props change
   useEffect(() => {
-    if (preselectedJobTitle) {
+    if (preselectedJobId || preselectedJobTitle) {
       setForm((prev) => ({
         ...prev,
-        position: preselectedJobTitle,
+        position: preselectedJobTitle || prev.position,
         jobId: preselectedJobId || prev.jobId,
       }));
     }
   }, [preselectedJobTitle, preselectedJobId]);
 
-  // Dynamically fetch jobs if not provided as initialJobs
   useEffect(() => {
-    if (!initialJobs || initialJobs.length === 0) {
-      async function loadActiveJobs() {
-        try {
-          const res = await fetch(getClientApiUrl("/api/v1/public/careers/jobs"));
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data.jobs) && data.jobs.length > 0) {
-              setAvailableJobs(data.jobs.map((j: any) => ({ id: j.id, title: j.title })));
-            }
-          }
-        } catch (e) {
-          // Keep static fallback
-        }
-      }
-      loadActiveJobs();
+    const onSelectPost = (event: Event) => {
+      const detail = (event as CustomEvent<{ jobId?: string; title?: string }>).detail;
+      if (!detail?.jobId) return;
+      setForm((prev) => ({
+        ...prev,
+        jobId: detail.jobId,
+        position: detail.title || prev.position,
+      }));
+      setFieldErrors((prev) => {
+        if (!prev.position) return prev;
+        const next = { ...prev };
+        delete next.position;
+        return next;
+      });
+    };
+    window.addEventListener("axivon:select-career-post", onSelectPost);
+    return () => window.removeEventListener("axivon:select-career-post", onSelectPost);
+  }, []);
+
+  const [jobsAttempt, setJobsAttempt] = useState(0);
+  const [jobsState, setJobsState] = useState<"loading" | "ready" | "failed">(initialJobs?.length ? "ready" : "loading");
+
+  useEffect(() => {
+    if (initialJobs?.length) {
+      setAvailableJobs(initialJobs);
+      setJobsState("ready");
+      return;
     }
-  }, [initialJobs]);
+    const controller = new AbortController();
+    async function loadJobs() {
+      setJobsState("loading");
+      try {
+        const res = await fetch(getClientApiUrl("/api/v1/public/careers/jobs"), {
+          signal: controller.signal, cache: "no-store",
+        });
+        if (!res.ok) throw new Error("Job list unavailable");
+        const data = await res.json();
+        if (!Array.isArray(data.jobs) || data.jobs.some((job: { id?: string; title?: string } | null) =>
+          typeof job?.id !== "string" || typeof job.title !== "string")) throw new Error("Invalid job list");
+        if (controller.signal.aborted) return;
+        const jobs: { id: string; title: string }[] = data.jobs;
+        setAvailableJobs(jobs);
+        setForm(prev => {
+          const selected = jobs.find(job => job.id === prev.jobId) || jobs[0];
+          return { ...prev, jobId: selected?.id || "", position: selected?.title || "" };
+        });
+        setJobsState("ready");
+      } catch {
+        if (!controller.signal.aborted) setJobsState("failed");
+      }
+    }
+    void loadJobs();
+    return () => controller.abort();
+  }, [initialJobs, jobsAttempt]);
 
   const handleInputChange = (field: keyof ApplicationFormData, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -124,12 +164,12 @@ export default function CareerApplication({
   };
 
   const handlePositionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedTitle = e.target.value;
-    const found = availableJobs.find((j) => j.title === selectedTitle);
+    const selectedId = e.target.value;
+    const found = availableJobs.find((j) => j.id === selectedId);
     setForm((prev) => ({
       ...prev,
-      position: selectedTitle,
-      jobId: found?.id || undefined,
+      jobId: found?.id || selectedId || "",
+      position: found?.title || "",
     }));
     if (fieldErrors.position) {
       setFieldErrors((prev) => {
@@ -153,8 +193,8 @@ export default function CareerApplication({
       errors.email = "Please enter a valid email address.";
     }
 
-    if (!form.position.trim()) {
-      errors.position = "Please select a position.";
+    if (!form.jobId?.trim()) {
+      errors.position = "Please select an active job or internship position.";
     }
 
     if (!form.location.trim()) {
@@ -193,6 +233,8 @@ export default function CareerApplication({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          postId: form.jobId,
+          jobId: form.jobId,
           privacyPolicyAcknowledged: true,
           policyVersion: "1.0.0",
         }),
@@ -214,7 +256,7 @@ export default function CareerApplication({
         email: "",
         phone: "",
         position: defaultPosition,
-        jobId: preselectedJobId,
+        jobId: defaultJobId,
         location: "",
         experience: "",
         linkedin: "",
@@ -350,27 +392,36 @@ export default function CareerApplication({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
+                <label htmlFor="position-select" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
                   Target Position <span className="text-red-400">*</span>
                 </label>
                 <div className="relative">
                   <Briefcase className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <select
                     id="position-select"
-                    value={form.position}
+                    value={form.jobId || ""}
                     onChange={handlePositionChange}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border border-[#29313B] text-xs text-[#F3F5F7] focus:outline-none focus:border-[#10B981] transition-colors"
                   >
-                    {availableJobs.map((job) => (
-                      <option key={job.id} value={job.title} className="bg-[#151A21] text-white">
-                        {job.title}
+                    {availableJobs.length === 0 ? (
+                      <option value="" disabled className="bg-[#151A21] text-[#7E8997]">
+                        {jobsState === "loading" ? "Loading open positions…" : jobsState === "failed" ? "Positions unavailable" : "No open positions right now"}
                       </option>
-                    ))}
-                    <option value="General Engineering Speculative" className="bg-[#151A21] text-white">
-                      Other / Speculative Application
-                    </option>
+                    ) : (
+                      availableJobs.map((job) => (
+                        <option key={job.id} value={job.id} className="bg-[#151A21] text-white">
+                          {job.title}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
+                {jobsState === "failed" && (
+                  <div className="mt-2 text-sm text-stone-200" role="alert">
+                    Open positions could not be loaded.{" "}
+                    <button type="button" className="underline underline-offset-2" onClick={() => setJobsAttempt(n => n + 1)}>Retry loading positions</button>
+                  </div>
+                )}
                 {fieldErrors.position && (
                   <p className="text-[11px] text-red-400 mt-1">{fieldErrors.position}</p>
                 )}
@@ -535,18 +586,24 @@ export default function CareerApplication({
             <div className="pt-2">
               <button
                 type="submit"
-                disabled={loading}
-                className="w-full py-3.5 px-6 min-h-[44px] rounded-xl bg-[#10B981] hover:bg-[#059669] disabled:opacity-50 text-[#04130E] font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-[#10B981]/15 active:scale-[0.99] whitespace-nowrap"
+                disabled={loading || jobsState !== "ready" || availableJobs.length === 0}
+                className="w-full py-3.5 px-6 min-h-[44px] rounded-xl bg-[#10B981] hover:bg-[#059669] disabled:opacity-50 text-[#04130E] font-bold text-sm flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 {loading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Submitting Application...</span>
                   </>
+                ) : jobsState !== "ready" ? (
+                  <span>{jobsState === "loading" ? "Loading open positions…" : "Positions unavailable"}</span>
+                ) : availableJobs.length === 0 ? (
+                  <span>No Open Job or Internship Posts Right Now</span>
                 ) : (
                   <>
                     <Send className="w-4 h-4" />
-                    <span>Submit Application for {form.position}</span>
+                    <span>
+                      {form.position ? `Submit Application for ${form.position}` : "Submit Application"}
+                    </span>
                   </>
                 )}
               </button>

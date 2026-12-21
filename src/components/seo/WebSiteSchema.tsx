@@ -9,8 +9,9 @@ export default function WebSiteSchema() {
         __html: serializeJsonLd({
           "@context": "https://schema.org",
           "@type": "WebSite",
+          "@id": `${SITE_URL}/#website`,
           name: SITE_NAME,
-          url: SITE_URL,
+          url: `${SITE_URL}/`,
         }),
       }}
     />

@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ChevronDown, GitBranch, Mail, Phone } from "lucide-react";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import PartnerApplicationForm from "@/components/partner-application/PartnerApplicationForm";
 import { CONTACT_CONFIG, getEmailMailtoLink, getPhoneTelLink } from "@/config/contact";
+import { createPageMetadata } from "@/lib/seo/metadata";
 
 const description = "Learn how to join Axivon as a business partner, register a client referral, qualify for the ₹499 fee refund and earn commission.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Business Partner Programme",
   description,
-  alternates: { canonical: "https://axivontech.in/business-partner" },
-  openGraph: { title: "Axivon Business Partner Programme", description, url: "https://axivontech.in/business-partner" },
-  twitter: { card: "summary_large_image", title: "Axivon Business Partner Programme", description },
-};
+  path: "/business-partner",
+});
 
 const onboarding = [
   ["Apply and sign in", "Complete the application below. After approval, sign in with the temporary credentials issued to you."],
@@ -47,6 +47,12 @@ const body = "leading-7 text-[#c6c8c8]";
 export default function BusinessPartnerPage() {
   return (
     <main className="min-h-screen bg-[#141615] text-[#faf8f3]">
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: "Business Partner Programme", url: "/business-partner" },
+        ]}
+      />
       <section className="border-b border-white/10">
         <div className={`${frame} grid items-center gap-9 pb-12 pt-24 sm:pb-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pt-28`}>
           <div>

@@ -6,6 +6,8 @@ export interface VerifiedSessionPayload {
   userId: string;
   role: string;
   mustChangePassword?: boolean;
+  profileComplete?: boolean;
+  onboardingState?: string | null;
   userName?: string;
   userEmail?: string;
   userStatus?: string;
@@ -44,6 +46,8 @@ export async function verifySessionTokenDetailed(sessionCookie: string): Promise
     const data = (await res.json()) as {
       authenticated?: boolean;
       mustChangePassword?: boolean;
+      profileComplete?: boolean;
+      onboardingState?: string | null;
       user?: {
         id?: string;
         name?: string;
@@ -51,6 +55,8 @@ export async function verifySessionTokenDetailed(sessionCookie: string): Promise
         role?: string;
         status?: string;
         mustChangePassword?: boolean;
+        profileComplete?: boolean;
+        onboardingState?: string | null;
       };
     };
 
@@ -66,6 +72,12 @@ export async function verifySessionTokenDetailed(sessionCookie: string): Promise
         mustChangePassword: Boolean(
           data.mustChangePassword || data.user.mustChangePassword,
         ),
+        profileComplete:
+          typeof data.profileComplete === "boolean"
+            ? data.profileComplete
+            : data.user.profileComplete,
+        onboardingState:
+          data.onboardingState ?? data.user.onboardingState ?? null,
         userName: data.user.name,
         userEmail: data.user.email,
         userStatus: data.user.status,

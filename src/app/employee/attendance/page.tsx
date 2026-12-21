@@ -214,9 +214,9 @@ export default function AttendancePage() {
         return "bg-[#A1A1AA]/10 text-[#A1A1AA] border-[#A1A1AA]/30";
       case "HOLIDAY":
       case "WEEKLY_OFF":
-        return "bg-[#18191D] text-[#A1A1AA] border-[white/[0.07]]";
+        return "bg-[#18191D] text-[#A1A1AA] border-white/[0.07]";
       default:
-        return "bg-[#18191D] text-[#71717A] border-[white/[0.07]]";
+        return "bg-[#18191D] text-[#71717A] border-white/[0.07]";
     }
   };
 
@@ -224,19 +224,19 @@ export default function AttendancePage() {
     if (isAppMode) {
       return (
         <div className="space-y-4 animate-pulse">
-          <div className="h-44 rounded-2xl bg-[#111215] border border-[white/[0.07]]" />
+          <div className="h-44 rounded-2xl bg-[#111215] border border-white/[0.07]" />
           <div className="grid grid-cols-2 gap-3">
-            <div className="h-20 rounded-xl bg-[#111215] border border-[white/[0.07]]" />
-            <div className="h-20 rounded-xl bg-[#111215] border border-[white/[0.07]]" />
+            <div className="h-20 rounded-xl bg-[#111215] border border-white/[0.07]" />
+            <div className="h-20 rounded-xl bg-[#111215] border border-white/[0.07]" />
           </div>
-          <div className="h-48 rounded-2xl bg-[#111215] border border-[white/[0.07]]" />
+          <div className="h-48 rounded-2xl bg-[#111215] border border-white/[0.07]" />
         </div>
       );
     }
     return (
       <div className="space-y-6 pb-24">
-        <div className="animate-pulse h-10 bg-[#111215] border border-[white/[0.07]] rounded-xl w-1/3" />
-        <div className="animate-pulse h-48 bg-[#111215] border border-[white/[0.07]] rounded-xl" />
+        <div className="animate-pulse h-10 bg-[#111215] border border-white/[0.07] rounded-xl w-1/3" />
+        <div className="animate-pulse h-48 bg-[#111215] border border-white/[0.07] rounded-xl" />
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5">
           {Array.from({ length: 5 }).map((_, i) => (
             <SkeletonCard key={i} />
@@ -313,9 +313,9 @@ export default function AttendancePage() {
       />
 
       {/* ── Policy Banner ───────────────────────────────────────────── */}
-      <div className="bg-[#111215] border border-[white/[0.07]] rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-[#111215] border border-white/[0.07] rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="p-2.5 rounded-lg bg-[#18191D] border border-[white/[0.07]] text-[#34D399] shrink-0">
+          <div className="p-2.5 rounded-lg bg-[#18191D] border border-white/[0.07] text-[#34D399] shrink-0">
             <Building2 className="w-5 h-5" />
           </div>
           <div>
@@ -323,7 +323,7 @@ export default function AttendancePage() {
               <span className="text-xs uppercase tracking-wider text-[#34D399] font-semibold">
                 Daily Work Window
               </span>
-              <span className="px-2 py-0.5 rounded text-[10px] bg-[#18191D] text-[#F4F4F5] font-mono border border-[white/[0.07]]">
+              <span className="px-2 py-0.5 rounded text-[10px] bg-[#18191D] text-[#F4F4F5] font-mono border border-white/[0.07]">
                 {policy?.workWindowStart || "06:00 AM"} → {policy?.workWindowEnd || "11:00 PM"}
               </span>
             </div>
@@ -418,8 +418,8 @@ export default function AttendancePage() {
       )}
 
       {/* ── Today Live Session Card ─────────────────────────────────── */}
-      <div className="p-5 sm:p-6 rounded-xl bg-[#111215] border border-[white/[0.07]] space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[white/[0.07]] pb-5">
+      <div className="p-5 sm:p-6 rounded-xl bg-[#111215] border border-white/[0.07] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.07] pb-5">
           <div>
             <h2 className="text-lg font-semibold text-[#F4F4F5] flex items-center gap-2">
               <Clock className="w-5 h-5 text-[#34D399]" />
@@ -468,7 +468,7 @@ export default function AttendancePage() {
                 <select
                   value={breakType}
                   onChange={(e) => setBreakType(e.target.value)}
-                  className="bg-[#18191D] border border-[white/[0.07]] text-[#F4F4F5] text-xs rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-white/20"
+                  className="bg-[#18191D] border border-white/[0.07] text-[#F4F4F5] text-xs rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-white/20"
                 >
                   <option value="LUNCH">Lunch Break</option>
                   <option value="TEA">Tea / Coffee</option>
@@ -532,7 +532,7 @@ export default function AttendancePage() {
               {progressPercent}% Completed
             </span>
           </div>
-          <div className="h-2 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-[white/[0.07]]">
+          <div className="h-2 w-full bg-[#0E0F12] rounded-full overflow-hidden border border-white/[0.07]">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 netMins >= reqMins
@@ -546,7 +546,7 @@ export default function AttendancePage() {
 
         {/* Metrics Grid */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5">
-          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-[white/[0.07]] space-y-1">
+          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-white/[0.07] space-y-1">
             <span className="text-[11px] text-[#71717A] uppercase tracking-wider font-semibold">
               Required Target
             </span>
@@ -554,7 +554,7 @@ export default function AttendancePage() {
             <p className="text-[10px] text-[#71717A]">Company Standard</p>
           </div>
 
-          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-[white/[0.07]] space-y-1">
+          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-white/[0.07] space-y-1">
             <span className="text-[11px] text-[#71717A] uppercase tracking-wider font-semibold">
               Net Worked Time
             </span>
@@ -564,7 +564,7 @@ export default function AttendancePage() {
             <p className="text-[10px] text-[#71717A]">Gross - Breaks</p>
           </div>
 
-          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-[white/[0.07]] space-y-1">
+          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-white/[0.07] space-y-1">
             <span className="text-[11px] text-[#71717A] uppercase tracking-wider font-semibold">
               Break Time
             </span>
@@ -576,7 +576,7 @@ export default function AttendancePage() {
             </p>
           </div>
 
-          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-[white/[0.07]] space-y-1">
+          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-white/[0.07] space-y-1">
             <span className="text-[11px] text-[#71717A] uppercase tracking-wider font-semibold">
               Remaining Target
             </span>
@@ -590,7 +590,7 @@ export default function AttendancePage() {
             <p className="text-[10px] text-[#71717A]">Target balance</p>
           </div>
 
-          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-[white/[0.07]] space-y-1">
+          <div className="p-4 rounded-lg bg-[#0E0F12]/60 border border-white/[0.07] space-y-1">
             <span className="text-[11px] text-[#71717A] uppercase tracking-wider font-semibold">
               Check In / Out
             </span>
@@ -617,7 +617,7 @@ export default function AttendancePage() {
       </div>
 
       {/* ── Attendance History Log ──────────────────────────────────── */}
-      <div className="p-5 sm:p-6 rounded-xl bg-[#111215] border border-[white/[0.07]] space-y-4">
+      <div className="p-5 sm:p-6 rounded-xl bg-[#111215] border border-white/[0.07] space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-[#F4F4F5] flex items-center gap-2">
             <Calendar className="w-5 h-5 text-[#34D399]" />
@@ -627,13 +627,13 @@ export default function AttendancePage() {
         </div>
 
         {records.length === 0 ? (
-          <div className="text-sm text-[#71717A] py-8 text-center border border-dashed border-[white/[0.07]] rounded-xl bg-[#0E0F12]/50">
+          <div className="text-sm text-[#71717A] py-8 text-center border border-dashed border-white/[0.07] rounded-xl bg-[#0E0F12]/50">
             {error ? "Unable to load attendance records due to server error." : "No attendance records found for this period."}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px] text-left text-xs text-[#A1A1AA]">
-              <thead className="bg-[#0E0F12] text-[11px] text-[#71717A] uppercase tracking-wider border-b border-[white/[0.07]]">
+              <thead className="bg-[#0E0F12] text-[11px] text-[#71717A] uppercase tracking-wider border-b border-white/[0.07]">
                 <tr>
                   <th className="py-3 px-4 font-semibold">Date</th>
                   <th className="py-3 px-4 font-semibold">Check In</th>
@@ -646,7 +646,7 @@ export default function AttendancePage() {
                   <th className="py-3 px-4 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[white/[0.07]]">
+              <tbody className="divide-y divide-white/[0.07]">
                 {records.map((r: any) => (
                   <tr key={r.id} className="hover:bg-[#18191D]/50 transition-colors">
                     <td className="py-3.5 px-4 font-medium text-[#F4F4F5]">
@@ -754,8 +754,8 @@ export default function AttendancePage() {
       {/* ── Regularization Request Modal ────────────────────────────── */}
       {regModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
-          <div className="bg-[#111215] border border-[white/[0.07]] rounded-xl w-full max-w-lg flex flex-col overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[white/[0.07]] bg-[#0E0F12]">
+          <div className="bg-[#111215] border border-white/[0.07] rounded-xl w-full max-w-lg flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07] bg-[#0E0F12]">
               <div className="flex items-center gap-2">
                 <FileCheck className="w-5 h-5 text-[#34D399]" />
                 <h3 className="text-base font-semibold text-[#F4F4F5]">
@@ -780,7 +780,7 @@ export default function AttendancePage() {
                   required
                   value={regDate}
                   onChange={(e) => setRegDate(e.target.value)}
-                  className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2 text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                  className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2 text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                 />
               </div>
 
@@ -794,7 +794,7 @@ export default function AttendancePage() {
                     required
                     value={regCheckIn}
                     onChange={(e) => setRegCheckIn(e.target.value)}
-                    className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2 text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                    className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2 text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                   />
                 </div>
                 <div>
@@ -806,7 +806,7 @@ export default function AttendancePage() {
                     required
                     value={regCheckOut}
                     onChange={(e) => setRegCheckOut(e.target.value)}
-                    className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2 text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                    className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2 text-sm text-[#F4F4F5] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                   />
                 </div>
               </div>
@@ -821,11 +821,11 @@ export default function AttendancePage() {
                   value={regReason}
                   onChange={(e) => setRegReason(e.target.value)}
                   placeholder="Explain why the punch was missed or hours were incomplete (e.g. Client meeting off-site, power outage, technical issue)..."
-                  className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2.5 text-xs text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0 resize-none"
+                  className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2.5 text-xs text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0 resize-none"
                 />
               </div>
 
-              <div className="pt-2 flex justify-end gap-3 border-t border-[white/[0.07]]">
+              <div className="pt-2 flex justify-end gap-3 border-t border-white/[0.07]">
                 <EpButton
             disabled={isInternshipCompleted}
                   type="button"

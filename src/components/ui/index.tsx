@@ -9,6 +9,7 @@ function cn(...inputs: Parameters<typeof clsx>) {
 interface SectionHeaderProps {
   overline?: string;
   heading: React.ReactNode;
+  headingAs?: "h1" | "h2";
   body?: React.ReactNode;
   align?: "left" | "center";
   /** Pass true when the header sits on a light-bg section */
@@ -20,6 +21,7 @@ interface SectionHeaderProps {
 export function SectionHeader({
   overline,
   heading,
+  headingAs = "h2",
   body,
   align = "center",
   light = false,
@@ -27,6 +29,7 @@ export function SectionHeader({
   maxWidthClass = "max-w-3xl",
 }: SectionHeaderProps) {
   const isCenter = align === "center";
+  const HeadingTag = headingAs;
 
   return (
     <div
@@ -50,14 +53,14 @@ export function SectionHeader({
           {overline}
         </span>
       )}
-      <h2
+      <HeadingTag
         className={cn(
           "font-heading text-2xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.18] sm:leading-[1.15] text-balance",
           light ? "text-[#111111]" : "text-[#F3F5F7]"
         )}
       >
         {heading}
-      </h2>
+      </HeadingTag>
       {body && (
         <p
           className={cn(

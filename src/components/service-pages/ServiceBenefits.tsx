@@ -620,10 +620,10 @@ function StatsPanel({ prefersReducedMotion }: { prefersReducedMotion: boolean })
   const isInView = useInView(ref, { once: true, margin: "-40px" });
 
   const stats = [
-    { value: "99.9%", label: "Reliability", color: "#d4915c" },
+    { value: "TypeScript", label: "Typed Architecture", color: "#d4915c" },
     { value: "Direct", label: "Founder Support", color: "#e8a064" },
-    { value: "100%", label: "Client Focus", color: "#c9922a" },
-    { value: "Fast", label: "Delivery", color: "#d4915c" },
+    { value: "100%", label: "Code Ownership", color: "#c9922a" },
+    { value: "1 Day", label: "Business-Day Reply", color: "#d4915c" },
   ];
 
   return (
@@ -634,9 +634,8 @@ function StatsPanel({ prefersReducedMotion }: { prefersReducedMotion: boolean })
       transition={{ duration: 0.75, ease: EASE_PREMIUM }}
       className="relative mt-16 rounded-2xl overflow-hidden"
       style={{
-        background: "rgba(255,255,255,0.025)",
-        backdropFilter: "blur(24px)",
-        border: "1px solid rgba(255,255,255,0.07)",
+        background: "#161513",
+        border: "1px solid rgba(255,255,255,0.08)",
         boxShadow: "0 16px 48px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)",
       }}
       aria-label="Key performance statistics"

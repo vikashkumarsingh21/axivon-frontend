@@ -652,17 +652,17 @@ function ProjectCard({ project, featuredBadge = false }: ProjectCardProps) {
 
         {/* Top Floating Badge on Image */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-          <span className="rounded-full bg-black/70 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#e8a064] border border-[#e8a064]/20">
-            {project.category}
+          <span className="rounded-full bg-[#141414]/95 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#e8a064] border border-[#e8a064]/20">
+            Interactive Demo · {project.category}
           </span>
 
           {isLive ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-black/70 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-[#141414]/95 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
               Live Demo
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#303030] bg-black/70 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-medium text-[#a1a1aa]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#303030] bg-[#141414]/95 px-2.5 py-0.5 text-[10px] font-medium text-[#a1a1aa]">
               <Clock className="h-2.5 w-2.5 text-[#71717a]" />
               Coming Soon
             </span>

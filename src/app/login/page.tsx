@@ -18,7 +18,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Login3DShowcase } from "@/components/auth/Login3DShowcase";
-import { resolveRoleDashboardUrl } from "@/lib/auth/roles";
+import { resolvePortalTargetUrl } from "@/lib/portal-routing";
 import { parseApiResponse } from "@/lib/errors/client";
 import { useAppMode } from "@/features/app-mode";
 import { getClientApiUrl, invalidateApiCache } from "@/lib/public-api-cache";
@@ -91,13 +91,27 @@ export default function LoginPage() {
               return null;
             })
             .then((data) => {
-              if (data?.authenticated && data?.dashboardUrl && data.dashboardUrl !== "/login") {
+              if (data?.authenticated && data?.user?.role) {
                 try {
                   sessionStorage.setItem("axivon_login_redirect_ts", String(Date.now()));
                 } catch {
                   // Ignore storage restrictions
                 }
-                window.location.replace(data.dashboardUrl);
+                const targetUrl = resolvePortalTargetUrl(
+                  data.user.role,
+                  window.location.href,
+                  {
+                    mustChangePassword: Boolean(
+                      data.mustChangePassword || data.user.mustChangePassword
+                    ),
+                    onboardingState: data.onboardingState ?? data.user.onboardingState,
+                    profileComplete:
+                      typeof data.profileComplete === "boolean"
+                        ? data.profileComplete
+                        : data.user.profileComplete,
+                  }
+                );
+                window.location.replace(targetUrl);
               }
             })
             .catch(() => {
@@ -314,12 +328,21 @@ export default function LoginPage() {
 
       const responseData = parsed.data as any;
       const resolvedRole = String(responseData?.user?.role || "EMPLOYEE").toUpperCase();
-      const targetUrl =
-        responseData?.mustChangePassword || responseData?.user?.mustChangePassword
-          ? resolvedRole === "BUSINESS_PARTNER" || resolvedRole === "BROKER"
-            ? "/broker/onboarding"
-            : "/auth/change-password"
-          : resolveRoleDashboardUrl(resolvedRole);
+      const targetUrl = resolvePortalTargetUrl(
+        resolvedRole,
+        window.location.href,
+        {
+          mustChangePassword: Boolean(
+            responseData?.mustChangePassword || responseData?.user?.mustChangePassword
+          ),
+          onboardingState:
+            responseData?.onboardingState ?? responseData?.user?.onboardingState,
+          profileComplete:
+            typeof responseData?.profileComplete === "boolean"
+              ? responseData.profileComplete
+              : responseData?.user?.profileComplete,
+        }
+      );
 
       invalidateApiCache("/api/v1/auth/session");
 
@@ -387,8 +410,8 @@ export default function LoginPage() {
         <header className="relative z-10 lg:hidden w-full bg-[#0E0F12]/95 border-b border-white/[0.06] px-5 h-14 flex items-center justify-between shrink-0">
           <Link
             href={isAppMode ? "/login" : "/"}
-            className="inline-flex items-center focus:outline-none"
-            aria-label="Axivon Technologies"
+            className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4"
+            aria-label={isAppMode ? "Axivon Technologies sign in" : "Axivon Technologies home"}
           >
             <Image
               src="/assets/logo/logo-full.png"
@@ -413,8 +436,8 @@ export default function LoginPage() {
         <div className="relative z-10 hidden lg:flex items-center justify-between px-10 xl:px-14 pt-4 lg:pt-5 shrink-0">
           <Link
             href={isAppMode ? "/login" : "/"}
-            className="inline-flex items-center focus:outline-none"
-            aria-label="Axivon Technologies"
+            className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4"
+            aria-label={isAppMode ? "Axivon Technologies sign in" : "Axivon Technologies home"}
           >
             <Image
               src="/assets/logo/logo-full.png"
@@ -430,9 +453,9 @@ export default function LoginPage() {
           </span>
         </div>
 
-        {/* Center: Sculpted 3D Matte Console Card */}
+        {/* Sign-in form */}
         <div className="relative z-10 flex-1 flex flex-col justify-center px-5 py-4 lg:py-5 lg:px-10 xl:px-14">
-          {/* Compact Mobile Matte 3D Brand Header Card (<1024px) */}
+          {/* Mobile brand header */}
           {!isAppMode && (
             <m.div
               initial={prefersReduced ? false : { opacity: 0, y: 8 }}
@@ -441,11 +464,11 @@ export default function LoginPage() {
                 duration: prefersReduced ? 0 : 0.22,
                 ease: EASE_OUT_EXPO,
               }}
-              className="lg:hidden w-full max-w-[408px] mx-auto mb-4 rounded-xl bg-[#14161B] border border-white/[0.08] border-t-white/[0.14] px-4 py-3 text-white shadow-[0_14px_28px_-12px_rgba(0,0,0,0.65)]"
+              className="lg:hidden w-full max-w-[408px] mx-auto mb-4 rounded-xl bg-[#14161B] border border-white/[0.08] px-4 py-3 text-white"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-[#0B0C0F] border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-[#0B0C0F] border border-white/[0.08] flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-3.5 h-3.5 text-neutral-200" />
                   </div>
                   <div className="min-w-0">
@@ -464,7 +487,6 @@ export default function LoginPage() {
             </m.div>
           )}
 
-          {/* Sculpted 3D Matte Console Card */}
           <m.div
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -472,7 +494,7 @@ export default function LoginPage() {
               duration: prefersReduced ? 0 : 0.24,
               ease: EASE_OUT_EXPO,
             }}
-            className="w-full max-w-[408px] mx-auto bg-[#14161B] rounded-2xl border border-white/[0.08] border-t-white/[0.16] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.75)] overflow-hidden"
+            className="w-full max-w-[408px] mx-auto bg-[#14161B] rounded-2xl border border-white/[0.08] overflow-hidden"
           >
             {/* Console Top Micro-Header Bar */}
             <div className="flex items-center justify-between px-5 lg:px-6 py-2.5 border-b border-white/[0.06] bg-white/[0.015]">
@@ -482,7 +504,7 @@ export default function LoginPage() {
                   TLS 1.3 · Encrypted Session
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-neutral-500">
+              <span className="text-[11px] font-mono text-neutral-300">
                 AUTH CONSOLE
               </span>
             </div>
@@ -588,7 +610,7 @@ export default function LoginPage() {
                       aria-describedby={
                         fieldErrors.email ? "email-error" : undefined
                       }
-                      className={`w-full h-11 pl-10 pr-3.5 rounded-lg bg-[#0B0C0F] text-white placeholder:text-neutral-500 border shadow-[inset_0_2px_4px_rgba(0,0,0,0.4)] ${
+                      className={`w-full h-11 pl-10 pr-3.5 rounded-lg bg-[#0B0C0F] text-white placeholder:text-neutral-500 border ${
                         fieldErrors.email
                           ? "border-red-500/60 focus:border-red-400 focus:bg-[#0D0E12] focus:ring-2 focus:ring-red-500/20"
                           : "border-white/[0.08] focus:border-white/30 focus:bg-[#0D0E12] focus:ring-2 focus:ring-white/10"
@@ -636,7 +658,7 @@ export default function LoginPage() {
                       aria-describedby={
                         fieldErrors.password ? "password-error" : undefined
                       }
-                      className={`w-full h-11 pl-10 pr-12 rounded-lg bg-[#0B0C0F] text-white placeholder:text-neutral-500 border shadow-[inset_0_2px_4px_rgba(0,0,0,0.4)] ${
+                      className={`w-full h-11 pl-10 pr-12 rounded-lg bg-[#0B0C0F] text-white placeholder:text-neutral-500 border ${
                         fieldErrors.password
                           ? "border-red-500/60 focus:border-red-400 focus:bg-[#0D0E12] focus:ring-2 focus:ring-red-500/20"
                           : "border-white/[0.08] focus:border-white/30 focus:bg-[#0D0E12] focus:ring-2 focus:ring-white/10"
@@ -649,7 +671,6 @@ export default function LoginPage() {
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
-                      tabIndex={-1}
                     >
                       {showPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -685,7 +706,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading || rateLimitCountdown > 0}
-                  className="h-11 min-h-[44px] w-full bg-[#F4F4F5] hover:bg-white text-[#0B0C0F] font-semibold text-[14px] rounded-lg border border-white/80 shadow-[0_1px_0_rgba(255,255,255,0.4)_inset,0_10px_24px_-8px_rgba(0,0,0,0.6)] active:translate-y-[1px] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#14161B] cursor-pointer flex items-center justify-center whitespace-nowrap"
+                  className="h-11 min-h-[44px] w-full bg-[#F4F4F5] hover:bg-white text-[#0B0C0F] font-semibold text-[14px] rounded-lg border border-white/80 active:translate-y-[1px] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#14161B] cursor-pointer flex items-center justify-center whitespace-nowrap"
                 >
                   {loading ? (
                     <span className="inline-flex items-center gap-2 text-[#0B0C0F]">
@@ -726,20 +747,20 @@ export default function LoginPage() {
         <footer
           className={`relative z-10 px-5 sm:px-8 lg:px-10 xl:px-14 pt-3.5 lg:py-4 ${
             isAppMode ? "pb-4" : "pb-20 lg:pb-4"
-          } border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-neutral-400 shrink-0`}
+          } border-t border-stone-700 bg-[#171916] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-[#e3e3d9] shrink-0`}
         >
           {isAppMode ? (
             <div className="flex items-center gap-3">
               <Link
                 href="/privacy-policy"
-                className="text-neutral-400 hover:text-white font-medium py-1 transition-colors"
+                className="text-[#e3e3d9] underline underline-offset-4 hover:text-white font-medium py-1 transition-colors"
               >
                 Privacy Policy
               </Link>
               <span aria-hidden="true">·</span>
               <Link
                 href="/terms"
-                className="text-neutral-400 hover:text-white font-medium py-1 transition-colors"
+                className="text-[#e3e3d9] underline underline-offset-4 hover:text-white font-medium py-1 transition-colors"
               >
                 Terms
               </Link>
@@ -747,16 +768,16 @@ export default function LoginPage() {
           ) : (
             <Link
               href="/"
-              className="inline-flex items-center text-neutral-400 hover:text-white font-medium py-1 transition-colors"
+              className="inline-flex items-center text-[#e3e3d9] underline underline-offset-4 hover:text-white font-medium py-1 transition-colors"
             >
-              ← Back to website
+              Back to Axivon website
             </Link>
           )}
-          <span className="text-neutral-500">© 2026 Axivon Technologies</span>
+          <span className="text-[#d2d4c9]">© 2026 Axivon Technologies</span>
         </footer>
       </div>
 
-      {/* Right Panel (lg:col-span-7, Desktop Only): Untouched Studio-Lit 3D Showcase */}
+      {/* Desktop workspace introduction */}
       {!isAppMode && <Login3DShowcase />}
     </div>
   );

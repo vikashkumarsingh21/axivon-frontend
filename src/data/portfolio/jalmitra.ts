@@ -16,6 +16,8 @@ export const jalmitraProject: PortfolioProject = {
 
   industry: "Smart Environmental Solutions",
 
+  classification: "Academic / IoT Prototype",
+
   // ===============================
   // Descriptions
   // ===============================

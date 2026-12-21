@@ -298,7 +298,7 @@ export default function TasksPage() {
           className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
             selectedStatus === "ALL"
               ? "bg-[#18191D] border-[#34D399]/50 shadow-sm"
-              : "bg-[#111215] border-[white/[0.07]] hover:border-[white/[0.14]]"
+              : "bg-[#111215] border-white/[0.07] hover:border-white/[0.14]"
           }`}
         >
           <div className="text-xs text-[#71717A] font-medium">Total Tasks</div>
@@ -310,7 +310,7 @@ export default function TasksPage() {
           className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
             selectedStatus === "TODO"
               ? "bg-[#18191D] border-[#34D399]/50 shadow-sm"
-              : "bg-[#111215] border-[white/[0.07]] hover:border-[white/[0.14]]"
+              : "bg-[#111215] border-white/[0.07] hover:border-white/[0.14]"
           }`}
         >
           <div className="text-xs text-[#71717A] font-medium">To Do</div>
@@ -322,7 +322,7 @@ export default function TasksPage() {
           className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
             selectedStatus === "IN_PROGRESS"
               ? "bg-[#18191D] border-[#34D399]/50 shadow-sm"
-              : "bg-[#111215] border-[white/[0.07]] hover:border-[white/[0.14]]"
+              : "bg-[#111215] border-white/[0.07] hover:border-white/[0.14]"
           }`}
         >
           <div className="text-xs text-[#34D399] font-medium">In Progress</div>
@@ -334,7 +334,7 @@ export default function TasksPage() {
           className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
             selectedStatus === "BLOCKED"
               ? "bg-[#18191D] border-[#F87171]/50 shadow-sm"
-              : "bg-[#111215] border-[white/[0.07]] hover:border-[white/[0.14]]"
+              : "bg-[#111215] border-white/[0.07] hover:border-white/[0.14]"
           }`}
         >
           <div className="text-xs text-[#F87171] font-medium">Blocked</div>
@@ -346,7 +346,7 @@ export default function TasksPage() {
           className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
             selectedStatus === "COMPLETED"
               ? "bg-[#18191D] border-[#34D399]/50 shadow-sm"
-              : "bg-[#111215] border-[white/[0.07]] hover:border-[white/[0.14]]"
+              : "bg-[#111215] border-white/[0.07] hover:border-white/[0.14]"
           }`}
         >
           <div className="text-xs text-[#34D399] font-medium">Completed</div>
@@ -358,7 +358,7 @@ export default function TasksPage() {
           className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
             selectedStatus === "OVERDUE"
               ? "bg-[#18191D] border-[#F87171]/60 shadow-sm"
-              : "bg-[#111215] border-[white/[0.07]] hover:border-[white/[0.14]]"
+              : "bg-[#111215] border-white/[0.07] hover:border-white/[0.14]"
           }`}
         >
           <div className="text-xs text-[#F87171] font-medium flex items-center gap-1">
@@ -369,7 +369,7 @@ export default function TasksPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-3">
+      <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#71717A] absolute left-3 top-3 pointer-events-none" />
@@ -378,7 +378,7 @@ export default function TasksPage() {
               placeholder="Search tasks by title, project, or description..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 rounded-lg bg-[#18191D] border border-[white/[0.07]] text-[#F4F4F5] text-xs placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+              className="w-full pl-9 pr-8 py-2 rounded-lg bg-[#18191D] border border-white/[0.07] text-[#F4F4F5] text-xs placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
             />
             {searchQuery && (
               <button
@@ -394,7 +394,7 @@ export default function TasksPage() {
             <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
-              className="h-9 px-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs text-[#A1A1AA] focus:outline-hidden focus:border-white/20 cursor-pointer"
+              className="h-9 px-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs text-[#A1A1AA] focus:outline-hidden focus:border-white/20 cursor-pointer"
             >
               <option value="ALL">All Priorities</option>
               <option value="CRITICAL">Critical</option>
@@ -421,7 +421,7 @@ export default function TasksPage() {
               className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors cursor-pointer text-xs ${
                 selectedStatus === tab.id
                   ? "bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 font-semibold"
-                  : "bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] border border-[white/[0.07]]"
+                  : "bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] border border-white/[0.07]"
               }`}
             >
               {tab.label}
@@ -438,7 +438,7 @@ export default function TasksPage() {
           ))}
         </div>
       ) : filteredTasks.length === 0 ? (
-        <div className="p-12 text-center bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-3">
+        <div className="p-12 text-center bg-[#111215] border border-white/[0.07] rounded-xl space-y-3">
           <CheckSquare className="w-10 h-10 text-[#71717A] mx-auto" />
           <h3 className="text-base font-semibold text-[#F4F4F5]">No tasks found</h3>
           <p className="text-xs text-[#71717A] max-w-sm mx-auto">
@@ -476,7 +476,7 @@ export default function TasksPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.15, delay: Math.min(index * 0.03, 0.3) }}
-                  className="p-4 sm:p-5 bg-[#111215] border border-[white/[0.07]] rounded-xl hover:border-[white/[0.14]] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className="p-4 sm:p-5 bg-[#111215] border border-white/[0.07] rounded-xl hover:border-white/[0.14] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                 >
                   {/* Left Task Content */}
                   <div
@@ -491,7 +491,7 @@ export default function TasksPage() {
                         {t.priority}
                       </StatusBadge>
                       {t.project && (
-                        <span className="text-[10px] text-[#A1A1AA] bg-[#18191D] border border-[white/[0.07]] px-2 py-0.5 rounded font-medium flex items-center gap-1">
+                        <span className="text-[10px] text-[#A1A1AA] bg-[#18191D] border border-white/[0.07] px-2 py-0.5 rounded font-medium flex items-center gap-1">
                           <Briefcase className="w-3 h-3 text-[#34D399]" />
                           {t.project.name}
                         </span>
@@ -529,13 +529,13 @@ export default function TasksPage() {
                   </div>
 
                   {/* Right Status Actions */}
-                  <div className="flex items-center gap-2.5 shrink-0 self-end lg:self-center pt-2 lg:pt-0 border-t lg:border-t-0 border-[white/[0.07]] w-full lg:w-auto justify-between lg:justify-end">
+                  <div className="flex items-center gap-2.5 shrink-0 self-end lg:self-center pt-2 lg:pt-0 border-t lg:border-t-0 border-white/[0.07] w-full lg:w-auto justify-between lg:justify-end">
                     <div className="flex items-center gap-2">
                       <select
                         value={t.status}
                         disabled={isUpdating || isInternshipCompleted}
                         onChange={(e) => updateStatus(t.id, e.target.value)}
-                        className="h-8 px-2.5 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs text-[#F4F4F5] focus:outline-hidden focus:border-white/20 cursor-pointer disabled:opacity-50"
+                        className="h-8 px-2.5 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs text-[#F4F4F5] focus:outline-hidden focus:border-white/20 cursor-pointer disabled:opacity-50"
                       >
                         <option value="TODO">To Do</option>
                         <option value="IN_PROGRESS">In Progress</option>
@@ -575,9 +575,9 @@ export default function TasksPage() {
       {/* Task Details & Comments Modal Drawer */}
       {activeTask && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-[#111215] border border-[white/[0.07]] rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+          <div className="bg-[#111215] border border-white/[0.07] rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="p-5 border-b border-[white/[0.07]] bg-[#0E0F12] flex items-start justify-between gap-4">
+            <div className="p-5 border-b border-white/[0.07] bg-[#0E0F12] flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <StatusBadge variant={getStatusVariant(activeTask.status)}>
@@ -587,7 +587,7 @@ export default function TasksPage() {
                     {activeTask.priority}
                   </StatusBadge>
                   {activeTask.project && (
-                    <span className="text-[10px] text-[#A1A1AA] bg-[#18191D] border border-[white/[0.07]] px-2 py-0.5 rounded font-medium">
+                    <span className="text-[10px] text-[#A1A1AA] bg-[#18191D] border border-white/[0.07] px-2 py-0.5 rounded font-medium">
                       {activeTask.project.name}
                     </span>
                   )}
@@ -609,13 +609,13 @@ export default function TasksPage() {
                 <h4 className="text-xs font-semibold text-[#71717A] uppercase tracking-wider mb-2">
                   Deliverable Description
                 </h4>
-                <div className="p-3.5 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl text-[#F4F4F5] whitespace-pre-wrap leading-relaxed text-xs sm:text-sm">
+                <div className="p-3.5 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl text-[#F4F4F5] whitespace-pre-wrap leading-relaxed text-xs sm:text-sm">
                   {activeTask.description || "No specific details provided for this task."}
                 </div>
               </div>
 
               {/* Status Update Control */}
-              <div className="p-3.5 bg-[#18191D] border border-[white/[0.07]] rounded-xl flex items-center justify-between gap-4">
+              <div className="p-3.5 bg-[#18191D] border border-white/[0.07] rounded-xl flex items-center justify-between gap-4">
                 <div>
                   <div className="text-xs font-medium text-[#F4F4F5]">Execution Status</div>
                   <div className="text-[11px] text-[#71717A]">
@@ -625,7 +625,7 @@ export default function TasksPage() {
                 <select
                   value={activeTask.status}
                   onChange={(e) => updateStatus(activeTask.id, e.target.value)}
-                  className="h-8 px-2.5 bg-[#111215] border border-[white/[0.07]] rounded-lg text-xs text-[#F4F4F5] focus:outline-hidden focus:border-white/20 cursor-pointer"
+                  className="h-8 px-2.5 bg-[#111215] border border-white/[0.07] rounded-lg text-xs text-[#F4F4F5] focus:outline-hidden focus:border-white/20 cursor-pointer"
                 >
                   <option value="TODO">To Do</option>
                   <option value="IN_PROGRESS">In Progress</option>
@@ -636,7 +636,7 @@ export default function TasksPage() {
 
               {/* Metadata row */}
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl">
+                <div className="p-3 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl">
                   <div className="text-[#71717A] mb-1">Due Date</div>
                   <div className="font-medium text-[#F4F4F5]">
                     {activeTask.dueDate
@@ -644,7 +644,7 @@ export default function TasksPage() {
                       : "No deadline specified"}
                   </div>
                 </div>
-                <div className="p-3 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl">
+                <div className="p-3 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl">
                   <div className="text-[#71717A] mb-1">Created</div>
                   <div className="font-medium text-[#F4F4F5]">
                     {new Date(activeTask.createdAt).toLocaleDateString()}
@@ -661,14 +661,14 @@ export default function TasksPage() {
 
                 <div className="space-y-2.5">
                   {!activeTask.comments || activeTask.comments.length === 0 ? (
-                    <div className="p-4 text-center text-xs text-[#71717A] bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl">
+                    <div className="p-4 text-center text-xs text-[#71717A] bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl">
                       No comments logged yet. Use the input below to record task updates or ask questions.
                     </div>
                   ) : (
                     (activeTask?.comments || []).map((c) => (
                       <div
                         key={c.id}
-                        className="p-3 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl space-y-1"
+                        className="p-3 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl space-y-1"
                       >
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="font-semibold text-[#34D399]">
@@ -697,7 +697,7 @@ export default function TasksPage() {
                       placeholder="Add an update or leave a comment on this task..."
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
-                      className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-xl p-3 text-xs text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0 resize-none pr-12"
+                      className="w-full bg-[#18191D] border border-white/[0.07] rounded-xl p-3 text-xs text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0 resize-none pr-12"
                     />
                     <button
                       type="submit"
@@ -717,7 +717,7 @@ export default function TasksPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[white/[0.07]] bg-[#0E0F12] flex justify-end">
+            <div className="p-4 border-t border-white/[0.07] bg-[#0E0F12] flex justify-end">
               <EpButton
                 variant="secondary"
                 size="sm"

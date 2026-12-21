@@ -1,42 +1,25 @@
 import type { Metadata } from "next";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import PublicBlogIndexClient, { PublicArticleSummary } from "@/components/blog/PublicBlogIndexClient";
 import { BLOG_POSTS } from "@/data/blog-posts";
 import { getBackendBaseUrl } from "@/lib/api-url";
+import { resolvePublicAuthorProfile } from "@/lib/company";
+import { createPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Blog & Engineering Insights | Axivon Technologies",
+export const metadata: Metadata = createPageMetadata({
+  title: "Blog & Engineering Insights",
   description:
-    "Expert technical articles, cloud infrastructure evaluations, system designs, AI automation blueprints, and developer guides from Axivon Technologies.",
+    "Technical articles, cloud infrastructure evaluations, system designs, AI automation blueprints, and developer guides from Axivon Technologies.",
+  path: "/blog",
   keywords: [
     "Axivon Technology Blog",
-    "Software Engineering Gujarat",
+    "Software Engineering India",
     "Cloud Architecture Guide",
     "DevOps Best Practices",
     "AI Business Automation",
     "Custom Software Development",
   ],
-  alternates: {
-    canonical: "https://axivontech.in/blog",
-  },
-  openGraph: {
-    title: "Blog & Engineering Insights | Axivon Technologies",
-    description:
-      "Expert technology guides, AI automation blueprints, custom software insights, and production cloud guides from Axivon Technologies.",
-    url: "https://axivontech.in/blog",
-    siteName: "Axivon Technologies",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Blog & Engineering Insights | Axivon Technologies",
-    description:
-      "Expert technology guides, AI automation blueprints, and production architecture insights from Axivon Technologies.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+});
 
 export default async function BlogPage() {
   let posts: PublicArticleSummary[] = [];
@@ -60,7 +43,7 @@ export default async function BlogPage() {
           readingTimeMin: p.readingTimeMin || 4,
           publishedAt: p.publishedAt || p.createdAt,
           coverImage: p.coverImage || null,
-          authorName: p.author?.name || "Axivon Engineering",
+          authorName: resolvePublicAuthorProfile(p.author?.name, p.category).name,
           views: p.views || 0,
         }));
       }
@@ -80,13 +63,19 @@ export default async function BlogPage() {
       readingTimeMin: parseInt(bp.readingTime) || 5,
       publishedAt: bp.publishedDate,
       coverImage: bp.featuredImage,
-      authorName: bp.author.name,
+      authorName: resolvePublicAuthorProfile(bp.author.name, bp.category).name,
       views: 0,
     }));
   }
 
   return (
     <div className="min-h-screen bg-[#09090B] text-white">
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: "Blog", url: "/blog" },
+        ]}
+      />
       <PublicBlogIndexClient initialPosts={posts} />
     </div>
   );

@@ -270,7 +270,7 @@ function EmployeeCalendar() {
       case "ANNOUNCEMENT":
         return "bg-[#34D399]/10 text-[#34D399] border border-[#34D399]/25";
       default:
-        return "bg-[#18191D] text-[#71717A] border border-[white/[0.07]]";
+        return "bg-[#18191D] text-[#71717A] border border-white/[0.07]";
     }
   };
 
@@ -287,7 +287,7 @@ function EmployeeCalendar() {
         subtitle="Organization-wide weekly offs, Indian public holidays, festival observances, and personal sprint deadlines."
         icon={CalendarCheck}
         action={
-          <div className="flex items-center gap-1.5 p-1 bg-[#111215] border border-[white/[0.07]] rounded-xl text-xs">
+          <div className="flex items-center gap-1.5 p-1 bg-[#111215] border border-white/[0.07] rounded-xl text-xs">
             {(["MONTH", "WEEK", "DAY", "AGENDA"] as CalendarView[]).map((v) => (
               <button
                 key={v}
@@ -306,7 +306,7 @@ function EmployeeCalendar() {
       />
 
       {/* Navigation & Filter Bar */}
-      <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-3">
+      <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Month / Period Controls */}
           <div className="flex items-center gap-2">
@@ -322,14 +322,14 @@ function EmployeeCalendar() {
             <div className="flex items-center gap-1">
               <button
                 onClick={handlePrev}
-                className="p-1.5 rounded-lg border border-[white/[0.07]] bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] hover:bg-[white/[0.07]] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg border border-white/[0.07] bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] hover:bg-white/[0.07] transition-colors cursor-pointer"
                 aria-label="Previous"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={handleNext}
-                className="p-1.5 rounded-lg border border-[white/[0.07]] bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] hover:bg-[white/[0.07]] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg border border-white/[0.07] bg-[#18191D] text-[#71717A] hover:text-[#F4F4F5] hover:bg-white/[0.07] transition-colors cursor-pointer"
                 aria-label="Next"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -364,7 +364,7 @@ function EmployeeCalendar() {
             <select
               value={selectedFilter}
               onChange={(e) => setSelectedFilter(e.target.value)}
-              className="h-8 px-2.5 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs text-[#A1A1AA] focus:outline-hidden focus:border-white/20 cursor-pointer"
+              className="h-8 px-2.5 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs text-[#A1A1AA] focus:outline-hidden focus:border-white/20 cursor-pointer"
             >
               <option value="ALL">All Events & Deadlines</option>
               <option value="COMPANY_HOLIDAY">Company Holidays (Offices Closed)</option>
@@ -388,7 +388,7 @@ function EmployeeCalendar() {
         </div>
 
         {/* Legend strip */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[white/[0.07]] text-[11px] text-[#71717A]">
+        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-white/[0.07] text-[11px] text-[#71717A]">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#71717A]" />
             <strong className="text-[#F4F4F5]">Weekly Off:</strong> Sundays & Saturdays
@@ -417,7 +417,7 @@ function EmployeeCalendar() {
         {/* Calendar View Area (2 cols on desktop) */}
         <div className="lg:col-span-2 space-y-4">
           {loading ? (
-            <div className="p-5 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
+            <div className="p-5 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
               <div className="grid grid-cols-7 gap-2 pb-2">
                 {Array.from({ length: 7 }).map((_, i) => (
                   <div key={i} className="h-4 bg-[#18191D] rounded-md animate-pulse" />
@@ -425,7 +425,7 @@ function EmployeeCalendar() {
               </div>
               <div className="grid grid-cols-7 gap-2">
                 {Array.from({ length: 35 }).map((_, i) => (
-                  <div key={i} className="h-20 bg-[#0E0F12] rounded-xl border border-[white/[0.07]] animate-pulse" />
+                  <div key={i} className="h-20 bg-[#0E0F12] rounded-xl border border-white/[0.07] animate-pulse" />
                 ))}
               </div>
             </div>
@@ -433,9 +433,9 @@ function EmployeeCalendar() {
             <>
               {/* VIEW A: MONTH VIEW */}
               {activeView === "MONTH" && (
-                <div className="p-3 sm:p-5 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
+                <div className="p-3 sm:p-5 bg-[#111215] border border-white/[0.07] rounded-xl space-y-2">
                   {/* Weekday Column Headers (Sun to Sat) */}
-                  <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[#71717A] pb-2 border-b border-[white/[0.07]]">
+                  <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[#71717A] pb-2 border-b border-white/[0.07]">
                     <span className="text-[#F87171] font-semibold">Sun</span>
                     <span>Mon</span>
                     <span>Tue</span>
@@ -466,7 +466,7 @@ function EmployeeCalendar() {
                               : isToday
                               ? "bg-[#0E0F12] border-[#34D399]/50"
                               : cell.isCurrentMonth
-                              ? "bg-[#0E0F12]/60 border-[white/[0.07]] hover:border-[white/[0.14]]"
+                              ? "bg-[#0E0F12]/60 border-white/[0.07] hover:border-white/[0.14]"
                               : "bg-[#0E0F12]/20 border-transparent opacity-30 hover:opacity-60"
                           }`}
                         >
@@ -490,7 +490,7 @@ function EmployeeCalendar() {
 
                             {isWeeklyOff && (
                               <span
-                                className="text-[9px] font-medium text-[#71717A] bg-[#18191D] border border-[white/[0.07]] px-1 py-0.2 rounded"
+                                className="text-[9px] font-medium text-[#71717A] bg-[#18191D] border border-white/[0.07] px-1 py-0.2 rounded"
                                 title={weeklyOffInfo.reason}
                               >
                                 Off
@@ -527,7 +527,7 @@ function EmployeeCalendar() {
 
               {/* VIEW B: WEEK VIEW */}
               {activeView === "WEEK" && (
-                <div className="p-4 sm:p-5 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
+                <div className="p-4 sm:p-5 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-7 gap-2">
                     {weekDays.map((day) => {
                       const dayEvents = filteredEvents.filter((e) => e.date === day.dateString);
@@ -544,10 +544,10 @@ function EmployeeCalendar() {
                               ? "bg-[#18191D] border-[#34D399] ring-1 ring-[#34D399]/30"
                               : isToday
                               ? "bg-[#0E0F12] border-[#34D399]/40"
-                              : "bg-[#0E0F12]/60 border-[white/[0.07]] hover:border-[white/[0.14]]"
+                              : "bg-[#0E0F12]/60 border-white/[0.07] hover:border-white/[0.14]"
                           }`}
                         >
-                          <div className="border-b border-[white/[0.07]] pb-1.5 flex items-center justify-between">
+                          <div className="border-b border-white/[0.07] pb-1.5 flex items-center justify-between">
                             <div>
                               <div className="text-[11px] font-semibold text-[#71717A]">
                                 {day.date.toLocaleDateString(undefined, { weekday: "short" })}
@@ -557,7 +557,7 @@ function EmployeeCalendar() {
                               </div>
                             </div>
                             {weeklyOffInfo.isOff && (
-                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#18191D] text-[#71717A] border border-[white/[0.07]]">
+                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#18191D] text-[#71717A] border border-white/[0.07]">
                                 Off
                               </span>
                             )}
@@ -590,8 +590,8 @@ function EmployeeCalendar() {
 
               {/* VIEW C: DAY VIEW */}
               {activeView === "DAY" && (
-                <div className="p-5 sm:p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-5">
-                  <div className="flex items-center justify-between pb-3 border-b border-[white/[0.07]]">
+                <div className="p-5 sm:p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-5">
+                  <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
                     <div>
                       <h3 className="text-lg font-semibold text-[#F4F4F5]">
                         {selectedDate.toLocaleDateString(undefined, {
@@ -609,7 +609,7 @@ function EmployeeCalendar() {
                     </div>
 
                     {selectedDayWeeklyOff.isOff && (
-                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#18191D] border border-[white/[0.07]] text-[#71717A]">
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#18191D] border border-white/[0.07] text-[#71717A]">
                         {selectedDayWeeklyOff.reason}
                       </span>
                     )}
@@ -622,7 +622,7 @@ function EmployeeCalendar() {
                   ) : (
                     <div className="space-y-3">
                       {selectedDayWeeklyOff.isOff && (
-                        <div className="p-4 rounded-xl bg-[#0E0F12]/60 border border-[white/[0.07]] flex items-center gap-3">
+                        <div className="p-4 rounded-xl bg-[#0E0F12]/60 border border-white/[0.07] flex items-center gap-3">
                           <Sun className="w-5 h-5 text-[#D97706]" />
                           <div>
                             <div className="font-semibold text-sm text-[#F4F4F5]">
@@ -638,7 +638,7 @@ function EmployeeCalendar() {
                       {selectedDateEvents.map((ev) => (
                         <div
                           key={ev.id}
-                          className="p-4 rounded-xl bg-[#0E0F12]/60 border border-[white/[0.07]] space-y-1"
+                          className="p-4 rounded-xl bg-[#0E0F12]/60 border border-white/[0.07] space-y-1"
                         >
                           <div className="flex items-center justify-between">
                             <span
@@ -665,8 +665,8 @@ function EmployeeCalendar() {
 
               {/* VIEW D: AGENDA VIEW */}
               {activeView === "AGENDA" && (
-                <div className="p-5 sm:p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
-                  <div className="pb-3 border-b border-[white/[0.07]]">
+                <div className="p-5 sm:p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
+                  <div className="pb-3 border-b border-white/[0.07]">
                     <h3 className="text-base font-semibold text-[#F4F4F5]">
                       Upcoming Calendar Agenda ({currentYear})
                     </h3>
@@ -695,10 +695,10 @@ function EmployeeCalendar() {
                                 setSelectedDate(dateObj);
                                 setActiveView("DAY");
                               }}
-                              className="p-3.5 rounded-xl border border-[white/[0.07]] bg-[#0E0F12]/60 hover:border-[white/[0.14]] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
+                              className="p-3.5 rounded-xl border border-white/[0.07] bg-[#0E0F12]/60 hover:border-white/[0.14] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
                             >
                               <div className="flex items-start gap-3">
-                                <div className="w-12 h-12 rounded-xl bg-[#111215] border border-[white/[0.07]] flex flex-col items-center justify-center shrink-0">
+                                <div className="w-12 h-12 rounded-xl bg-[#111215] border border-white/[0.07] flex flex-col items-center justify-center shrink-0">
                                   <span className="text-[10px] text-[#71717A] font-semibold uppercase">
                                     {dateObj.toLocaleDateString(undefined, { month: "short" })}
                                   </span>
@@ -743,9 +743,9 @@ function EmployeeCalendar() {
 
         {/* Selected Day Agenda Side Drawer (1 col) */}
         <div className="space-y-4">
-          <div className="p-5 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
-            <div className="flex items-center gap-3 pb-3 border-b border-[white/[0.07]]">
-              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399]">
+          <div className="p-5 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
+            <div className="flex items-center gap-3 pb-3 border-b border-white/[0.07]">
+              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399]">
                 <CalendarIcon className="w-4 h-4" />
               </div>
               <div>
@@ -762,7 +762,7 @@ function EmployeeCalendar() {
 
             {/* Weekly Off Notice for Selected Day */}
             {selectedDayWeeklyOff.isOff && (
-              <div className="p-3 bg-[#18191D] border border-[white/[0.07]] rounded-xl flex items-center gap-2.5 text-xs text-[#71717A]">
+              <div className="p-3 bg-[#18191D] border border-white/[0.07] rounded-xl flex items-center gap-2.5 text-xs text-[#71717A]">
                 <Sun className="w-4 h-4 text-[#D97706] shrink-0" />
                 <span>
                   <strong className="text-[#F4F4F5]">{selectedDayWeeklyOff.reason}</strong> (Company
@@ -782,7 +782,7 @@ function EmployeeCalendar() {
                 {selectedDateEvents.map((e) => (
                   <div
                     key={e.id}
-                    className="p-3 rounded-xl border border-[white/[0.07]] bg-[#0E0F12]/60 space-y-1"
+                    className="p-3 rounded-xl border border-white/[0.07] bg-[#0E0F12]/60 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
@@ -819,7 +819,7 @@ function EmployeeCalendar() {
           </div>
 
           {/* Upcoming Holidays & Long Weekends Card */}
-          <div className="p-5 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-3">
+          <div className="p-5 bg-[#111215] border border-white/[0.07] rounded-xl space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#71717A] flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#D97706]" />
               <span>Upcoming Holidays & Festivals</span>
@@ -832,7 +832,7 @@ function EmployeeCalendar() {
                 {summary?.upcomingHolidays?.slice(0, 4).map((h: any) => (
                   <div
                     key={h.id}
-                    className="p-2.5 rounded-lg bg-[#0E0F12]/60 border border-[white/[0.07]] flex items-center justify-between text-xs"
+                    className="p-2.5 rounded-lg bg-[#0E0F12]/60 border border-white/[0.07] flex items-center justify-between text-xs"
                   >
                     <div>
                       <div className="font-medium text-[#F4F4F5]">{h.name}</div>

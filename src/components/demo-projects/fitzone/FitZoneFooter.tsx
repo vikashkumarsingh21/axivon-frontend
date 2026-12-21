@@ -35,7 +35,7 @@ export default function FitZoneFooter() {
             <div className="space-y-2 text-xs text-[#B5BBC2] pt-2">
               <div className="flex items-center gap-2.5">
                 <MapPin className="h-4 w-4 text-[#FF7138] shrink-0" />
-                <span>480 Olympic Way, Performance District</span>
+                <span>FitZone demo training centre</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-[#FF7138] shrink-0" />

@@ -280,9 +280,7 @@ export default function ApplicationDetailPage() {
               <button onClick={() => setActionModal("MORE_INFO")} className="bg-[#111] border border-white/10 text-white px-4 py-2 rounded-sm text-sm hover:bg-white/5">Request Info</button>
               <button onClick={() => setActionModal("ON_HOLD")} className="bg-yellow-500/10 border border-yellow-500/30 text-yellow-500 px-4 py-2 rounded-sm text-sm hover:bg-yellow-500/20">Hold</button>
               <button onClick={() => setActionModal("REJECT")} className="bg-red-500/10 border border-red-500/30 text-red-500 px-4 py-2 rounded-sm text-sm hover:bg-red-500/20">Reject</button>
-              {!app.loginCreated && !app.hasUsableLogin && (
-                <button onClick={() => setIsCreateLoginOpen(true)} className="bg-[#F4F4F5] hover:bg-white text-[#09090B] font-medium transition-colors font-semibold px-4 py-2 rounded-sm text-sm transition-colors flex items-center gap-1.5 shadow-sm"><UserPlus className="w-4 h-4" /> Approve & Create Login</button>
-              )}
+              <button onClick={() => setActionModal("APPROVE")} className="bg-white text-black px-4 py-2 rounded-sm">Approve application</button>
             </>
           )}
           {app.status === "APPROVED" && !app.loginCreated && !app.hasUsableLogin && (

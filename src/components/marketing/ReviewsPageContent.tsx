@@ -7,6 +7,7 @@ import { SectionHeader } from '@/components/ui';
 import { Badge } from '@/components/ui';
 import ReviewForm from '@/components/marketing/ReviewForm';
 import { fetchCachedJson } from '@/lib/public-api-cache';
+import { filterApprovedReviews } from '@/lib/reviews/moderation';
 
 interface Review {
   id: string;
@@ -18,6 +19,7 @@ interface Review {
   service?: string | null;
   photoUrl?: string | null;
   isFeatured: boolean;
+  status?: string;
   createdAt: string;
 }
 
@@ -50,11 +52,13 @@ export default function ReviewsPageContent() {
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState('All');
   const [page, setPage] = useState(1);
 
   const fetchReviews = async (pageNum: number, filter: string, append: boolean = false) => {
     try {
+      setFetchError(null);
       if (append) {
         setLoadingMore(true);
       } else {
@@ -75,7 +79,8 @@ export default function ReviewsPageContent() {
       });
       
       if (data.success || data.reviews) {
-        const reviewList = Array.isArray(data.reviews) ? data.reviews : [];
+        const rawList: Review[] = Array.isArray(data.reviews) ? data.reviews : [];
+        const reviewList = filterApprovedReviews(rawList);
         if (append) {
           setReviews(prev => [...prev, ...reviewList]);
         } else {
@@ -83,9 +88,12 @@ export default function ReviewsPageContent() {
         }
         if (data.stats) setStats(data.stats);
         if (data.pagination) setPagination(data.pagination);
+      } else {
+        setFetchError('Unable to load client reviews right now. Please try again.');
       }
     } catch (error) {
       console.error('Error fetching reviews:', error);
+      setFetchError('Unable to connect to the reviews service. Please try again.');
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -121,13 +129,14 @@ export default function ReviewsPageContent() {
   };
 
   return (
-    <main className="min-h-screen bg-[#0f0f0f] pt-24 pb-14 sm:pt-32 sm:pb-20 lg:pb-28">
+    <div className="min-h-screen bg-[#0f0f0f] pt-24 pb-14 sm:pt-32 sm:pb-20 lg:pb-28">
       {/* Hero Section */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <SectionHeader
           overline="Client Testimonials"
           heading="What Our Clients Say"
-          body="Read genuine reviews from businesses and individuals who have partnered with us to achieve their digital goals."
+          headingAs="h1"
+          body="Read verified feedback from businesses and teams who have worked with Axivon Technologies. Newly submitted reviews remain pending under moderation until verified."
         />
 
         {/* Aggregate Stats */}
@@ -184,8 +193,37 @@ export default function ReviewsPageContent() {
         </div>
 
         {loading ? (
-          <div className="flex h-64 items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-[#e8a064]" />
+          <div
+            role="status"
+            aria-busy="true"
+            aria-label="Loading client reviews"
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            <span className="sr-only">Loading client reviews</span>
+            {[0, 1, 2].map((slot) => (
+              <div
+                key={slot}
+                className="h-56 animate-pulse rounded-2xl border border-[#1E2530] bg-[#141414] p-6"
+              />
+            ))}
+          </div>
+        ) : fetchError && reviews.length === 0 ? (
+          <div
+            role="alert"
+            className="flex flex-col items-center justify-center rounded-2xl border border-[#2e2620] bg-[#141414] px-6 py-16 text-center"
+          >
+            <MessageSquare className="mb-3 h-10 w-10 text-[#e8a064]" aria-hidden />
+            <h3 className="mb-2 text-lg font-heading font-semibold text-[#F3F5F7]">
+              Could Not Load Reviews
+            </h3>
+            <p className="mb-5 max-w-md text-sm text-[#A7B0BC]">{fetchError}</p>
+            <button
+              type="button"
+              onClick={() => fetchReviews(1, activeFilter, false)}
+              className="rounded-full bg-[#e8a064] px-5 py-2.5 text-xs font-semibold text-[#0f0f0f] transition-colors hover:bg-[#d4915c]"
+            >
+              Retry
+            </button>
           </div>
         ) : reviews.length > 0 ? (
           <>
@@ -219,6 +257,10 @@ export default function ReviewsPageContent() {
                         <img
                           src={review.photoUrl}
                           alt={review.reviewerName}
+                          width={40}
+                          height={40}
+                          loading="lazy"
+                          decoding="async"
                           className="h-10 w-10 rounded-full object-cover border border-[#1E2530]"
                           onError={(e) => {
                             (e.currentTarget as HTMLImageElement).style.display = "none";
@@ -254,8 +296,8 @@ export default function ReviewsPageContent() {
                 >
                   {loadingMore ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Loading...
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                      Updating
                     </>
                   ) : (
                     <>
@@ -292,6 +334,6 @@ export default function ReviewsPageContent() {
           <ReviewForm />
         </div>
       </section>
-    </main>
+    </div>
   );
 }

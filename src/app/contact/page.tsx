@@ -32,7 +32,7 @@ export default async function ContactPage() {
   const faqs = await getPublishedFaqs("ALL", "CONTACT");
 
   return (
-    <main className="bg-[#0f0f0f]">
+    <div className="bg-[#0f0f0f]">
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "https://axivontech.in" },
@@ -62,6 +62,6 @@ export default async function ContactPage() {
       
       {/* Section 08 */}
       <ContactCTA />
-    </main>
+    </div>
   );
 }

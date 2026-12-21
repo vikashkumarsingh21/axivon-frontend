@@ -61,7 +61,7 @@ export default function HowWeWork() {
                 <span className="absolute -top-10 left-1/2 -translate-x-1/2 text-[120px] font-bold text-white/5 select-none z-0">
                   {stepNumber}
                 </span>
-                <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#1a1a1a] border border-studio-line mb-6 shadow-xl">
+                <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#1a1a1a] border border-studio-line mb-6">
                   <Icon className="h-7 w-7 text-studio-accent" aria-hidden />
                 </div>
                 <h3 className="relative z-10 text-xl font-semibold text-white mb-3">{step.title}</h3>

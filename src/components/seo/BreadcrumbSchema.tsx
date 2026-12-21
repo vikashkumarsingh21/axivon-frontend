@@ -1,4 +1,6 @@
 import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
+import { buildCanonicalUrl } from "@/lib/seo/canonical";
+
 interface BreadcrumbItem {
   name: string;
   url: string;
@@ -18,7 +20,7 @@ export default function BreadcrumbSchema({
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.url,
+      item: buildCanonicalUrl(item.url),
     })),
   };
 

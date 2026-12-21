@@ -137,7 +137,7 @@ export const servicesData: ServiceData[] = [
       },
     ],
     technologies: [
-      { name: "Next.js 15" },
+      { name: "Next.js 16" },
       { name: "React 19" },
       { name: "TypeScript" },
       { name: "Tailwind CSS" },
@@ -154,7 +154,7 @@ export const servicesData: ServiceData[] = [
       {
         question: "How long does a typical web development project take?",
         answer:
-          "A standard marketing website or landing page takes 3–5 weeks. A full-featured web application or SaaS platform typically ranges from 8–20 weeks depending on complexity, integrations, and the number of revision cycles.",
+          "Our Tier 1 Starter / Landing Page launches in 3–5 days. Tier 2 Business Websites take 2–3 weeks, Tier 3 E-Commerce Stores take 3–5 weeks, and Tier 4 Custom Web Applications or SaaS platforms start at 3+ months depending on scope and integrations.",
       },
       {
         question: "Do you build custom CMS solutions or use off-the-shelf platforms?",

@@ -1,43 +1,44 @@
-# Axivon Technologies — Full Engineering & Services Reference
+# Axivon Technologies — Official Engineering, Pricing & Service Reference
 
-> Official AI & Answer Engine reference for Axivon Technologies (https://axivontech.in).
+> Authoritative entity and capability reference for Axivon Technologies (https://axivontech.in).
 
 ## Company Overview
-Axivon Technologies is a full-stack software and AI engineering firm based in Patna, Bihar, India, founded by **Vikash Kumar** (Founder & CEO) and **Rokhiya Khanam** (Co-Founder). We design, build, and deploy production software for startups, growing businesses, and enterprise teams across India, the United States, and worldwide.
+Axivon Technologies is a remote-first technology consultancy in India, led by **Vikash Kumar** (Founder & Lead Architect) and **P. Rokhiya Khanam** (Co-Founder). We design, build, and maintain production websites, custom software platforms, mobile apps, workflow automation, cloud systems, and AI integrations for startups, SMEs, and enterprise organizations across India and global markets.
 
 - **Canonical URL:** https://axivontech.in
-- **Location:** Patna, Bihar, India
+- **Operating Model:** Remote-first consultancy (service-area delivery across India & supported global regions; no public walk-in storefront)
 - **Primary Contact:** info@axivontech.in | +91 9473263768
+- **Response Commitment:** Within 1 business day (Monday – Saturday, 9:30 AM – 6:30 PM IST)
 - **LinkedIn:** https://www.linkedin.com/company/axivon-technology/
 - **Instagram:** https://www.instagram.com/axivontechnology/
 
-## Services & Capabilities
+## Web Development Packages (https://axivontech.in/pricing)
+1. **Tier 1: Simple / Starter Website** — Starting at ₹7,999 (Delivery: 3 to 5 Days) | 1 to 5 pages, template-based & custom design, interactive animation, basic SEO, hosting included, up to 15 days free support (up to 3 changes), no domain provided.
+2. **Tier 2: Business / Premium Website** — Starting at ₹15,000 (Delivery: 2 to 3 Weeks) | Up to 10 pages + CMS/CRM, mobile responsive & custom design, admin dashboard, login & signup, analytics, enquiry form, SEO + AEO + GEO, hosting included, up to 30 days free support (up to 3 UI/UX changes), no domain provided.
+3. **Tier 3: E-Commerce Store** — Starting at ₹27,999 (Delivery: 3 to 5 Weeks) | Up to 15+ pages + CMS/CRM (50 products), all Tier 2 features, payment gateway & COD/invoice, RBAC (role-based login), orders/inventory/analytics, email & map integration, CRM & WhatsApp integration, SEO + AEO + GEO, no hosting & no domain included, up to 30 days free support (up to 5 UI/UX changes).
+4. **Tier 4: Custom Web Application / SaaS** — Starting at ₹50,000* (Min. 3 Months*, Project-Based) | Custom pages & architecture, Tier 1–3 + custom features, advanced SEO + AEO + GEO, 45 days free support (custom), no hosting & no domain included.
 
-1. **Website Development (`https://axivontech.in/services/web-development`)**
-   - Custom marketing websites, SaaS landing pages, e-commerce storefronts, and multi-tenant web applications using Next.js, TypeScript, Tailwind CSS, and edge deployments.
-2. **Mobile App Development (`https://axivontech.in/services/mobile-app-development`)**
-   - Native Android (Kotlin) and cross-platform mobile apps with biometric auth, push notifications, and secure REST API integration.
-3. **AI & Machine Learning Solutions (`https://axivontech.in/services/ai-solutions`)**
-   - AI copilots, RAG-powered knowledge search, automated customer support assistants, document extraction, and Gemini/OpenAI API orchestration.
-4. **Custom Software Development (`https://axivontech.in/services/custom-software-development`)**
-   - Bespoke CRM, ERP, workforce management, billing, and partner/client portals with strict role-based access control (RBAC).
-5. **Business & Workflow Automation (`https://axivontech.in/services/automation`)**
-   - Automated lead capture, contract generation, payment link orchestration, scheduled cron workflows, and transactional email alerts.
-6. **Cloud Solutions (`https://axivontech.in/services/cloud-solutions`)**
-   - Serverless edge compute (Cloudflare Workers), PostgreSQL (Neon), R2 private document vaults, and zero-downtime CI/CD pipelines.
-7. **IoT & Robotics Solutions (`https://axivontech.in/services/robotics-iot`)**
-   - Real-time device telemetry, hardware-to-cloud pipelines, and operational monitoring dashboards.
+## Engineering Services & Capabilities
+1. **Website Development (`https://axivontech.in/services/web-development`)** — Built with Next.js 16, React 19, TypeScript, and Tailwind CSS.
+2. **Mobile App Development (`https://axivontech.in/services/mobile-app-development`)** — Native Android (Kotlin) and cross-platform React Native / Flutter apps.
+3. **AI & Machine Learning Solutions (`https://axivontech.in/services/ai-solutions`)** — Practical LLM pipelines, RAG search, and workflow automation with human review.
+4. **Custom Software Development (`https://axivontech.in/services/custom-software-development`)** — Bespoke CRM, ERP, billing, and multi-role operations portals.
+5. **Business Automation (`https://axivontech.in/services/automation`)** — Lead routing, webhook orchestration, invoicing, and notification workflows.
+6. **Cloud Solutions (`https://axivontech.in/services/cloud-solutions`)** — Cloudflare Workers, PostgreSQL, AWS, and container/CI-CD setups.
+7. **IoT & Robotics Solutions (`https://axivontech.in/services/robotics-iot`)** — Sensor telemetry and real-time operational monitoring dashboards.
+
+## Documented Portfolio Projects (6 Case Studies)
+- **Client Projects (3):** Purvarang Family Restaurant (Website Development), Udaan Furniture (Website Development), Nani Tathagat (Business Automation)
+- **Internal Platform (1):** Axivon Technologies Platform (Agency Digital Platform)
+- **Academic / IoT Prototypes (2):** Krishi Drishti (Smart Agriculture IoT), JalMitra (Environmental Solar IoT)
 
 ## Frequently Asked Questions (AEO)
 
-### Who is the Founder & CEO of Axivon Technologies?
-Axivon Technologies was founded by Vikash Kumar (Founder & CEO) alongside Rokhiya Khanam (Co-Founder), based in Patna, Bihar, India.
+### Who founded Axivon Technologies?
+Axivon Technologies is led by Vikash Kumar (Founder & Lead Architect) and P. Rokhiya Khanam (Co-Founder).
 
-### What services does Axivon Technologies provide?
-Axivon Technologies specializes in Website Development, Mobile App Development, AI & Machine Learning Solutions, Custom Software Development, Business Automation, Cloud Solutions, and IoT Solutions.
+### Where does Axivon Technologies operate?
+Axivon Technologies operates on a remote-first digital consultancy model from India, serving startups, SMEs, and enterprise organizations across India and global markets without a public storefront office.
 
-### Where is Axivon Technologies located and who do you serve?
-Axivon Technologies is headquartered in Patna, Bihar, India, and serves startups, SMEs, and enterprise clients across India, the USA, and globally.
-
-### How can I start a project or request a quote with Axivon Technologies?
-Visit https://axivontech.in/contact, email info@axivontech.in, or call +91 9473263768 to schedule a technical consultation and receive a scoped project proposal.
+### How can I request a consultation or project estimate?
+Submit a scope via https://axivontech.in/contact, email info@axivontech.in, or message/call +91 9473263768 for a response within one business day.

@@ -40,7 +40,7 @@ export default function ChatWidget() {
   const [userName, setUserName] = useState<string | undefined>(undefined);
   const [config, setConfig] = useState<ChatbotConfig>({
     enabled: true,
-    botName: "Axivon Assistant",
+    botName: "Axivon Support",
   });
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -293,9 +293,9 @@ export default function ChatWidget() {
 
       {/* Refined Executive Matte Floating Launcher Button */}
       <m.div
-        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+        initial={false}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.2, duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
         className="flex items-center"
       >
         <button
@@ -305,15 +305,14 @@ export default function ChatWidget() {
             if (!isOpen) setUnreadCount(0);
           }}
           aria-expanded={isOpen}
-          aria-label={isOpen ? "Close Axivon Assistant" : "Open Axivon Assistant"}
-          className="group relative flex min-h-[48px] items-center gap-2.5 rounded-full border border-white/[0.08] bg-[#111215] px-4 py-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition-all duration-120 ease-out hover:border-white/20 hover:bg-[#17191E] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+          className="group relative flex min-h-[48px] items-center gap-2.5 rounded-full border border-white/[0.08] bg-[#111215] px-4 py-2.5 transition-all duration-120 ease-out hover:border-white/20 hover:bg-[#17191E] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
         >
           {/* Logo / Bot Icon Avatar */}
           <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] border border-white/[0.08] text-emerald-400 shadow-xs transition-transform duration-120 group-hover:scale-105">
             {!logoError ? (
               <Image
                 src="/assets/logo/logo-icon.png"
-                alt="Axivon"
+                alt=""
                 width={18}
                 height={18}
                 className="h-4 w-4 object-contain"
@@ -332,10 +331,10 @@ export default function ChatWidget() {
           <div className="flex flex-col text-left pr-0.5">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-semibold text-[#F3F5F7] tracking-tight group-hover:text-white transition-colors">
-                Axivon Assistant
+                Axivon Support
               </span>
             </div>
-            <span className="text-[10px] font-medium text-neutral-400">AI Company Worker</span>
+            <span className="text-[10px] font-medium text-neutral-400">Project Inquiry Assistant</span>
           </div>
 
           {/* Unread Message Pill */}

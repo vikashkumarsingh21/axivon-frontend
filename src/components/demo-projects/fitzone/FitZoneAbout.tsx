@@ -123,7 +123,7 @@ export default function FitZoneAbout() {
                 </div>
 
                 <div className="pt-2 flex items-center justify-between text-xs text-[#858D96]">
-                  <span>480 Olympic Way &bull; Open 24/7</span>
+                  <span>FitZone demo training centre &bull; Open 24/7</span>
                   <span className="font-bold text-[#F6F4F0]">Elevate Your Standard</span>
                 </div>
               </div>

@@ -9,7 +9,7 @@ export const metadata: Metadata = createPageMetadata({
   title: "Careers & Applicant Privacy Notice",
   description:
     "Privacy notice for job applicants regarding resume collection, technical assessment notes, candidate evaluation, and data retention by Axivon Technologies.",
-  path: "/careers/privacy",
+  path: "/careers-privacy",
   keywords: ["Careers Privacy", "Applicant Data", "Job Applications"],
 });
 

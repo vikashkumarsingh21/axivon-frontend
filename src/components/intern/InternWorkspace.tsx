@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Lock } from "lucide-react";
 import {
+  InternApiError,
   internApi,
   dayLabel,
   statusLabel,
   type Assignment,
   type DocumentsData,
   type InternMetrics,
+  type InternOnboardingFeeStatus,
   type InternProfile,
   type LaunchpadProject,
   type LeaderboardEntry,
@@ -25,6 +28,9 @@ import {
   LeaderboardSection,
   OnlinePresenceSection,
 } from "./InternCommunitySections";
+import { RequiredProfileOnboardingCard } from "@/components/onboarding/RequiredProfileOnboardingCard";
+import { InternSettlementCard } from "./InternSettlementCard";
+import { InternFeeLockModal } from "./InternFeeLockModal";
 import styles from "./workspace.module.css";
 
 type Summary = {
@@ -59,7 +65,8 @@ const NAV_ITEMS: Array<[string, string]> = [
   ["badges", "Badges"],
   ["launchpad", "Launchpad"],
   ["gold", "Gold / Referrals"],
-  ["certificate", "Certificate"],
+  ["certificate", "Certificates"],
+  ["offer-letter", "Offer Letter"],
   ["attendance", "Attendance"],
   ["work-reports", "Work reports"],
   ["profile", "Profile"],
@@ -107,67 +114,116 @@ export function InternWorkspace({
   }>();
   const [referrals, setReferrals] = useState<ReferralData>();
   const [documents, setDocuments] = useState<DocumentsData>();
+  const [feeProfile, setFeeProfile] = useState<InternProfile>();
   const [offset, setOffset] = useState(0);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);
+  const [profileLocked, setProfileLocked] = useState(false);
+  const [feeLocked, setFeeLocked] = useState(false);
+  const [feeModalOpen, setFeeModalOpen] = useState(false);
+  const [lockedTargetLabel, setLockedTargetLabel] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
   const [filter, setFilter] = useState("ALL");
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const requestVersion = useRef(0);
   const refresh = useCallback(async () => {
-    const [
-      result,
-      attendance,
-      history,
-      selected,
-      presenceData,
-      leaderboardData,
-      portfolioData,
-      launchpadData,
-      referralData,
-      documentsData,
-    ] = await Promise.all([
-      internApi<Summary>("intern/dashboard"),
-      section === "attendance"
-        ? internApi<Shift[]>("intern/attendance?offset=" + offset)
-        : undefined,
-      section === "work-reports"
-        ? internApi<Report[]>("intern/work-reports?offset=" + offset)
-        : undefined,
-      taskId
-        ? internApi<Assignment>("intern/tasks/" + encodeURIComponent(taskId))
-        : undefined,
-      section === "online-presence"
-        ? internApi<OnlinePresenceResponse>("intern/online-presence")
-        : undefined,
-      section === "leaderboard"
-        ? internApi<typeof leaderboard>("intern/leaderboard")
-        : undefined,
-      section === "portfolio"
-        ? internApi<PortfolioData>("intern/portfolio")
-        : undefined,
-      section === "launchpad"
-        ? internApi<typeof launchpad>("intern/launchpad")
-        : undefined,
-      section === "gold"
-        ? internApi<ReferralData>("intern/referrals")
-        : undefined,
-      section === "certificate"
-        ? internApi<DocumentsData>("intern/documents")
-        : undefined,
-    ]);
-    setSummary(result);
-    setDetail(selected);
-    if (attendance) setShifts(attendance);
-    if (history) setReports(history);
-    if (presenceData) setPresence(presenceData);
-    if (leaderboardData) setLeaderboard(leaderboardData);
-    if (portfolioData) setPortfolio(portfolioData);
-    if (launchpadData) setLaunchpad(launchpadData);
-    if (referralData) setReferrals(referralData);
-    if (documentsData) setDocuments(documentsData);
-    setFailed(false);
+    const version = ++requestVersion.current;
+    try {
+      const [
+        result,
+        attendance,
+        history,
+        selected,
+        presenceData,
+        leaderboardData,
+        portfolioData,
+        launchpadData,
+        referralData,
+        documentsData,
+      ] = await Promise.all([
+        internApi<Summary>("intern/dashboard"),
+        section === "attendance"
+          ? internApi<Shift[]>("intern/attendance?offset=" + offset)
+          : undefined,
+        section === "work-reports"
+          ? internApi<Report[]>("intern/work-reports?offset=" + offset)
+          : undefined,
+        taskId
+          ? internApi<Assignment>("intern/tasks/" + encodeURIComponent(taskId))
+          : undefined,
+        section === "online-presence"
+          ? internApi<OnlinePresenceResponse>("intern/online-presence")
+          : undefined,
+        section === "leaderboard"
+          ? internApi<typeof leaderboard>("intern/leaderboard")
+          : undefined,
+        section === "portfolio"
+          ? internApi<PortfolioData>("intern/portfolio")
+          : undefined,
+        section === "launchpad"
+          ? internApi<typeof launchpad>("intern/launchpad")
+          : undefined,
+        section === "gold"
+          ? internApi<ReferralData>("intern/referrals")
+          : undefined,
+        section === "certificate" || section === "offer-letter"
+          ? internApi<DocumentsData>("intern/documents")
+          : undefined,
+      ]);
+      if (version !== requestVersion.current) return;
+      setSummary(result);
+      setFeeModalOpen(false);
+      setDetail(selected);
+      if (attendance) setShifts(attendance);
+      if (history) setReports(history);
+      if (presenceData) setPresence(presenceData);
+      if (leaderboardData) setLeaderboard(leaderboardData);
+      if (portfolioData) setPortfolio(portfolioData);
+      if (launchpadData) setLaunchpad(launchpadData);
+      if (referralData) setReferrals(referralData);
+      if (documentsData) setDocuments(documentsData);
+      setProfileLocked(false);
+      setFeeLocked(false);
+      setFeeProfile(undefined);
+      setFailed(false);
+    } catch (err) {
+      if (version !== requestVersion.current) return;
+      const msg = err instanceof Error ? err.message : "";
+      const errCode = err instanceof InternApiError ? err.code : undefined;
+      if (
+        errCode === "PASSWORD_CHANGE_REQUIRED" ||
+        (err instanceof InternApiError && err.onboardingState === "S0_PROVISIONED")
+      ) {
+        window.location.assign("/auth/change-password");
+        return;
+      }
+      if (errCode === "PROFILE_INCOMPLETE" || /onboarding profile/i.test(msg)) {
+        setSummary(undefined);
+        setFeeProfile(undefined);
+        setFeeModalOpen(false);
+        setProfileLocked(true);
+        setFeeLocked(false);
+        setFailed(false);
+        return;
+      }
+      if (
+        errCode === "FEE_PAYMENT_REQUIRED" ||
+        (err instanceof InternApiError && err.onboardingState === "S2_FEE_LOCKED") ||
+        /onboarding system fee|fee payment required/i.test(msg)
+      ) {
+        setSummary(undefined);
+        setFeeLocked(true);
+        setProfileLocked(false);
+        const lockedProfile = await internApi<InternProfile>("intern/profile");
+        if (version !== requestVersion.current) return;
+        setFeeProfile(lockedProfile);
+        setFailed(false);
+        return;
+      }
+      throw err;
+    }
   }, [section, offset, taskId]);
 
   useEffect(() => {
@@ -175,7 +231,34 @@ export function InternWorkspace({
       setFailed(true);
       setNotice(e.message);
     });
+    return () => { requestVersion.current++; };
   }, [refresh]);
+
+  // Webhooks settle on the API. Visible locked tabs recheck that authoritative state.
+  useEffect(() => {
+    if (!feeLocked) return;
+    let active = true;
+    let checking = false;
+    const check = async () => {
+      if (!active || checking || document.visibilityState !== "visible") return;
+      checking = true;
+      try {
+        const state = await internApi<InternOnboardingFeeStatus>("intern/onboarding-fee/status");
+        if (active && state.onboardingState === "S3_ACTIVE_UNLOCKED") await refresh();
+      } catch { /* Keep the lock and retry on the next foreground check. */ }
+      finally { checking = false; }
+    };
+    const timer = window.setInterval(check, 15000);
+    void check();
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [feeLocked, refresh]);
 
   async function act(
     path: string,
@@ -207,7 +290,7 @@ export function InternWorkspace({
     }
   }
 
-  const profile = summary?.profile;
+  const profile = summary?.profile || feeProfile;
   const tasks = summary?.tasks || [];
   const metrics = summary?.metrics;
   const readonly = closed || profile?.user.status === "COMPLETED";
@@ -269,15 +352,32 @@ export function InternWorkspace({
           <strong className={styles.brandTitle}>Axivon Technologies</strong>
           <p className={styles.brandSub}>Intern Hub</p>
           <nav aria-label="Intern navigation">
-            {NAV_ITEMS.map(([key, label]) => (
-              <Link
-                key={key}
-                aria-current={section === key ? "page" : undefined}
-                href={"/intern/" + key}
-              >
-                <span>{label}</span>
-              </Link>
-            ))}
+            {NAV_ITEMS.map(([key, label]) => {
+              const isLockedNav = (profileLocked || feeLocked) && key !== "profile";
+              return (
+                <Link
+                  key={key}
+                  aria-current={section === key ? "page" : undefined}
+                  className={isLockedNav ? styles.navItemLink : undefined}
+                  href={profileLocked && isLockedNav ? "/intern/profile" : "/intern/" + key}
+                  onClick={(e) => {
+                    if (feeLocked && isLockedNav) {
+                      e.preventDefault();
+                      setLockedTargetLabel(label);
+                      setFeeModalOpen(true);
+                    }
+                  }}
+                >
+                  <span>{label}</span>
+                  {isLockedNav && (
+                    <span className={styles.navLockTag}>
+                      <Lock size={11} aria-hidden="true" />
+                      {profileLocked ? "Profile required" : "Locked"}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
@@ -285,7 +385,7 @@ export function InternWorkspace({
           <div className={styles.sidebarCard}>
             <span className={styles.sidebarCardTitle}>Track Summary</span>
             <strong>{profile.track}</strong>
-            <progress value={completionPct} max={100} />
+            <progress aria-label="Track completion" value={completionPct} max={100} />
             <div className={styles.sidebarMetaRow}>
               <span>{completionPct}% done</span>
               <span>{daysRemaining}d left</span>
@@ -342,7 +442,7 @@ export function InternWorkspace({
         </header>
 
         <article>
-          <h1>
+          <h1 id="intern-workspace-title" tabIndex={-1}>
             {taskId ? "Task details" : PAGE_TITLES[section] || "Intern Portal"}
           </h1>
 
@@ -354,6 +454,10 @@ export function InternWorkspace({
                 read-only mode.
               </p>
             </div>
+          )}
+
+          {summary?.profile && !feeLocked && !profileLocked && (section === "dashboard" || section === "profile") && (
+            <InternSettlementCard key={summary.profile.userId} />
           )}
 
           {notice && (
@@ -371,11 +475,102 @@ export function InternWorkspace({
             </button>
           )}
 
-          {!summary && !failed && <p>Loading your workspace…</p>}
+          {!profile && !failed && !profileLocked && <p>Loading your workspace…</p>}
+
+          {profileLocked && (
+            <div style={{ display: "grid", gap: "16px" }}>
+              <RequiredProfileOnboardingCard
+                roleHint="INTERN"
+                onCompleted={() => {
+                  setProfileLocked(false);
+                  void refresh().catch(() => {});
+                }}
+              />
+            </div>
+          )}
 
           {profile && (
             <>
-              {section === "dashboard" && (
+              {feeLocked && section !== "profile" && (
+                <>
+                  <div className={styles.lockStage}>
+                    <div className={styles.lockStageBody}>
+                      <span className={`${styles.badgePill} ${styles.badgePillAccent}`}>
+                        Locked · Onboarding Fee Required (₹499)
+                      </span>
+                      <strong>
+                        {PAGE_TITLES[section] || "Workspace"} is locked pending
+                        onboarding verification
+                      </strong>
+                      <p>
+                        ₹499 is a small maintenance &amp; onboarding system fee so
+                        genuinely interested students complete onboarding and start work.
+                        Complete payment to unlock your tasks, dashboard, certificates,
+                        and date-stamped Offer Letter.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.accentBtn}
+                      onClick={() => {
+                        setLockedTargetLabel(PAGE_TITLES[section] || "Workspace");
+                        setFeeModalOpen(true);
+                      }}
+                    >
+                      Pay ₹499 &amp; Unlock
+                    </button>
+                  </div>
+
+                  <div className={styles.lockedSurfaceWrap}>
+                    <div className={styles.lockedContentBlur} aria-hidden="true">
+                      <section>
+                        <h2>{PAGE_TITLES[section] || "Intern Workspace"}</h2>
+                        <p>
+                          Complete your ₹499 onboarding system fee verification to view{" "}
+                          {(PAGE_TITLES[section] || "workspace").toLowerCase()}, download your
+                          official Offer Letter PDF, and access track milestones.
+                        </p>
+                      </section>
+                      <div className={styles.statsGrid}>
+                        <div className={styles.statCard}>
+                          <small>Dashboard</small>
+                          <div className={styles.statValue}>Locked</div>
+                        </div>
+                        <div className={styles.statCard}>
+                          <small>Tasks</small>
+                          <div className={styles.statValue}>Locked</div>
+                        </div>
+                        <div className={styles.statCard}>
+                          <small>Certificates</small>
+                          <div className={styles.statValue}>Locked</div>
+                        </div>
+                        <div className={styles.statCard}>
+                          <small>Offer Letter</small>
+                          <div className={styles.statValue}>Locked</div>
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.lockedOverlayCenter}
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        setLockedTargetLabel(PAGE_TITLES[section] || "Workspace");
+                        setFeeModalOpen(true);
+                      }}
+                    >
+                      <span className={styles.lockedOverlayPill}>
+                        <Lock size={14} aria-hidden="true" />
+                        Locked · Click to pay ₹499 &amp; unlock
+                      </span>
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {!feeLocked && (
+                <>
+                  {section === "dashboard" && (
                 <>
                   <section>
                     <small>
@@ -500,7 +695,7 @@ export function InternWorkspace({
                   <small>
                     {done} of {tasks.length} verified ({completionPct}%)
                   </small>
-                  <progress value={completionPct} max={100} />
+                  <progress aria-label="Track completion" value={completionPct} max={100} />
                   <div className={styles.tabs}>
                     {[
                       ["ALL", "All"],
@@ -805,7 +1000,7 @@ export function InternWorkspace({
                 />
               )}
 
-              {section === "certificate" && (
+              {(section === "certificate" || section === "offer-letter") && (
                 <CertificateDocumentsSection data={documents} />
               )}
 
@@ -942,9 +1137,44 @@ export function InternWorkspace({
                   )}
                 </div>
               )}
+                </>
+              )}
 
               {section === "profile" && (
                 <>
+                  {feeLocked ? (
+                    <div className={styles.lockStage} style={{ marginBottom: "16px" }}>
+                      <div className={styles.lockStageBody}>
+                        <span className={`${styles.badgePill} ${styles.badgePillAccent}`}>
+                          Action Required · Onboarding Fee Pending (₹499)
+                        </span>
+                        <strong>Profile unlocked · Workspace locked until fee settlement</strong>
+                        <p>
+                          ₹499 is a small maintenance &amp; onboarding system fee so genuinely
+                          interested students complete onboarding and start work. Pay once to
+                          unlock tasks, certificates, and your date-stamped Offer Letter.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className={styles.accentBtn}
+                        onClick={() => {
+                          setLockedTargetLabel("Intern Workspace");
+                          setFeeModalOpen(true);
+                        }}
+                      >
+                        Pay ₹499 &amp; Unlock
+                      </button>
+                    </div>
+                  ) : null}
+
+                  <RequiredProfileOnboardingCard
+                    roleHint="INTERN"
+                    unlockRedirectOnComplete={false}
+                    onCompleted={() => {
+                      void refresh().catch(() => {});
+                    }}
+                  />
                   <section>
                     <div className={styles.row}>
                       <div>
@@ -1048,6 +1278,15 @@ export function InternWorkspace({
           )}
         </article>
       </div>
+
+      <InternFeeLockModal
+        open={feeModalOpen}
+        lockedSectionLabel={lockedTargetLabel}
+        onClose={() => setFeeModalOpen(false)}
+        onUnlocked={async () => {
+          await refresh();
+        }}
+      />
     </div>
   );
 }

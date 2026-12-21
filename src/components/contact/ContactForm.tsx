@@ -23,12 +23,12 @@ import {
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import Link from "next/link";
-import { trackLeadSubmission, trackWhatsAppClick } from "@/lib/analytics";
+import { trackFormStart, trackLeadSubmission, trackPhoneClick, trackWhatsAppClick } from "@/lib/analytics";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
 import { CONTACT_CONFIG, getWhatsAppUrl, getPhoneTelLink, getEmailMailtoLink } from "@/config/contact";
 import { parseApiResponse, getErrorMessage } from "@/lib/errors/client";
 import { toast } from "@/lib/notifications/toast";
-import { getClientApiUrl } from "@/lib/public-api-cache";
+import { captureFirstTouchAttribution, mergeLeadAttribution, readFirstTouchAttribution } from "@/lib/attribution/utm";
 
 interface FormData {
   service: string;
@@ -105,6 +105,38 @@ const INDUSTRY_OPTIONS = [
 const TIMELINE_OPTIONS = ["Immediate (ASAP)", "1-2 Months", "3-6 Months", "Flexible / Exploratory"];
 const BUDGET_OPTIONS = ["Under ₹25,000", "₹25,000 - ₹50,000", "₹50,000 - ₹1,50,000", "₹1,50,000 - ₹5,00,000", "₹5,00,000+"];
 
+const PACKAGE_LABEL_MAP: Record<string, { label: string; brief: string; budget: string; timeline?: string }> = {
+  starter: {
+    label: "Tier 1: Simple / Starter Website (Starting at ₹7,999)",
+    brief: "Interested in Tier 1: Simple / Starter Website (1–5 pages, responsive design, basic SEO, hosting included, 3–5 day delivery).",
+    budget: "Under ₹25,000",
+    timeline: "Immediate (ASAP)",
+  },
+  business: {
+    label: "Tier 2: Business / Premium Website (Starting at ₹15,000)",
+    brief: "Interested in Tier 2: Business / Premium Website (up to 10 pages + CMS/CRM, admin dashboard, analytics, SEO + AEO + GEO, 2–3 weeks).",
+    budget: "Under ₹25,000",
+    timeline: "1-2 Months",
+  },
+  ecommerce: {
+    label: "Tier 3: E-Commerce Store (Starting at ₹27,999)",
+    brief: "Interested in Tier 3: E-Commerce Store (15+ pages, 50 products CMS/CRM, payment gateway & COD/invoice, RBAC login, 3–5 weeks).",
+    budget: "₹25,000 - ₹50,000",
+    timeline: "1-2 Months",
+  },
+  growth: {
+    label: "Tier 3: E-Commerce Store (Starting at ₹27,999)",
+    brief: "Interested in Tier 3: E-Commerce Store (15+ pages, 50 products CMS/CRM, payment gateway & COD/invoice, RBAC login, 3–5 weeks).",
+    budget: "₹25,000 - ₹50,000",
+    timeline: "1-2 Months",
+  },
+  custom: {
+    label: "Tier 4: Custom Web Application / SaaS (Starting at ₹50,000*)",
+    brief: "Interested in Tier 4: Custom Web Application / SaaS (custom architecture, advanced SEO + AEO + GEO, 45 days support, min. 3 months project scope).",
+    budget: "₹50,000 - ₹1,50,000",
+    timeline: "3-6 Months",
+  },
+};
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+]?[\d\s().-]{7,20}$/;
 
@@ -124,14 +156,31 @@ export default function ContactForm() {
   const [assignedLeadCode, setAssignedLeadCode] = useState<string | null>(null);
   const [contextSource, setContextSource] = useState<{ label: string; type: "demo" | "service" | "industry" } | null>(null);
 
-  // Mandatory Form Protection States
+  // Mandatory Form Protection & Consent States
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [websiteTrap, setWebsiteTrap] = useState("");
+  const [formStarted, setFormStarted] = useState(false);
+
+  const notifyFormStart = () => {
+    if (!formStarted) {
+      setFormStarted(true);
+      trackFormStart({ form_id: "contact_page_form", service_id: formData.service });
+    }
+  };
+
+  useEffect(() => {
+    captureFirstTouchAttribution();
+  }, []);
 
   useEffect(() => {
     const demoParam = searchParams.get("demo") || searchParams.get("project");
     const serviceParam = searchParams.get("service");
     const industryParam = searchParams.get("industry");
+    const packageParam = searchParams.get("package")?.toLowerCase() || "";
+    const messageParam = searchParams.get("message");
+    const pkgSpec = packageParam ? PACKAGE_LABEL_MAP[packageParam] : undefined;
 
     let mappedService = "";
     if (serviceParam) {
@@ -145,7 +194,17 @@ export default function ContactForm() {
         demoProject: demoParam,
         service: prev.service || mappedService || "Web Development",
         industry: prev.industry || industryParam || "",
-        message: prev.message || `We are interested in building a solution similar to your ${demoParam} demo project.`,
+        message: prev.message || messageParam || `We are interested in building a solution similar to your ${demoParam} demo project.`,
+      }));
+    } else if (pkgSpec) {
+      setContextSource({ label: pkgSpec.label, type: "service" });
+      setFormData((prev) => ({
+        ...prev,
+        service: mappedService || "Web Development",
+        industry: prev.industry || industryParam || "",
+        budget: prev.budget || pkgSpec.budget,
+        timeline: prev.timeline || pkgSpec.timeline || "",
+        message: prev.message || messageParam || pkgSpec.brief,
       }));
     } else if (serviceParam) {
       setContextSource({ label: `Service: ${mappedService}`, type: "service" });
@@ -153,12 +212,19 @@ export default function ContactForm() {
         ...prev,
         service: mappedService,
         industry: prev.industry || industryParam || "",
+        message: prev.message || messageParam || "",
       }));
     } else if (industryParam) {
       setContextSource({ label: `Industry: ${industryParam}`, type: "industry" });
       setFormData((prev) => ({
         ...prev,
         industry: industryParam,
+        message: prev.message || messageParam || "",
+      }));
+    } else if (messageParam) {
+      setFormData((prev) => ({
+        ...prev,
+        message: prev.message || messageParam,
       }));
     }
   }, [searchParams]);
@@ -166,6 +232,7 @@ export default function ContactForm() {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
+    notifyFormStart();
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -245,37 +312,43 @@ export default function ContactForm() {
 
     setStatus("loading");
     try {
-      const payload = {
-        name: formData.fullName.trim(),
-        fullName: formData.fullName.trim(),
-        email: formData.email.trim().toLowerCase(),
-        phone: formData.phone.trim(),
-        company: formData.company.trim() || undefined,
-        companyName: formData.company.trim() || undefined,
-        website: formData.website.trim() || undefined,
-        service: formData.service,
-        serviceInterest: formData.service,
-        industry: formData.industry || undefined,
-        budget: formData.budget || undefined,
-        timeline: formData.timeline || undefined,
-        message: formData.message.trim(),
-        demoProject: formData.demoProject || undefined,
-        source: formData.demoProject ? "DEMO_SHOWCASE" : (contextSource?.type === "service" ? "SERVICE_PAGE" : "WEBSITE_CONTACT"),
-        sourcePage: typeof window !== "undefined" ? window.location.pathname + window.location.search : "/contact",
-        landingPage: typeof window !== "undefined" ? window.location.href : "/contact",
-        referrer: typeof document !== "undefined" ? document.referrer : undefined,
+      const firstTouch = readFirstTouchAttribution();
+      const mergedAttribution = mergeLeadAttribution(firstTouch, {
         utm_source: searchParams.get("utm_source") || undefined,
         utm_medium: searchParams.get("utm_medium") || undefined,
         utm_campaign: searchParams.get("utm_campaign") || undefined,
-        referralCode: searchParams.get("ref") || searchParams.get("referralCode") || undefined,
-        privacyPolicyAcknowledged: true,
-        policyVersion: "1.0.0",
-      };
+        landingPage: typeof window !== "undefined" ? window.location.pathname : "/contact",
+        referrer: typeof document !== "undefined" ? document.referrer : undefined,
+      });
 
-      const response = await fetch(getClientApiUrl("/api/v1/public/leads"), {
+      const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          name: formData.fullName.trim(),
+          email: formData.email.trim().toLowerCase(),
+          phone: formData.phone.trim() || undefined,
+          companyName: formData.company.trim() || undefined,
+          website: formData.website.trim() || undefined,
+          serviceInterest: formData.service,
+          industry: formData.industry || undefined,
+          budgetRange: formData.budget || undefined,
+          timeline: formData.timeline || undefined,
+          message: formData.message.trim() || undefined,
+          demoProject: formData.demoProject || undefined,
+          referralCode: searchParams.get("ref") || searchParams.get("referralCode") || undefined,
+          source: formData.demoProject
+            ? "DEMO_SHOWCASE"
+            : contextSource?.type === "service"
+              ? "SERVICE_PAGE"
+              : "WEBSITE_CONTACT",
+          formId: "contact_page_form",
+          campaign: mergedAttribution.utm_campaign || mergedAttribution.campaign_key || undefined,
+          privacyAcknowledged: policyAcknowledged,
+          marketingOptIn,
+          websiteTrap,
+          attribution: mergedAttribution,
+        }),
       });
 
       const parsed = await parseApiResponse(response);
@@ -284,21 +357,34 @@ export default function ContactForm() {
         setStatus("error");
         const msg = parsed.errorMessage || "Submission failed. Please check your inputs.";
         setErrorMsg(msg);
+        if (parsed.fieldErrors && Object.keys(parsed.fieldErrors).length > 0) {
+          setFieldErrors((prev) => ({
+            ...prev,
+            fullName: parsed.fieldErrors.name || prev.fullName,
+            email: parsed.fieldErrors.email || prev.email,
+            phone: parsed.fieldErrors.phone || prev.phone,
+            message: parsed.fieldErrors.message || prev.message,
+          }));
+        }
         toast.error(msg);
         return;
       }
 
-      const responseData = parsed.data || parsed.raw;
-      setAssignedLeadCode(responseData.leadCode || null);
+      const responseData = parsed.data || parsed.raw || {};
+      const resolvedRef = responseData.reference || responseData.leadCode || null;
+      setAssignedLeadCode(resolvedRef);
       setStatus("success");
       toast.success("Inquiry submitted successfully! Our solutions team will contact you shortly.");
 
       // Track confirmed conversion event without PII
       trackLeadSubmission({
-        leadCode: responseData.leadCode,
+        leadCode: resolvedRef,
         service: formData.service,
         timeline: formData.timeline,
         budget: formData.budget,
+        campaignId: mergedAttribution.utm_campaign || mergedAttribution.campaign_key,
+        formId: "contact_page_form",
+        marketingOptIn,
       });
     } catch (err: unknown) {
       setStatus("error");
@@ -345,6 +431,7 @@ export default function ContactForm() {
                     </div>
                     <a
                       href={getPhoneTelLink()}
+                      onClick={() => trackPhoneClick("contact_page_block", formData.service)}
                       className="mt-1 text-sm font-semibold text-[#F3F5F7] hover:text-[#e8a064] transition-colors block font-mono"
                     >
                       {CONTACT_CONFIG.phoneDisplay}
@@ -473,10 +560,10 @@ export default function ContactForm() {
             </div>
 
             {/* Quick Demo Re-route Hint */}
-            <div className="mt-12 p-4 rounded-xl border border-white/5 bg-[#141414]/60 text-xs text-[#7E8997]">
-              <span className="font-semibold text-[#A7B0BC] block mb-1">Looking for Inspiration?</span>
+            <div className="mt-12 p-4 rounded-xl border border-white/5 bg-[#141414]/60 text-xs text-[#A7B0BC]">
+              <span className="font-semibold text-[#D4D4D8] block mb-1">Looking for Inspiration?</span>
               Explore our{" "}
-              <Link href="/demo-projects" className="text-[#e8a064] hover:underline font-medium">
+              <Link href="/demo-projects" className="text-[#e8a064] underline underline-offset-2 hover:text-[#f0b07a] font-medium">
                 interactive live demo portfolio
               </Link>{" "}
               featuring healthcare, real estate, e-commerce, athletic, and SaaS architectures.
@@ -526,7 +613,7 @@ export default function ContactForm() {
                             ? "border-[#e8a064] text-[#e8a064]"
                             : currentStep > s.step
                             ? "border-emerald-500/50 text-emerald-400"
-                            : "border-transparent text-gray-500 hover:text-gray-400"
+                            : "border-transparent text-gray-400 hover:text-gray-200"
                         }`}
                       >
                         {s.label}
@@ -885,38 +972,38 @@ export default function ContactForm() {
                           <div className="rounded-xl border border-white/10 bg-[#0e0e0e] p-5 space-y-4 text-xs">
                             <div className="grid grid-cols-2 gap-4 pb-3 border-b border-white/5">
                               <div>
-                                <span className="text-gray-500 block">Service</span>
+                                <span className="text-gray-400 block">Service</span>
                                 <span className="font-semibold text-white">{formData.service}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Industry</span>
+                                <span className="text-gray-400 block">Industry</span>
                                 <span className="text-gray-300">{formData.industry || "Not specified"}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Budget Range</span>
+                                <span className="text-gray-400 block">Budget Range</span>
                                 <span className="text-gray-300">{formData.budget || "Flexible"}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Timeline</span>
+                                <span className="text-gray-400 block">Timeline</span>
                                 <span className="text-gray-300">{formData.timeline || "Flexible"}</span>
                               </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4 pb-3 border-b border-white/5">
                               <div>
-                                <span className="text-gray-500 block">Contact Name</span>
+                                <span className="text-gray-400 block">Contact Name</span>
                                 <span className="text-white font-medium">{formData.fullName}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Work Email</span>
+                                <span className="text-gray-400 block">Work Email</span>
                                 <span className="text-white">{formData.email}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Phone</span>
+                                <span className="text-gray-400 block">Phone</span>
                                 <span className="text-white">{formData.phone}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Company / Website</span>
+                                <span className="text-gray-400 block">Company / Website</span>
                                 <span className="text-gray-300">
                                   {formData.company || "Independent"}
                                   {formData.website ? ` (${formData.website})` : ""}
@@ -931,7 +1018,7 @@ export default function ContactForm() {
                             )}
 
                             <div>
-                              <span className="text-gray-500 block mb-1">Project Brief</span>
+                              <span className="text-gray-400 block mb-1">Project Brief</span>
                               <p className="text-gray-300 italic whitespace-pre-wrap leading-relaxed">
                                 &ldquo;{formData.message}&rdquo;
                               </p>
@@ -951,6 +1038,8 @@ export default function ContactForm() {
                         <input
                           type="text"
                           name="website_trap"
+                          value={websiteTrap}
+                          onChange={(e) => setWebsiteTrap(e.target.value)}
                           tabIndex={-1}
                           autoComplete="off"
                           className="hidden"
@@ -959,10 +1048,11 @@ export default function ContactForm() {
                         />
 
                         {/* Privacy Policy Acknowledgement */}
-                        <div className="pt-2">
+                        <div className="pt-2 space-y-3">
                           <RequiredPolicyAcknowledgement
                             checked={policyAcknowledged}
                             onChange={(val) => {
+                              notifyFormStart();
                               setPolicyAcknowledged(val);
                               setPolicyError(null);
                             }}
@@ -970,6 +1060,22 @@ export default function ContactForm() {
                             showVersionBadge={true}
                             policyVersion="1.0.0"
                           />
+
+                          <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#A7B0BC]">
+                            <input
+                              type="checkbox"
+                              name="marketingOptIn"
+                              checked={marketingOptIn}
+                              onChange={(e) => {
+                                notifyFormStart();
+                                setMarketingOptIn(e.target.checked);
+                              }}
+                              className="mt-0.5 h-4 w-4 rounded border-[#333] bg-[#141414] accent-[#e8a064]"
+                            />
+                            <span>
+                              Optional: I would like to receive product engineering insights, updates, and seasonal offers from Axivon Technologies.
+                            </span>
+                          </label>
                         </div>
 
                         {/* DPDP Act 2023 Statutory Disclosure */}

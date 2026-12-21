@@ -55,7 +55,9 @@ export const ROLE_HIERARCHY: readonly string[] = [
   "HR",
   "FINANCE",
   "LEAD_DEVELOPER",
+  "DEVELOPER",
   "EMPLOYEE",
+  "INTERN",
   "USER",
 ] as const;
 
@@ -74,6 +76,7 @@ export const ROLE_PRIORITY: Record<string, number> = {
   MANAGER: 65,
   LEAD_DEVELOPER: 60,
   EMPLOYEE: 50,
+  INTERN: 49,
   CLIENT: 45,
   BUSINESS_PARTNER: 40,
   BROKER: 40, // equal weight to canonical partner
@@ -148,4 +151,12 @@ export function resolveRoleDashboardUrl(userRole: string | null | undefined): st
     return "/client/dashboard";
   }
   return "/employee/dashboard";
+}
+
+export function resolveAccountRole(names: readonly string[]): string {
+  const roles = new Set(names.map(normalizeRole));
+  if (roles.has("INTERN") && [...roles].some(role => role !== "INTERN" && role !== "USER")) {
+    throw new Error("Conflicting intern role assignments.");
+  }
+  return ROLE_HIERARCHY.find(role => roles.has(role)) || "USER";
 }

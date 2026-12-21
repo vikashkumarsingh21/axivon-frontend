@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { createNoIndexMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Apply - AXIVON Business Partner Program",
-  description: "Apply to join the AXIVON Business Partner Program.",
-};
+export const metadata: Metadata = createNoIndexMetadata({
+  title: "Apply - Axivon Business Partner Program",
+  description: "Apply to join the Axivon Business Partner Program.",
+});
 
 import PartnerApplicationForm from "@/components/partner-application/PartnerApplicationForm";
 

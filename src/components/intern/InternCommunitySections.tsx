@@ -13,6 +13,7 @@ import {
   type OnlinePresenceResponse,
   type ReferralData,
 } from "@/lib/intern-api";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import styles from "./workspace.module.css";
 
 export function OnlinePresenceSection({
@@ -678,34 +679,62 @@ export function CertificateDocumentsSection({
         </div>
 
         <div className={styles.gridCards}>
-          <div className={styles.miniCard}>
-            <span className={styles.badgePill}>Ready</span>
-            <strong>Internship Offer Letter</strong>
-            <small>Ref: {data.offerLetter.referenceCode}</small>
-            <p>Issued {dayLabel(data.offerLetter.issuedAt)}</p>
-            {data.offerLetter.fileUrl && (
-              <a
-                href={data.offerLetter.fileUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={styles.linkBtn}
-              >
-                Open Official PDF
-              </a>
-            )}
-            <button
-              type="button"
-              className={styles.secondaryBtn}
-              onClick={() =>
-                downloadTextFile(
-                  `offer-letter-${data.offerLetter.referenceCode}.txt`,
-                  `AXIVON TECHNOLOGIES\nInternship Offer Letter (${data.offerLetter.referenceCode})\nName: ${data.profile.user.name}\nTrack: ${data.profile.track}\nDuration: ${dayLabel(data.profile.startsAt)} to ${dayLabel(data.profile.endsAt)}`,
-                )
-              }
-            >
-              Download Offer Letter
-            </button>
-          </div>
+          {(() => {
+            const paidStamp = data.offerLetter.paidAt || data.paidAt || null;
+            const officialOfferUrl = data.offerLetter.fileUrl
+              ? getClientApiUrl(data.offerLetter.fileUrl)
+              : getClientApiUrl("/api/v1/intern/offer-letter");
+            const downloadOfferUrl = `${officialOfferUrl}${
+              officialOfferUrl.includes("?") ? "&" : "?"
+            }download=1`;
+            return (
+              <div className={styles.miniCard}>
+                <span className={styles.badgePill}>
+                  {data.offerLetter.ready ? "Verified PDF" : "Ready"}
+                </span>
+                <strong>Internship Offer Letter</strong>
+                <small>Ref: {data.offerLetter.referenceCode}</small>
+                <p>
+                  {paidStamp
+                    ? `Stamped on payment date ${dayLabel(paidStamp)}`
+                    : `Issued ${dayLabel(data.offerLetter.issuedAt)}`}
+                </p>
+                {data.offerLetter.fileUrl && (
+                  <a
+                    href={officialOfferUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.linkBtn}
+                  >
+                    Open Official PDF
+                  </a>
+                )}
+                {data.offerLetter.fileUrl ? (
+                  <a
+                    href={downloadOfferUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.secondaryBtn}
+                  >
+                    Download Offer Letter PDF
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() =>
+                      downloadTextFile(
+                        `offer-letter-${data.offerLetter.referenceCode}.txt`,
+                        `AXIVON TECHNOLOGIES\nInternship Offer Letter (${data.offerLetter.referenceCode})\nName: ${data.profile.user.name}\nTrack: ${data.profile.track}\nDuration: ${dayLabel(data.profile.startsAt)} to ${dayLabel(data.profile.endsAt)}`,
+                      )
+                    }
+                  >
+                    Download Offer Letter
+                  </button>
+                )}
+              </div>
+            );
+          })()}
 
           <div className={styles.miniCard}>
             <span className={styles.badgePill}>
@@ -736,23 +765,38 @@ export function CertificateDocumentsSection({
                 ? "Ready"
                 : `${data.completionCertificate.completionPct}%`}
             </span>
-            <strong>Completion Certificate</strong>
+            <strong>Certificates &amp; Credentials</strong>
             <p>
               {data.completionCertificate.issuedCertificates.length
-                ? "Official certificate issued."
+                ? "Official verification documents stamped with your verified dates."
                 : `Unlocks on program completion (${data.completionCertificate.completionPct}% tasks verified).`}
             </p>
-            {data.completionCertificate.issuedCertificates.map((c) => (
-              <div key={c.id} className={styles.entry}>
-                <strong>{c.title}</strong>
-                <small>{c.certificateCode}</small>
-                {c.fileUrl && (
-                  <a href={c.fileUrl} target="_blank" rel="noreferrer">
-                    Open Certificate
-                  </a>
-                )}
-              </div>
-            ))}
+            {data.completionCertificate.issuedCertificates.map((c) => {
+              const certUrl = c.fileUrl ? getClientApiUrl(c.fileUrl) : null;
+              const downloadUrl = certUrl
+                ? `${certUrl}${certUrl.includes("?") ? "&" : "?"}download=1`
+                : null;
+              return (
+                <div key={c.id} className={styles.entry}>
+                  <strong>{c.title}</strong>
+                  <small>
+                    {c.certificateCode} · Stamped {dayLabel(c.issuedAt)}
+                  </small>
+                  {certUrl && (
+                    <div className={styles.inlineLinks}>
+                      <a href={certUrl} target="_blank" rel="noreferrer">
+                        Open Official PDF
+                      </a>
+                      {downloadUrl && (
+                        <a href={downloadUrl} target="_blank" rel="noreferrer">
+                          Download PDF
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <div className={styles.miniCard}>

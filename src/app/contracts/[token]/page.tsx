@@ -95,11 +95,11 @@ export default function ContractReviewSignPage({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  const fetchContract = async () => {
+  const fetchContract = async (options?: { silent?: boolean }) => {
     try {
-      setLoading(true);
+      if (!options?.silent) setLoading(true);
       setError(null);
-      const res = await fetch(`/api/contracts/${token}`);
+      const res = await fetch(`/api/contracts/${token}`, { cache: "no-store" });
       const json = await res.json();
 
       if (!res.ok || !json.success) {
@@ -108,19 +108,36 @@ export default function ContractReviewSignPage({
 
       setContract(json.data);
       if (json.data.client) {
-        setSignerName(json.data.client.fullName || "");
-        setSignerEmail(json.data.client.email || "");
+        setSignerName((prev) => prev || json.data.client.fullName || "");
+        setSignerEmail((prev) => prev || json.data.client.email || "");
       }
     } catch (err: any) {
-      setError(err.message || "Failed to load agreement.");
+      if (!options?.silent) {
+        setError(err.message || "Failed to load agreement.");
+      }
     } finally {
-      setLoading(false);
+      if (!options?.silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchContract();
+    void fetchContract();
   }, [token]);
+
+  // Keep paymentRequest status synchronized cleanly when returning from Razorpay/payment tab
+  useEffect(() => {
+    if (contract?.paymentRequest?.status !== "PENDING") return;
+    const onResume = () => {
+      if (document.visibilityState && document.visibilityState !== "visible") return;
+      void fetchContract({ silent: true });
+    };
+    window.addEventListener("focus", onResume);
+    document.addEventListener("visibilitychange", onResume);
+    return () => {
+      window.removeEventListener("focus", onResume);
+      document.removeEventListener("visibilitychange", onResume);
+    };
+  }, [contract?.paymentRequest?.status, token]);
 
   const handleOnlineSign = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -278,7 +295,7 @@ export default function ContractReviewSignPage({
 
         {/* Signed Status Banner if Already Signed */}
         {isSigned && (
-          <div className="bg-gradient-to-r from-emerald-950/40 to-[#141820] border border-emerald-500/30 rounded-2xl p-6 space-y-3">
+          <div className="bg-[#141820] border border-emerald-500/30 rounded-2xl p-6 space-y-3">
             <div className="flex items-center gap-2.5 text-emerald-400 font-semibold text-sm">
               <ShieldCheck className="w-5 h-5" />
               <span>Agreement Successfully Executed</span>

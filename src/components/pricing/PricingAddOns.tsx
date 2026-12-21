@@ -30,7 +30,7 @@ export default function PricingAddOns() {
             <div
               key={addon.id}
               style={{ transitionDelay: `${Math.min(idx * 40, 240)}ms` }}
-              className="reveal-on-scroll flex flex-col justify-between rounded-xl border border-[#222730] bg-[#141820]/60 p-5 transition-all hover:border-[#384252] hover:bg-[#141820]"
+              className="reveal-on-scroll flex flex-col justify-between rounded-xl border border-[#2a2825] bg-[#161513] p-5 transition-colors hover:border-[#3e3b35] hover:bg-[#191816]"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -64,7 +64,7 @@ export default function PricingAddOns() {
         </div>
 
         {/* Custom Feature Note */}
-        <div className="mt-10 rounded-2xl border border-dashed border-[#2a3340] bg-[#101319]/80 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-10 rounded-2xl border border-dashed border-[#34322e] bg-[#151412] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="max-w-xl text-center sm:text-left">
             <h4 className="font-heading text-sm font-bold text-[#F3F5F7]">
               Need a specialized API integration or 3rd-party system?

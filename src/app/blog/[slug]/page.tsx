@@ -17,6 +17,9 @@ import ArticleMarkdownRenderer from "@/components/blog/ArticleMarkdownRenderer";
 import { ReadingProgressBar, ScrollRevealBlock } from "@/components/blog/BlogScrollExperience";
 import { BLOG_POSTS } from "@/data/blog-posts";
 import { getBackendBaseUrl } from "@/lib/api-url";
+import { COMPANY, resolvePublicAuthorProfile, type EditorialAuthorProfile } from "@/lib/company";
+import { createPageMetadata, createNoIndexMetadata } from "@/lib/seo/metadata";
+import { buildCanonicalUrl } from "@/lib/seo/canonical";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -66,6 +69,7 @@ interface ArticleData {
   updatedAt?: string | null;
   views?: number;
   authorName: string;
+  authorProfile: EditorialAuthorProfile;
   featuredAffiliates?: AffiliateTool[];
 }
 
@@ -82,6 +86,7 @@ const getArticle = cache(async function getArticle(slug: string): Promise<Articl
     if (res && res.ok) {
       const data = await res.json();
       if (data.post) {
+        const authorProfile = resolvePublicAuthorProfile(data.post.author?.name, data.post.category);
         return {
           id: data.post.id,
           title: data.post.title,
@@ -102,7 +107,8 @@ const getArticle = cache(async function getArticle(slug: string): Promise<Articl
           publishedAt: data.post.publishedAt || data.post.createdAt,
           updatedAt: data.post.updatedAt || data.post.publishedAt || data.post.createdAt,
           views: data.post.views || 0,
-          authorName: data.post.author?.name || "Axivon Engineering",
+          authorName: authorProfile.name,
+          authorProfile,
           featuredAffiliates: data.post.featuredAffiliates || [],
         };
       }
@@ -128,6 +134,10 @@ const getArticle = cache(async function getArticle(slug: string): Promise<Articl
       .filter(Boolean)
       .join("\n\n");
 
+    const normalizedCategory =
+      staticPost.category === "Robotics & Embedded Systems" ? "Engineering" : staticPost.category;
+    const authorProfile = resolvePublicAuthorProfile(staticPost.author.name, staticPost.category);
+
     return {
       id: staticPost.slug,
       title: staticPost.title,
@@ -135,7 +145,7 @@ const getArticle = cache(async function getArticle(slug: string): Promise<Articl
       excerpt: staticPost.excerpt,
       content: markdownContent,
       coverImage: staticPost.featuredImage,
-      category: staticPost.category === "Robotics & Embedded Systems" ? "Engineering" : staticPost.category,
+      category: normalizedCategory,
       tags: staticPost.keywords || [],
       metaTitle: staticPost.metaTitle,
       metaDescription: staticPost.metaDescription,
@@ -143,7 +153,8 @@ const getArticle = cache(async function getArticle(slug: string): Promise<Articl
       publishedAt: staticPost.publishedDate,
       updatedAt: staticPost.updatedDate || staticPost.publishedDate,
       views: 120,
-      authorName: staticPost.author.name,
+      authorName: authorProfile.name,
+      authorProfile,
       featuredAffiliates: [],
     };
   }
@@ -177,48 +188,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const article = await getArticle(slug);
 
   if (!article) {
-    return {
-      title: "Article Not Found | Axivon Technologies",
-      robots: {
-        index: false,
-        follow: false,
-      },
-    };
+    return createNoIndexMetadata({
+      title: "Article Not Found",
+      description: "The requested engineering article could not be found.",
+    });
   }
 
   const isDraft = article.status === "DRAFT";
 
-  const title = article.metaTitle || `${article.title} | Axivon Technologies`;
-  const description = article.metaDescription || article.excerpt;
-  const canonicalUrl = `https://axivontech.in/blog/${article.slug}`;
-
-  return {
-    title,
-    description,
+  return createPageMetadata({
+    title: article.metaTitle || article.title,
+    description: article.metaDescription || article.excerpt,
+    path: `/blog/${article.slug}`,
     keywords: article.tags,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      siteName: "Axivon Technologies",
-      type: "article",
-      publishedTime: article.publishedAt || undefined,
-      modifiedTime: article.updatedAt || article.publishedAt || undefined,
-      images: article.coverImage ? [{ url: article.coverImage }] : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: article.coverImage ? [article.coverImage] : undefined,
-    },
-    robots: isDraft
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
-  };
+    noindex: isDraft,
+    type: "article",
+    publishedTime: article.publishedAt || undefined,
+    modifiedTime: article.updatedAt || article.publishedAt || undefined,
+    authors: [article.authorProfile.name],
+    image: article.coverImage,
+    imageAlt: article.title,
+  });
 }
 
 export default async function PublicArticlePage({ params }: PageProps) {
@@ -242,32 +232,44 @@ export default async function PublicArticlePage({ params }: PageProps) {
     }
   };
 
+  const canonicalArticleUrl = buildCanonicalUrl(`/blog/${article.slug}`);
+
   // Structured Data Schema (JSON-LD)
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: article.title,
     description: article.excerpt,
-    image: article.coverImage ? [article.coverImage] : ["https://axivontech.in/assets/logo/logo-full.png"],
+    image: article.coverImage
+      ? [new URL(article.coverImage, COMPANY.canonicalUrl).toString()]
+      : [COMPANY.media.logoFullUrl],
     datePublished: article.publishedAt || new Date().toISOString(),
     dateModified: article.updatedAt || article.publishedAt || new Date().toISOString(),
-    author: {
-      "@type": "Organization",
-      name: "Axivon Technologies",
-      url: "https://axivontech.in",
-    },
+    author: article.authorProfile.isPerson
+      ? {
+          "@type": "Person",
+          name: article.authorProfile.name,
+          jobTitle: article.authorProfile.role,
+          url: article.authorProfile.profileUrl,
+        }
+      : {
+          "@type": "Organization",
+          name: article.authorProfile.name,
+          url: article.authorProfile.profileUrl,
+        },
     publisher: {
       "@type": "Organization",
-      name: "Axivon Technologies",
-      url: "https://axivontech.in",
+      "@id": `${COMPANY.canonicalUrl}/#organization`,
+      name: COMPANY.brandName,
+      url: COMPANY.canonicalUrl,
       logo: {
         "@type": "ImageObject",
-        url: "https://axivontech.in/assets/logo/logo-full.png",
+        url: COMPANY.media.logoFullUrl,
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://axivontech.in/blog/${article.slug}`,
+      "@id": canonicalArticleUrl,
     },
   };
 
@@ -275,9 +277,9 @@ export default async function PublicArticlePage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://axivontech.in" },
-      { "@type": "ListItem", position: 2, name: "Blog", item: "https://axivontech.in/blog" },
-      { "@type": "ListItem", position: 3, name: article.title, item: `https://axivontech.in/blog/${article.slug}` },
+      { "@type": "ListItem", position: 1, name: "Home", item: buildCanonicalUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Blog", item: buildCanonicalUrl("/blog") },
+      { "@type": "ListItem", position: 3, name: article.title, item: canonicalArticleUrl },
     ],
   };
 
@@ -333,10 +335,13 @@ export default async function PublicArticlePage({ params }: PageProps) {
             {article.excerpt}
           </p>
 
-          <div className="pt-2 flex items-center justify-between text-xs text-neutral-500 border-t border-white/[0.06]">
-            <span>By {article.authorName}</span>
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400 border-t border-white/[0.06]">
+            <span>
+              By <strong className="font-medium text-neutral-200">{article.authorProfile.name}</strong>
+              <span className="text-neutral-500"> · {article.authorProfile.role}</span>
+            </span>
             {article.views !== undefined && article.views > 0 && (
-              <span className="inline-flex items-center gap-1 font-mono">
+              <span className="inline-flex items-center gap-1 font-mono text-neutral-500">
                 <Eye className="w-3.5 h-3.5" /> {article.views.toLocaleString()} views
               </span>
             )}

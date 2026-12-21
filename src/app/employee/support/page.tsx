@@ -297,8 +297,8 @@ export default function SupportPage() {
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399] shrink-0">
+        <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399] shrink-0">
             <Headphones className="w-5 h-5" />
           </div>
           <div>
@@ -307,8 +307,8 @@ export default function SupportPage() {
           </div>
         </div>
 
-        <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#D97706] shrink-0">
+        <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#D97706] shrink-0">
             <Clock className="w-5 h-5" />
           </div>
           <div>
@@ -317,8 +317,8 @@ export default function SupportPage() {
           </div>
         </div>
 
-        <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399] shrink-0">
+        <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399] shrink-0">
             <Check className="w-5 h-5" />
           </div>
           <div>
@@ -327,8 +327,8 @@ export default function SupportPage() {
           </div>
         </div>
 
-        <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#F87171] shrink-0">
+        <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#F87171] shrink-0">
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
@@ -341,7 +341,7 @@ export default function SupportPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[white/[0.07]] pb-2 text-xs">
+      <div className="flex items-center gap-2 border-b border-white/[0.07] pb-2 text-xs">
         <button
           onClick={() => setActiveTab("TICKETS")}
           className={`px-3.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
@@ -388,7 +388,7 @@ export default function SupportPage() {
                 <SkeletonCard />
               </div>
             ) : tickets.length === 0 ? (
-              <div className="p-8 text-center bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
+              <div className="p-8 text-center bg-[#111215] border border-white/[0.07] rounded-xl space-y-2">
                 <Headphones className="w-8 h-8 text-[#71717A] mx-auto" />
                 <h4 className="text-sm font-semibold text-[#F4F4F5]">No tickets yet</h4>
                 <p className="text-xs text-[#71717A]">
@@ -413,7 +413,7 @@ export default function SupportPage() {
                     className={`p-3.5 rounded-xl border cursor-pointer transition-colors space-y-2 ${
                       isSelected
                         ? "bg-[#18191D] border-[#34D399] shadow-xs ring-1 ring-[#34D399]/30"
-                        : "bg-[#111215] border-[white/[0.07]] hover:border-[white/[0.14]]"
+                        : "bg-[#111215] border-white/[0.07] hover:border-white/[0.14]"
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs">
@@ -438,15 +438,15 @@ export default function SupportPage() {
           {/* Ticket Detail */}
           <div className="lg:col-span-2">
             {selectedTicket ? (
-              <div className="p-5 sm:p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[white/[0.07]]">
+              <div className="p-5 sm:p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-mono font-bold text-[#34D399]">
                         {selectedTicket.ticketNumber}
                       </span>
                       <StatusBadge status={selectedTicket.status} />
-                      <span className="text-xs px-2 py-0.5 rounded bg-[#18191D] border border-[white/[0.07]] text-[#71717A]">
+                      <span className="text-xs px-2 py-0.5 rounded bg-[#18191D] border border-white/[0.07] text-[#71717A]">
                         {selectedTicket.priority}
                       </span>
                     </div>
@@ -478,7 +478,7 @@ export default function SupportPage() {
                 </div>
 
                 {/* Original Message */}
-                <div className="p-4 rounded-xl bg-[#0E0F12]/60 border border-[white/[0.07]] space-y-2">
+                <div className="p-4 rounded-xl bg-[#0E0F12]/60 border border-white/[0.07] space-y-2">
                   <div className="flex items-center justify-between text-xs text-[#71717A]">
                     <span className="font-semibold text-[#F4F4F5]">Initial Request:</span>
                     <span>{new Date(selectedTicket.createdAt).toLocaleString()}</span>
@@ -500,7 +500,7 @@ export default function SupportPage() {
                       {(selectedTicket?.replies || []).map((r) => (
                         <div
                           key={r.id}
-                          className="p-3 rounded-xl bg-[#18191D] border border-[white/[0.07]] space-y-1.5 text-xs"
+                          className="p-3 rounded-xl bg-[#18191D] border border-white/[0.07] space-y-1.5 text-xs"
                         >
                           <div className="flex items-center justify-between text-[11px] text-[#71717A]">
                             <span className="font-semibold text-[#34D399]">
@@ -525,7 +525,7 @@ export default function SupportPage() {
                         placeholder="Type a message or response..."
                         value={replyMessage}
                         onChange={(e) => setReplyMessage(e.target.value)}
-                        className="flex-1 bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 text-[#F4F4F5] placeholder:text-[neutral-500] text-xs h-9 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                        className="flex-1 bg-[#18191D] border border-white/[0.07] rounded-lg px-3 text-[#F4F4F5] placeholder:text-neutral-500 text-xs h-9 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                       />
                       <EpButton
                         size="sm"
@@ -542,7 +542,7 @@ export default function SupportPage() {
                 </div>
               </div>
             ) : (
-              <div className="p-12 text-center bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
+              <div className="p-12 text-center bg-[#111215] border border-white/[0.07] rounded-xl space-y-2">
                 <MessageSquare className="w-8 h-8 text-[#71717A] mx-auto" />
                 <h4 className="text-sm font-semibold text-[#F4F4F5]">Select a ticket</h4>
                 <p className="text-xs text-[#71717A]">
@@ -557,9 +557,9 @@ export default function SupportPage() {
       {/* TAB 2: SUBMIT INQUIRY */}
       {activeTab === "NEW_TICKET" && (
         <div className="max-w-2xl mx-auto">
-          <div className="p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
-            <div className="flex items-center gap-3 pb-3 border-b border-[white/[0.07]]">
-              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399]">
+          <div className="p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
+            <div className="flex items-center gap-3 pb-3 border-b border-white/[0.07]">
+              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399]">
                 <Headphones className="w-4 h-4" />
               </div>
               <div>
@@ -596,7 +596,7 @@ export default function SupportPage() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full h-10 px-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs text-[#F4F4F5] focus:outline-hidden focus:border-white/20 cursor-pointer"
+                    className="w-full h-10 px-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs text-[#F4F4F5] focus:outline-hidden focus:border-white/20 cursor-pointer"
                   >
                     <option value="Technical Support">Technical Support & Access</option>
                     <option value="HR & Attendance">HR & Attendance Policies</option>
@@ -610,7 +610,7 @@ export default function SupportPage() {
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as any)}
-                    className="w-full h-10 px-3 bg-[#18191D] border border-[white/[0.07]] rounded-lg text-xs text-[#F4F4F5] focus:outline-hidden focus:border-white/20 cursor-pointer"
+                    className="w-full h-10 px-3 bg-[#18191D] border border-white/[0.07] rounded-lg text-xs text-[#F4F4F5] focus:outline-hidden focus:border-white/20 cursor-pointer"
                   >
                     <option value="NORMAL">Normal Priority</option>
                     <option value="HIGH">High Priority</option>
@@ -628,7 +628,7 @@ export default function SupportPage() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   required
-                  className="w-full bg-[#18191D] border border-[white/[0.07]] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
+                  className="w-full bg-[#18191D] border border-white/[0.07] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0"
                 />
               </div>
 
@@ -638,7 +638,7 @@ export default function SupportPage() {
                 </label>
                 <textarea
                   rows={4}
-                  className="w-full bg-[#0B0C0F] border border-[white/[0.07]] rounded-lg p-3 text-xs text-[#F4F4F5] placeholder:text-[neutral-500] focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0 resize-none"
+                  className="w-full bg-[#0B0C0F] border border-white/[0.07] rounded-lg p-3 text-xs text-[#F4F4F5] placeholder:text-neutral-500 focus:outline-hidden focus:border-white/20 focus:ring-1 focus:ring-0 resize-none"
                   placeholder="Explain the issue, error logs, or specific requirement in detail..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -665,8 +665,8 @@ export default function SupportPage() {
       {activeTab === "FAQS" && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#34D399]">
+            <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-2">
+              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#34D399]">
                 <Users className="w-4 h-4" />
               </div>
               <h3 className="text-sm font-semibold text-[#F4F4F5]">HR & People Operations</h3>
@@ -674,8 +674,8 @@ export default function SupportPage() {
               <div className="text-xs font-mono text-[#34D399] pt-1">{CONTACT_CONFIG.email}</div>
             </div>
 
-            <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#A1A1AA]">
+            <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-2">
+              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#A1A1AA]">
                 <Laptop className="w-4 h-4" />
               </div>
               <h3 className="text-sm font-semibold text-[#F4F4F5]">IT & Technical Desk</h3>
@@ -683,8 +683,8 @@ export default function SupportPage() {
               <div className="text-xs font-mono text-[#A1A1AA] pt-1">{CONTACT_CONFIG.email}</div>
             </div>
 
-            <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#D97706]">
+            <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-2">
+              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#D97706]">
                 <CreditCard className="w-4 h-4" />
               </div>
               <h3 className="text-sm font-semibold text-[#F4F4F5]">Payroll & Finance</h3>
@@ -692,8 +692,8 @@ export default function SupportPage() {
               <div className="text-xs font-mono text-[#D97706] pt-1">{CONTACT_CONFIG.email}</div>
             </div>
 
-            <div className="p-4 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-[white/[0.07]] flex items-center justify-center text-[#F87171]">
+            <div className="p-4 bg-[#111215] border border-white/[0.07] rounded-xl space-y-2">
+              <div className="w-9 h-9 rounded-lg bg-[#18191D] border border-white/[0.07] flex items-center justify-center text-[#F87171]">
                 <ShieldAlert className="w-4 h-4" />
               </div>
               <h3 className="text-sm font-semibold text-[#F4F4F5]">Emergency Escalation</h3>
@@ -702,8 +702,8 @@ export default function SupportPage() {
             </div>
           </div>
 
-          <div className="p-5 sm:p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[white/[0.07]]">
+          <div className="p-5 sm:p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
               <div className="flex items-center gap-2">
                 <FileQuestion className="w-5 h-5 text-[#34D399]" />
                 <h2 className="text-base font-semibold text-[#F4F4F5]">Frequently Asked Questions</h2>
@@ -733,7 +733,7 @@ export default function SupportPage() {
                 return (
                   <div
                     key={idx}
-                    className="border border-[white/[0.07]] rounded-xl bg-[#0E0F12]/60 overflow-hidden transition-colors"
+                    className="border border-white/[0.07] rounded-xl bg-[#0E0F12]/60 overflow-hidden transition-colors"
                   >
                     <button
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
@@ -748,7 +748,7 @@ export default function SupportPage() {
                     </button>
 
                     {isOpen && (
-                      <div className="p-3.5 pt-1 text-xs text-[#71717A] border-t border-[white/[0.07]] leading-relaxed bg-[#111215]">
+                      <div className="p-3.5 pt-1 text-xs text-[#71717A] border-t border-white/[0.07] leading-relaxed bg-[#111215]">
                         {faq.answer}
                       </div>
                     )}

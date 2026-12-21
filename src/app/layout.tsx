@@ -9,8 +9,8 @@ import OrganizationSchema from "@/components/seo/OrganizationSchema";
 import LocalBusinessSchema from "@/components/seo/LocalBusinessSchema";
 import WebSiteSchema from "@/components/seo/WebSiteSchema";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import AttributionCapture from "@/components/analytics/AttributionCapture";
 import dynamic from 'next/dynamic';
-import NextTopLoader from 'nextjs-toploader';
 import CookieConsentBanner from "@/components/legal/CookieConsentBanner";
 import CookieSettingsButton from "@/components/legal/CookieSettingsButton";
 import { ToastProvider } from "@/components/notifications/ToastProvider";
@@ -45,6 +45,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE } from "@/lib/seo/config";
+import { buildCanonicalUrl } from "@/lib/seo/canonical";
 import { isCareersPageEnabled } from "@/lib/careers/careers-db";
 import { getSeoSettings } from "@/lib/content/content-db";
 
@@ -57,7 +58,9 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeoSettings();
-  const canonicalUrl = seo.canonicalBase || SITE_URL;
+  const canonicalUrl = buildCanonicalUrl(
+    seo.canonicalBase && !seo.canonicalBase.includes("www.axivontech.in") ? "/" : "/"
+  );
   const title = seo.defaultTitle || DEFAULT_TITLE;
   const description = seo.defaultDescription || DEFAULT_DESCRIPTION;
   const ogImage = seo.defaultOgImage || DEFAULT_OG_IMAGE;
@@ -166,7 +169,6 @@ export default async function RootLayout({
         {appModeActive && <AppModeInit />}
         {!isApp && <PortalAppPromptWrapper />}
         <ToastProvider />
-        <NextTopLoader shadow={false} color="#a16945" showSpinner={false} />
 
         {/* Public marketing schemas, navbar, widgets & footer strictly excluded from App & Portals */}
         {!isAppOrPortal && <OrganizationSchema />}
@@ -181,6 +183,7 @@ export default async function RootLayout({
           </main>
 
           {!isAppOrPortal && <Footer careersEnabled={careersEnabled} />}
+          {!isAppOrPortal && <AttributionCapture />}
           {!isAppOrPortal && <FloatingWhatsAppButton />}
           {!isAppOrPortal && <ChatWidget />}
           {!isAppOrPortal && <CookieConsentBanner />}

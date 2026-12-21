@@ -1,5 +1,5 @@
 import { CONTACT_CONFIG } from "@/config/contact";
-import { COMPANY_STATS } from "@/data/company-stats";
+import { COMPANY } from "@/lib/company";
 import { servicesData, getServiceBySlug as getStaticServiceBySlug, ServiceData } from "@/data/services";
 export type { ServiceData };
 import { BLOG_POSTS, BlogPost } from "@/data/blog-posts";
@@ -100,8 +100,9 @@ export interface AboutPageContent {
     businessHours: string;
     socialLinks: {
       linkedin: string;
-      github: string;
-      twitter: string;
+      instagram?: string;
+      github?: string;
+      twitter?: string;
     };
   };
 }
@@ -115,8 +116,9 @@ export interface CompanyInfo {
   websiteUrl: string;
   socialLinks: {
     linkedin: string;
-    github: string;
-    twitter: string;
+    instagram?: string;
+    github?: string;
+    twitter?: string;
   };
 }
 
@@ -192,10 +194,10 @@ export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
     cta: true,
   },
   stats: {
-    projectsCompleted: COMPANY_STATS.projectsDelivered.value,
-    livePrototypes: "8 Live Demos",
-    supportedSectors: "22 Sectors",
-    productionQuality: "100% Production",
+    projectsCompleted: `${portfolioProjects.length}`,
+    livePrototypes: `${DEMO_PROJECTS.filter((p) => p.status === "Live Demo").length} Live Demos`,
+    supportedSectors: "8 Sectors",
+    productionQuality: "100% Ownership",
   },
   closingCta: {
     heading: "Ready to Build Something Remarkable?",
@@ -224,13 +226,12 @@ export const DEFAULT_ABOUT_CONTENT: AboutPageContent = {
   hero: {
     eyebrow: "Who We Are & What We Believe",
     headline: "Engineering Digital Infrastructure for Tomorrow's Leaders",
-    subcopy:
-      "Axivon Technologies is an engineering-first technology agency founded in Bihar, India. We partner with founders, executives, and organizations to design, engineer, and scale modern web, mobile, and AI solutions.",
+    subcopy: COMPANY.description,
   },
   mission:
-    "To deliver high-impact, uncompromising software solutions that empower organizations to automate complex processes, engage users, and outcompete in a digital-first economy.",
+    "To deliver high-impact software solutions that empower organizations to automate workflows, engage users, and operate reliably in a digital-first economy.",
   vision:
-    "To be a trusted digital product engineering partner across India and globally, recognized for engineering integrity, thoughtful craft, and sustainable software architecture.",
+    "To be a trusted remote-first software engineering partner across India and globally, recognized for engineering integrity, thoughtful craft, and maintainable code.",
   values: [
     {
       title: "Engineering Excellence",
@@ -239,81 +240,78 @@ export const DEFAULT_ABOUT_CONTENT: AboutPageContent = {
     },
     {
       title: "Radical Transparency",
-      description: "No hidden costs, no fabricated results. Clear sprints, direct engineer access, and authentic deliverables.",
+      description: "No hidden costs, no fabricated metrics. Clear sprints, direct engineer access, and authentic deliverables.",
       icon: "Shield",
     },
     {
       title: "Business-Centric Impact",
-      description: "We measure success not by lines of code, but by real operational efficiencies and customer acquisition.",
+      description: "We measure success by operational clarity, reliable performance, and real business utility.",
       icon: "Target",
     },
     {
       title: "Long-Term Partnership",
-      description: "From MVP to enterprise scale, we support our clients with proactive maintenance and iterative feature velocity.",
+      description: "From MVP to custom platforms, we support clients with practical maintenance and transparent source ownership.",
       icon: "Cpu",
     },
   ],
   founder: {
-    name: "Vikash Kumar",
-    role: "Founder & Lead Architect",
-    bio: "Full-stack software architect specializing in Next.js, distributed TypeScript architectures, and AI systems. Leads design and technical delivery across all Axivon client engagements.",
+    name: COMPANY.founders[0].name,
+    role: COMPANY.founders[0].role,
+    bio: COMPANY.founders[0].bio,
     quote: "We don't build digital brochures. We build software that drives real commerce and operational velocity.",
-    image: "/assets/images/team/vikas-kumar-founder.jpg",
+    image: COMPANY.founders[0].image,
   },
   milestones: [
     {
       year: "2024",
-      title: "Founding & Incorporation",
-      description: "Axivon Technologies founded in Vaishali, Bihar, focusing on high-performance web development and automation.",
+      title: "Founding & Architecture Practice",
+      description: "Axivon Technologies established as a remote-first engineering consultancy focused on structured web development and workflow automation.",
     },
     {
       year: "2025",
-      title: "Product Ecosystem Expansion",
-      description: "Launched AXIVON ONE enterprise portal and delivered custom platforms across education, retail, and real estate.",
+      title: "Client Systems & Platform Engineering",
+      description: "Delivered bespoke client web platforms and operational tooling across hospitality, retail, and business consulting.",
     },
     {
       year: "2026",
-      title: "Demo Ecosystem & Platform Expansion",
-      description: "Built 8 live full-stack demo platforms and expanded business partner network across tier-1 and tier-2 Indian cities.",
+      title: "Interactive Showcase & Delivery Framework",
+      description: "Expanded interactive live industry demos, partner onboarding operations, and TypeScript/Next.js 16 platform architecture.",
     },
   ],
   contactInfo: {
-    companyName: "Axivon Technologies",
-    registeredAddress: "0258, Repura Main Highway, Repura, Lalganj, District Vaishali, Bihar – 844121, India",
-    city: "Lalganj",
-    state: "Bihar",
+    companyName: COMPANY.brandName,
+    registeredAddress: COMPANY.operatingModel.serviceAreaHeadline,
+    city: "Remote-First (India & Global Delivery)",
+    state: "Pan-India Operations",
     country: "India",
-    email: CONTACT_CONFIG.email,
-    phone: "+91 91572 26367",
-    businessHours: "Monday – Saturday: 09:00 AM – 06:00 PM IST",
+    email: COMPANY.contact.email,
+    phone: COMPANY.contact.phoneDisplay,
+    businessHours: COMPANY.contact.businessHours,
     socialLinks: {
-      linkedin: "https://linkedin.com/company/axivon-technologies",
-      github: "https://github.com/axivon-technologies",
-      twitter: "https://twitter.com/axivontech",
+      linkedin: COMPANY.social.linkedin,
+      instagram: COMPANY.social.instagram,
     },
   },
 };
 
 export const DEFAULT_COMPANY_INFO: CompanyInfo = {
-  name: "Axivon Technologies",
-  tagline: "Engineering Tomorrow's Infrastructure",
-  email: CONTACT_CONFIG.email,
-  phone: "+91 91572 26367",
-  address: "0258, Repura Main Highway, Repura, Lalganj, District Vaishali, Bihar – 844121, India",
-  websiteUrl: "https://axivontech.in",
+  name: COMPANY.brandName,
+  tagline: COMPANY.tagline,
+  email: COMPANY.contact.email,
+  phone: COMPANY.contact.phoneDisplay,
+  address: COMPANY.operatingModel.serviceAreaHeadline,
+  websiteUrl: COMPANY.canonicalUrl,
   socialLinks: {
-    linkedin: "https://linkedin.com/company/axivon-technologies",
-    github: "https://github.com/axivon-technologies",
-    twitter: "https://twitter.com/axivontech",
+    linkedin: COMPANY.social.linkedin,
+    instagram: COMPANY.social.instagram,
   },
 };
 
 export const DEFAULT_SEO_SETTINGS: SeoSettings = {
   defaultTitle: "Axivon Technologies — We Build Digital Products That Move Businesses Forward",
   titleTemplate: "%s | Axivon Technologies",
-  defaultDescription:
-    "Axivon Technologies designs and engineers high-performance websites, mobile apps, AI systems, and custom software for startups, healthcare teams, educational platforms, and ambitious businesses.",
-  canonicalBase: "https://axivontech.in",
+  defaultDescription: COMPANY.description,
+  canonicalBase: COMPANY.canonicalUrl,
   defaultOgImage: "/assets/logo/logo-full.png",
   keywords: [
     "Software Development Agency",
@@ -321,7 +319,7 @@ export const DEFAULT_SEO_SETTINGS: SeoSettings = {
     "App Developers India",
     "Custom AI Integration",
     "Full-Stack Development",
-    "Bihar Software Company",
+    "Remote Software Engineering India",
     "Custom Software India",
   ],
   allowIndexing: true,

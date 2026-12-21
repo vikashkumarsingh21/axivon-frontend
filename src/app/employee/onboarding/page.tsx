@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/employee/PageHeader";
 import { EpButton } from "@/components/employee/EpButton";
 import { StatusBadge } from "@/components/employee/StatusBadge";
 import { SkeletonCard } from "@/components/employee/SkeletonCard";
+import { RequiredProfileOnboardingCard } from "@/components/onboarding/RequiredProfileOnboardingCard";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import {
   CheckCircle2,
   ArrowRight,
@@ -45,17 +47,26 @@ interface OnboardingData {
 export default function OnboardingPage() {
   const [data, setData] = useState<OnboardingData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const loadOnboarding = () => {
+    setLoadError(null);
+    fetch(getClientApiUrl("/api/v1/employee/onboarding"), { credentials: "include" })
+      .then(async (res) => {
+        const resData = await res.json().catch(() => null);
+        if (!res.ok || !resData?.success) {
+          throw new Error(resData?.message || "Failed to load onboarding status.");
+        }
+        setData(resData);
+      })
+      .catch((err: unknown) => {
+        setLoadError(err instanceof Error ? err.message : "Failed to load onboarding status.");
+      })
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
-    fetch("/api/v1/employee/onboarding", { credentials: "include" })
-      .then((res) => res.json())
-      .then((resData) => {
-        if (resData.success) {
-          setData(resData);
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    loadOnboarding();
   }, []);
 
   if (loading) {
@@ -87,8 +98,24 @@ export default function OnboardingPage() {
         icon={UserCheck}
       />
 
+      {loadError && (
+        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-center justify-between gap-3">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              loadOnboarding();
+            }}
+            className="px-3 py-1 rounded-lg bg-[#18191D] border border-white/10 text-white font-semibold"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 bg-[#111215] border border-[white/[0.07]] rounded-xl relative overflow-hidden">
+      <div className="p-6 sm:p-8 bg-[#111215] border border-white/[0.07] rounded-xl relative overflow-hidden">
         <div className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#34D399]/10 text-[#34D399] border border-[#34D399]/30 flex items-center gap-1.5">
@@ -117,18 +144,26 @@ export default function OnboardingPage() {
               <span className="text-[#F4F4F5]">Onboarding Completion</span>
               <span className="text-[#34D399] font-bold">{progress}%</span>
             </div>
-            <div className="w-full h-2.5 bg-[#0E0F12] border border-[white/[0.07]] rounded-full overflow-hidden">
+            <div className="w-full h-2.5 bg-[#0E0F12] border border-white/[0.07] rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#34D399] rounded-full transition-all duration-500"
                 style={{ width: `${progress}%` }}
               />
             </div>
             <p className="text-[11px] text-[#71717A]">
-              {data?.completedSteps} of {data?.totalSteps} milestones achieved
+              {data?.completedSteps ?? 0} of {data?.totalSteps ?? 0} milestones achieved
             </p>
           </div>
         </div>
       </div>
+
+      {/* Mandatory Onboarding Profile Form (S1_PROFILE_PENDING -> COMPLETED) */}
+      <RequiredProfileOnboardingCard
+        roleHint="EMPLOYEE"
+        onCompleted={() => {
+          loadOnboarding();
+        }}
+      />
 
       {/* Checklist Grid */}
       <div className="space-y-4">
@@ -143,7 +178,7 @@ export default function OnboardingPage() {
               key={step.id}
               className={`p-4 sm:p-5 rounded-xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                 step.isCompleted
-                  ? "bg-[#111215] border-[white/[0.07]]"
+                  ? "bg-[#111215] border-white/[0.07]"
                   : "bg-[#18191D] border-[#34D399]/40 shadow-xs"
               }`}
             >
@@ -154,7 +189,7 @@ export default function OnboardingPage() {
                       <CheckCircle2 className="w-4 h-4" />
                     </div>
                   ) : (
-                    <div className="w-7 h-7 rounded-full bg-[#0E0F12] border border-[white/[0.07]] flex items-center justify-center text-[#71717A] font-semibold text-xs">
+                    <div className="w-7 h-7 rounded-full bg-[#0E0F12] border border-white/[0.07] flex items-center justify-center text-[#71717A] font-semibold text-xs">
                       {idx + 1}
                     </div>
                   )}
@@ -193,7 +228,7 @@ export default function OnboardingPage() {
       </div>
 
       {/* Helpful Links & Resources */}
-      <div className="p-6 bg-[#111215] border border-[white/[0.07]] rounded-xl space-y-4">
+      <div className="p-6 bg-[#111215] border border-white/[0.07] rounded-xl space-y-4">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-[#71717A] flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-[#34D399]" />
           <span>Quick Assistance & Resources</span>
@@ -202,7 +237,7 @@ export default function OnboardingPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <Link
             href="/employee/calendar"
-            className="p-3 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl hover:border-[white/[0.14]] transition-colors flex items-center gap-2.5 text-[#F4F4F5]"
+            className="p-3 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl hover:border-white/[0.14] transition-colors flex items-center gap-2.5 text-[#F4F4F5]"
           >
             <Calendar className="w-4 h-4 text-[#D97706] shrink-0" />
             <div>
@@ -213,7 +248,7 @@ export default function OnboardingPage() {
 
           <Link
             href="/employee/documents"
-            className="p-3 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl hover:border-[white/[0.14]] transition-colors flex items-center gap-2.5 text-[#F4F4F5]"
+            className="p-3 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl hover:border-white/[0.14] transition-colors flex items-center gap-2.5 text-[#F4F4F5]"
           >
             <Shield className="w-4 h-4 text-[#A1A1AA] shrink-0" />
             <div>
@@ -224,7 +259,7 @@ export default function OnboardingPage() {
 
           <Link
             href="/employee/support"
-            className="p-3 bg-[#0E0F12]/60 border border-[white/[0.07]] rounded-xl hover:border-[white/[0.14]] transition-colors flex items-center gap-2.5 text-[#F4F4F5]"
+            className="p-3 bg-[#0E0F12]/60 border border-white/[0.07] rounded-xl hover:border-white/[0.14] transition-colors flex items-center gap-2.5 text-[#F4F4F5]"
           >
             <HelpCircle className="w-4 h-4 text-[#34D399] shrink-0" />
             <div>

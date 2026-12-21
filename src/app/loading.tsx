@@ -1,30 +1,22 @@
 export default function GlobalLoading() {
   return (
-    <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-      <div className="flex flex-col items-center gap-4 text-[#e8a064]">
-        <svg
-          className="w-8 h-8 animate-spin"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            className="opacity-20"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          />
-          <path
-            className="opacity-90"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-          />
-        </svg>
-        <span className="text-sm font-medium tracking-widest uppercase opacity-80">
-          Loading...
-        </span>
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading page content"
+      className="mx-auto flex-1 w-full max-w-6xl px-4 py-16 min-h-[60vh]"
+    >
+      <span className="sr-only">Loading page content</span>
+      <div aria-hidden="true" className="fixed inset-x-0 top-0 z-50 h-0.5 bg-[#a16945]" />
+      <div aria-hidden="true" className="space-y-6 motion-safe:animate-pulse">
+        <div className="h-4 w-32 rounded bg-[#1b1916]" />
+        <div className="h-10 w-3/4 max-w-xl rounded-lg bg-[#181614]" />
+        <div className="h-5 w-2/3 max-w-lg rounded bg-[#161513]" />
+        <div className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-3">
+          <div className="h-36 rounded-xl border border-white/[0.06] bg-[#141414]" />
+          <div className="h-36 rounded-xl border border-white/[0.06] bg-[#141414]" />
+          <div className="h-36 rounded-xl border border-white/[0.06] bg-[#141414]" />
+        </div>
       </div>
     </div>
   );

@@ -1,14 +1,21 @@
 "use client";
 
 import { CONTACT_CONFIG } from "@/config/contact";
-import { getErrorMessage, parseApiResponse } from "@/lib/errors/client";
+import { getErrorMessage } from "@/lib/errors/client";
+import { getClientApiUrl } from "@/lib/public-api-cache";
+import { CareerPostFormModal } from "@/components/admin/careers/CareerPostFormModal";
+import {
+  CAREER_POST_STATUS_CONFIG,
+  type CareerPostItem,
+} from "@/components/admin/careers/types";
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
-  Settings, ArrowLeft, Save, Loader2, Plus, X,
+  Settings, ArrowLeft, ArrowRight, Save, Loader2, Plus, X,
   CheckCircle, AlertCircle, Sparkles, HelpCircle, Layers,
-  Power, Eye, EyeOff, ShieldAlert, Check, Calendar, UserCheck
+  Power, Eye, ShieldAlert, Check, Calendar, UserCheck,
+  Briefcase, Edit, Users
 } from "lucide-react";
 
 export default function AdminCareersSettingsPage() {
@@ -24,6 +31,9 @@ export default function AdminCareersSettingsPage() {
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [updatedBy, setUpdatedBy] = useState<{ name: string; email: string } | null>(null);
   const [publishedJobsCount, setPublishedJobsCount] = useState<number>(0);
+  const [posts, setPosts] = useState<CareerPostItem[]>([]);
+  const [editingPost, setEditingPost] = useState<CareerPostItem | null>(null);
+  const [showPostModal, setShowPostModal] = useState(false);
 
   // Form State
   const [form, setForm] = useState({
@@ -52,8 +62,8 @@ export default function AdminCareersSettingsPage() {
     setError(null);
     try {
       const [settingsRes, jobsRes] = await Promise.all([
-        fetch("/api/v1/admin/careers/settings", { credentials: "include" }),
-        fetch("/api/v1/admin/careers/jobs", { credentials: "include" }),
+        fetch(getClientApiUrl("/api/v1/admin/careers/settings"), { credentials: "include" }),
+        fetch(getClientApiUrl("/api/v1/admin/careers/posts"), { credentials: "include" }),
       ]);
 
       if (!settingsRes.ok) throw new Error("Failed to load careers settings.");
@@ -89,9 +99,9 @@ export default function AdminCareersSettingsPage() {
 
       if (jobsRes.ok) {
         const jobsData = await jobsRes.json();
-        const activePublished = (jobsData.jobs || []).filter(
-          (j: any) => j.status === "PUBLISHED"
-        ).length;
+        const loadedPosts = (jobsData.posts || jobsData.jobs || []) as CareerPostItem[];
+        setPosts(loadedPosts);
+        const activePublished = loadedPosts.filter((j) => j.status === "PUBLISHED").length;
         setPublishedJobsCount(activePublished);
       }
     } catch (e: any) {
@@ -119,7 +129,7 @@ export default function AdminCareersSettingsPage() {
     setTogglingVisibility(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/admin/careers/settings", {
+      const res = await fetch(getClientApiUrl("/api/v1/admin/careers/settings"), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -149,7 +159,7 @@ export default function AdminCareersSettingsPage() {
     setSuccess(false);
 
     try {
-      const res = await fetch("/api/v1/admin/careers/settings", {
+      const res = await fetch(getClientApiUrl("/api/v1/admin/careers/settings"), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -304,7 +314,7 @@ export default function AdminCareersSettingsPage() {
                     }`}>
                       {careersPageEnabled ? (
                         <>
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                           ONLINE (PUBLICLY ACCESSIBLE)
                         </>
                       ) : (
@@ -424,6 +434,96 @@ export default function AdminCareersSettingsPage() {
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Career Posts — Controls & Per-Post Applicants */}
+          <div className="p-6 bg-[#111215] border border-white/[0.07] rounded-2xl space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.07] pb-3">
+              <div className="flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-emerald-400" />
+                <div>
+                  <h2 className="text-sm font-bold text-white font-heading">
+                    Career Posts — Edit Controls &amp; Per-Post Applicants
+                  </h2>
+                  <p className="text-[11px] text-[#7E8997]">
+                    Open any job or internship post to view its status counts and strictly scoped applicants.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingPost(null);
+                  setShowPostModal(true);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-[#F4F4F5] hover:bg-white text-[#09090B] text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" /> New Post
+              </button>
+            </div>
+
+            {posts.length === 0 ? (
+              <p className="text-xs text-[#7E8997]">No career posts created yet.</p>
+            ) : (
+              <div className="space-y-2.5">
+                {posts.map((post) => {
+                  const badge =
+                    CAREER_POST_STATUS_CONFIG[post.status] || CAREER_POST_STATUS_CONFIG.DRAFT;
+                  const counts = post.statusCounts;
+                  const total = counts?.total ?? post._count?.applications ?? 0;
+                  return (
+                    <div
+                      key={post.id}
+                      className="p-3.5 rounded-xl bg-[#0B0C0F] border border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <Link
+                            href={`/admin/careers/posts/${post.id}`}
+                            className="text-xs font-bold text-white hover:text-emerald-400 transition-colors"
+                          >
+                            {post.title}
+                          </Link>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge.bg} ${badge.color}`}
+                          >
+                            {badge.label}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#7E8997] mt-1">
+                          {post.department} • {post.employmentType} •{" "}
+                          <span className="text-white font-mono">{total}</span> total
+                          {counts && total > 0
+                            ? ` (New ${counts.new} • Shortlisted ${counts.shortlisted} • Interview ${counts.interview} • Selected ${counts.selected} • Rejected ${counts.rejected})`
+                            : ""}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingPost(post);
+                            setShowPostModal(true);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#111215] hover:bg-[#1B222B] border border-white/[0.07] text-[#A7B0BC] hover:text-white text-[11px] font-semibold inline-flex items-center gap-1"
+                        >
+                          <Edit className="w-3 h-3" /> Edit
+                        </button>
+                        <Link
+                          href={`/admin/careers/posts/${post.id}`}
+                          className="px-3 py-1.5 rounded-lg bg-[#1B222B] hover:bg-[#232C38] border border-white/[0.08] text-white text-[11px] font-semibold inline-flex items-center gap-1.5"
+                        >
+                          <Users className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Open Post ({total})</span>
+                          <ArrowRight className="w-3 h-3 text-emerald-400" />
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Section 1: Hero Configuration */}
@@ -698,7 +798,7 @@ export default function AdminCareersSettingsPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-[#111215] border border-rose-500/30 rounded-2xl p-6 sm:p-7 max-w-md w-full shadow-2xl">
+          <div className="bg-[#111215] border border-rose-500/30 rounded-2xl p-6 sm:p-7 max-w-md w-full">
             <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mb-4">
               <ShieldAlert className="w-6 h-6" />
             </div>
@@ -751,6 +851,14 @@ export default function AdminCareersSettingsPage() {
           </div>
         </div>
       )}
+      <CareerPostFormModal
+        open={showPostModal}
+        editingPost={editingPost}
+        onClose={() => setShowPostModal(false)}
+        onSaved={() => {
+          void loadSettingsAndJobs();
+        }}
+      />
     </div>
   );
 }

@@ -191,7 +191,7 @@ export default function ReviewForm({ id }: ReviewFormProps) {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label htmlFor="review" className="block text-sm font-medium text-[#d4d4d4]">Your Review <span className="text-[#e8a064]">*</span></label>
-            <span className={`text-xs ${formData.review.length > 1000 ? 'text-red-400' : 'text-[#71717a]'}`}>
+            <span className={`text-xs ${formData.review.length > 1000 ? 'text-red-400' : 'text-[#a1a1aa]'}`}>
               {formData.review.length}/1000
             </span>
           </div>
@@ -319,7 +319,7 @@ export default function ReviewForm({ id }: ReviewFormProps) {
             </div>
             <span className="text-sm text-[#a1a1aa] leading-relaxed">
               I agree that my review, name, and the information I provide may be displayed publicly on the AXIVON website in accordance with the{" "}
-              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-[#e8a064] hover:underline">
+              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-[#e8a064] underline underline-offset-2 hover:text-[#f0b07a]">
                 Privacy Policy
               </a>
               . <span className="text-[#e8a064]">*</span>

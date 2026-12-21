@@ -3,7 +3,6 @@
 import {
   FaLinkedin,
   FaInstagram,
-  FaFacebook,
   FaWhatsapp,
 } from "react-icons/fa";
 
@@ -14,6 +13,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 import { isPortalOrStandaloneRoute } from "@/lib/utils";
+import { COMPANY } from "@/lib/company";
+import { trackWhatsAppClick } from "@/lib/analytics";
 
 interface FooterLink {
   label: string;
@@ -32,6 +33,9 @@ const COMPANY_LINKS: FooterLink[] = [
   { label: "Contact", href: "/contact" },
   { label: "Business Partner", href: "/business-partner" },
   { label: "Download Application", href: "/download" },
+];
+
+const PORTAL_UTILITY_LINKS: FooterLink[] = [
   { label: "Team Login", href: "/login" },
   { label: "Intern Portal", href: "/intern/dashboard" },
 ];
@@ -49,6 +53,7 @@ const LEGAL_LINKS: FooterLink[] = [
 
 const SERVICE_LINKS: FooterLink[] = [
   { label: "Web Development", href: "/services/web-development" },
+  { label: "Focused Engineering Tracks", href: "/solutions" },
   { label: "Mobile App Development", href: "/services/mobile-app-development" },
   { label: "AI Solutions", href: "/services/ai-solutions" },
   { label: "Digital Marketing", href: "/services/digital-marketing" },
@@ -58,18 +63,13 @@ const SERVICE_LINKS: FooterLink[] = [
 const SOCIAL_LINKS = [
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com/company/axivon-technologies",
+    href: COMPANY.social.linkedin,
     icon: FaLinkedin,
   },
   {
     label: "Instagram",
-    href: "https://www.instagram.com/axivontechnology/",
+    href: COMPANY.social.instagram,
     icon: FaInstagram,
-  },
-  {
-    label: "Facebook",
-    href: "https://www.facebook.com/profile.php?id=100088604305929",
-    icon: FaFacebook,
   },
 ];
 
@@ -212,21 +212,35 @@ export default function Footer({ careersEnabled = false }: { careersEnabled?: bo
             <FooterAccordion title="Contact">
               <ul className="flex flex-col gap-3 md:gap-2.5">
                 <li>
-                  <a href="mailto:info@axivontech.in" className="inline-flex items-center gap-2 py-1 md:py-0 text-sm text-[#A7B0BC] transition-colors hover:text-[#F3F5F7]">
+                  <a
+                    href={`mailto:${COMPANY.contact.email}`}
+                    className="inline-flex items-center gap-2 py-1 md:py-0 text-sm text-[#A7B0BC] transition-colors hover:text-[#F3F5F7]"
+                  >
                     <Mail className="h-4 w-4 shrink-0 text-[#e8a064]" />
-                    info@axivontech.in
+                    {COMPANY.contact.email}
                   </a>
                 </li>
 
                 <li>
-                  <a href="https://wa.me/919473263768" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1 md:py-0 text-sm text-[#A7B0BC] transition-colors hover:text-[#F3F5F7]">
+                  <a
+                    href={`https://wa.me/${COMPANY.contact.whatsappNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick("footer")}
+                    className="inline-flex items-center gap-2 py-1 md:py-0 text-sm text-[#A7B0BC] transition-colors hover:text-[#F3F5F7]"
+                  >
                     <FaWhatsapp className="h-4 w-4 shrink-0 text-[#4ade80]" />
-                    +91 9473263768
+                    {COMPANY.contact.phoneDisplay}
                   </a>
                 </li>
 
                 <li>
-                  <a href="https://axivontech.in" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1 md:py-0 text-sm text-[#A7B0BC] transition-colors hover:text-[#F3F5F7]">
+                  <a
+                    href={COMPANY.canonicalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 py-1 md:py-0 text-sm text-[#A7B0BC] transition-colors hover:text-[#F3F5F7]"
+                  >
                     <Globe className="h-4 w-4 shrink-0 text-[#e8a064]" />
                     axivontech.in
                   </a>
@@ -244,7 +258,7 @@ export default function Footer({ careersEnabled = false }: { careersEnabled?: bo
           transition={{ duration: 0.4, ease: "easeOut" as any }}
           className="mt-8 sm:mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#1E2530] pt-6 sm:pt-8 text-center text-xs sm:text-sm text-[#7E8997] lg:flex-row lg:text-left"
         >
-          <p>© 2026 Axivon Technologies. All Rights Reserved.</p>
+          <p>© 2026 {COMPANY.brandName}. All Rights Reserved.</p>
 
           <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
             {LEGAL_LINKS.map((link, index) => (
@@ -257,7 +271,20 @@ export default function Footer({ careersEnabled = false }: { careersEnabled?: bo
             ))}
           </nav>
 
-          <p className="hidden lg:block text-[#7E8997]">Built with innovation, technology, and vision.</p>
+          <div className="flex items-center gap-3 text-xs text-[#7E8997]">
+            <nav aria-label="Portals" className="flex items-center gap-2.5">
+              {PORTAL_UTILITY_LINKS.map((link, index) => (
+                <span key={link.label} className="flex items-center gap-2.5">
+                  <Link href={link.href} className="text-xs text-[#7E8997] transition-colors hover:text-[#F3F5F7]">
+                    {link.label}
+                  </Link>
+                  {index < PORTAL_UTILITY_LINKS.length - 1 && <span className="text-[#364152]">·</span>}
+                </span>
+              ))}
+            </nav>
+            <span className="hidden xl:inline text-[#364152]">|</span>
+            <p className="hidden xl:block text-[#7E8997]">Remote-first engineering.</p>
+          </div>
         </m.div>
       </div>
     </footer>

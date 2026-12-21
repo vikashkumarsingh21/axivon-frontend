@@ -1,14 +1,20 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { m, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
-import { portfolioProjects } from '@/data/portfolio';
+import { portfolioCategories, portfolioProjects } from '@/data/portfolio';
 import { PortfolioProject } from '@/data/portfolio/types';
 import ImagePlaceholder from '@/components/ui/ImagePlaceholder';
 import ProjectFilters from './ProjectFilters';
 import { normalizeExternalUrl } from '@/lib/utils/url';
+import {
+  filterPortfolioProjects,
+  getClassificationLabel,
+  parsePortfolioFilterState,
+  type PortfolioOriginKey,
+} from '@/lib/portfolio/classification';
 
 interface ProjectGridProps {
   projects?: PortfolioProject[];
@@ -16,24 +22,78 @@ interface ProjectGridProps {
 
 export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
   const [activeCategory, setActiveCategory] = useState('All');
+  const [activeOrigin, setActiveOrigin] = useState<PortfolioOriginKey>('all');
   const shouldReduceMotion = useReducedMotion();
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const rafId = window.requestAnimationFrame(() => {
+      const initial = parsePortfolioFilterState(window.location.search, portfolioCategories);
+      if (initial.category !== 'All') setActiveCategory(initial.category);
+      if (initial.originType !== 'all') setActiveOrigin(initial.originType);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const syncFilterUrl = (nextCategory: string, nextOrigin: PortfolioOriginKey) => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    if (nextCategory && nextCategory !== 'All') params.set('category', nextCategory);
+    if (nextOrigin && nextOrigin !== 'all') params.set('type', nextOrigin);
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, '', nextUrl);
+  };
+
+  const handleCategoryChange = (category: string) => {
+    setActiveCategory(category);
+    syncFilterUrl(category, activeOrigin);
+  };
+
+  const handleOriginChange = (origin: PortfolioOriginKey) => {
+    setActiveOrigin(origin);
+    syncFilterUrl(activeCategory, origin);
+  };
+
   const source = projects && projects.length > 0 ? projects : portfolioProjects;
-  const filteredProjects = source.filter((project: PortfolioProject) => 
-    activeCategory === 'All' ? true : project.category === activeCategory
-  );
+  const filteredProjects = filterPortfolioProjects(source, activeCategory, activeOrigin);
 
   return (
     <section id="all-projects" className="bg-[#0f0f0f] py-20 sm:py-14 sm:py-20 lg:py-32" aria-labelledby="all-projects-heading">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 id="all-projects-heading" className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#f4f4f5] mb-4">All Projects</h2>
-        <p className="text-[#a1a1aa] text-lg max-w-xl mb-10">Browse our complete portfolio of work.</p>
-        
-        <ProjectFilters 
-          activeCategory={activeCategory} 
-          onCategoryChange={setActiveCategory} 
+        <p className="text-[#a1a1aa] text-lg max-w-xl mb-10">
+          Browse our documented client builds, internal platforms, and technical prototypes.
+        </p>
+
+        <ProjectFilters
+          activeCategory={activeCategory}
+          onCategoryChange={handleCategoryChange}
+          activeOrigin={activeOrigin}
+          onOriginChange={handleOriginChange}
         />
 
+        <p aria-live="polite" className="mb-6 text-xs text-[#9c9991]">
+          Showing {filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}
+          {activeCategory !== 'All' || activeOrigin !== 'all' ? ' (filtered view · canonical /portfolio)' : ''}
+        </p>
+
+        {filteredProjects.length === 0 ? (
+          <div className="rounded-2xl border border-[#242424] bg-[#141414] p-10 text-center">
+            <p className="text-sm text-[#a1a1aa]">No projects matched that filter combination.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveCategory('All');
+                setActiveOrigin('all');
+                syncFilterUrl('All', 'all');
+              }}
+              className="mt-4 rounded-full bg-[#e8a064] px-5 py-2 text-xs font-semibold text-[#0f0f0f] hover:bg-[#f0b07a]"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {filteredProjects.map((project: PortfolioProject, index: number) => {
             const isFirst = index === 0;
@@ -63,10 +123,15 @@ export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
                   )}
                 </div>
                 <div className="p-6 flex flex-col flex-grow">
-                  <div className="flex items-start justify-between mb-2">
-                    <span className="uppercase text-[11px] tracking-widest text-[#e8a064]">
-                      {project.category}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="uppercase text-[11px] tracking-widest text-[#e8a064]">
+                        {project.category}
+                      </span>
+                      <span className="text-[10px] px-2 py-0.5 rounded border border-white/10 bg-[#1a1a1a] text-[#d4d4d8]">
+                        {getClassificationLabel(project.classification)}
+                      </span>
+                    </div>
                     <span className={`text-[10px] px-2.5 py-1 rounded-full font-medium ${statusColor}`}>
                       {project.status}
                     </span>
@@ -125,6 +190,7 @@ export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
             );
           })}
         </div>
+        )}
       </div>
     </section>
   );

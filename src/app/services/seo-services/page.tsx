@@ -11,6 +11,7 @@ import ServiceFAQ from "@/components/service-pages/ServiceFAQ";
 import CTA from "@/components/marketing/CTA";
 import ServiceSchema from "@/components/seo/ServiceSchema";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { createServiceMetadata } from "@/lib/seo/metadata";
 
 const SLUG = "seo-services";
 
@@ -18,42 +19,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const service = (await getPublishedServiceBySlug(SLUG)) || getServiceBySlug(SLUG);
   if (!service) return {};
 
-  return {
-    title: service.metaTitle,
-    description: service.metaDescription,
+  return createServiceMetadata({
+    slug: SLUG,
+    metaTitle: service.metaTitle,
+    metaDescription: service.metaDescription,
     keywords: [
       "SEO Services",
       "Search Engine Optimization",
       "Technical SEO",
       "On Page SEO",
-      "Off Page SEO",
       "Local SEO",
-      "Google Ranking",
       "Website SEO",
       "SEO Agency India",
-      "SEO Company Bihar",
-      "Digital Marketing Services",
       "Axivon Technologies",
     ],
-    openGraph: {
-      title: service.metaTitle,
-      description: service.metaDescription,
-      type: "website",
-      siteName: "Axivon Technologies",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: service.metaTitle,
-      description: service.metaDescription,
-    },
-    alternates: {
-      canonical: `https://axivontech.in/services/${SLUG}`,
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
-  };
+    imageAlt: `${service.title} at Axivon Technologies`,
+  });
 }
 
 export default async function SEOServicesPage() {

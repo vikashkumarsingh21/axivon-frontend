@@ -16,7 +16,7 @@ interface ChatHeaderProps {
 export function ChatHeader({
   onClose,
   onReset,
-  botName = "Axivon Assistant",
+  botName = "Axivon Support",
   role = "GUEST",
   isOnline = true,
 }: ChatHeaderProps) {
@@ -53,8 +53,8 @@ export function ChatHeader({
       case "GUEST":
       default:
         return {
-          label: "Sales Desk",
-          color: "text-[#10B981] bg-[#10B981]/10 border-[#10B981]/30",
+          label: "Project Inquiry",
+          color: "text-[#e8a064] bg-[#e8a064]/10 border-[#e8a064]/30",
         };
     }
   };
