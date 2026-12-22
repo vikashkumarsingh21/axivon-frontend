@@ -1,94 +1,89 @@
 "use client";
 
 import React from "react";
-
-import { UserCheck, MessageSquare, Clock, Code2 } from "lucide-react";
-import { CONTACT_CONFIG, getWhatsAppUrl } from "@/config/contact";
+import { UserCheck, MessageSquare, Clock, Code2, Globe } from "lucide-react";
+import { COMPANY } from "@/lib/company";
+import { getWhatsAppUrl } from "@/config/contact";
 import { trackWhatsAppClick } from "@/lib/analytics";
 
 interface TrustPillar {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   title: string;
   description: string;
-  badge?: string;
+  meta: string;
   href?: string;
-  isExternal?: boolean;
 }
+
+const leadFounder = COMPANY.founders[0];
 
 const TRUST_PILLARS: TrustPillar[] = [
   {
     icon: UserCheck,
-    title: "Founder-Led Engineering",
-    description: "Every architecture and project specification is directly led and reviewed by founder Vikash Kumar.",
-    badge: "Direct Oversight",
-  },
-  {
-    icon: MessageSquare,
-    title: "Direct WhatsApp Channel",
-    description: "Connect directly with our engineering team via WhatsApp for responsive project consultation.",
-    badge: CONTACT_CONFIG.phoneDisplay,
-    href: getWhatsAppUrl("Hi Axivon, I would like to consult on a project."),
-    isExternal: true,
+    title: "Founder-Led Delivery",
+    description: `Architecture and scope reviews are led directly by ${leadFounder.name} (${leadFounder.role}) — no sales-to-junior handoff.`,
+    meta: "Direct Oversight",
   },
   {
     icon: Clock,
-    title: "24-Hour Guaranteed Response",
-    description: "Submit a project inquiry and receive a detailed, written technical evaluation within 24 business hours.",
-    badge: "Response SLA",
+    title: "Written Evaluation in 1 Day",
+    description: `Share your goals and receive a scoped technical response within ${COMPANY.contact.responseSla.toLowerCase()}.`,
+    meta: COMPANY.contact.businessHours.replace("Monday – Saturday:", "Mon–Sat"),
   },
   {
     icon: Code2,
-    title: "Modern Production Stack",
-    description: "Rigorous type safety and modular components using Next.js, TypeScript, React, and Tailwind CSS.",
-    badge: "Type-Safe Focus",
+    title: "100% Source Ownership",
+    description: `Clean ${COMPANY.frameworkStack.frontend.join(", ")} repositories with documented handover and zero vendor lock-in.`,
+    meta: "Clean Handover",
+  },
+  {
+    icon: MessageSquare,
+    title: "Direct WhatsApp & Email",
+    description: "Speak straight with the engineers building your product across discovery, sprint reviews, and post-launch support.",
+    meta: COMPANY.contact.phoneDisplay,
+    href: getWhatsAppUrl(COMPANY.contact.whatsappMessage),
   },
 ];
 
 export default function HomeTrustStrip() {
-
   return (
     <section
-      aria-label="Trust and Engineering Standards"
-      className="relative z-20 border-y border-studio-line py-10 sm:py-12"
+      aria-label="Engineering standards and trust guarantees"
+      className="border-t border-[var(--home-line)] py-14 sm:py-20"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        <div className="mb-6 flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-studio-accent">
-              Engineering standards
-            </span>
-            <h2 className="mt-1 font-heading text-lg sm:text-xl font-bold tracking-tight text-studio-ink">
-              Why Teams Build With Axivon Technologies
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--home-accent)]">
+              Engineering Standards
+            </p>
+            <h2 className="mt-2 font-heading text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[var(--home-ink)]">
+              Built for teams that value clarity over agency theater
             </h2>
           </div>
-
+          <p className="inline-flex items-center gap-2 text-xs font-medium text-[var(--home-muted)]">
+            <Globe className="h-3.5 w-3.5 text-[var(--home-accent)] shrink-0" aria-hidden="true" />
+            <span>{COMPANY.operatingModel.type}</span>
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST_PILLARS.map((pillar) => {
             const Icon = pillar.icon;
-            const content = (
-              <div
-                key={pillar.title}
-                className={`group relative flex h-full flex-col justify-between rounded-xl border border-studio-line bg-studio-panel p-5 transition-all duration-200 hover:border-[#e8a064]/40 hover:bg-[#161b23] ${
-                  pillar.href ? "cursor-pointer" : ""
-                }`}
-              >
+            const inner = (
+              <div className="editorial-card flex h-full flex-col justify-between rounded-xl p-5 sm:p-6">
                 <div>
-                  <div className="mb-3.5 flex items-center justify-between">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#2a323d] bg-[#1a202a] text-studio-accent transition-colors group-hover:border-[#e8a064]/50 group-hover:text-white">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    {pillar.badge && (
-                      <span className="rounded-md border border-[#262c36] bg-[#161a22] px-2 py-0.5 text-[10px] font-mono font-medium text-studio-muted group-hover:border-[#e8a064]/30 group-hover:text-studio-accent transition-colors">
-                        {pillar.badge}
-                      </span>
-                    )}
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--home-accent-border)] bg-[var(--home-accent-soft)] text-[var(--home-accent)]">
+                      <Icon className="h-4 w-4" strokeWidth={1.85} />
+                    </span>
+                    <span className="font-mono text-[10px] font-medium text-[var(--home-muted)] text-right">
+                      {pillar.meta}
+                    </span>
                   </div>
-                  <h3 className="font-heading text-sm font-semibold text-studio-ink tracking-tight">
+                  <h3 className="font-heading text-base font-semibold tracking-tight text-[var(--home-ink)]">
                     {pillar.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-studio-muted font-light">
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--home-muted)]">
                     {pillar.description}
                   </p>
                 </div>
@@ -100,18 +95,22 @@ export default function HomeTrustStrip() {
                 <a
                   key={pillar.title}
                   href={pillar.href}
-                  target={pillar.isExternal ? "_blank" : undefined}
-                  rel={pillar.isExternal ? "noopener noreferrer" : undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => trackWhatsAppClick("home_trust_strip")}
-                  className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/50 rounded-xl"
-                  aria-label={`${pillar.title} - ${pillar.badge || "Contact"}`}
+                  className="block h-full rounded-xl"
+                  aria-label={`${pillar.title} — ${pillar.meta}`}
                 >
-                  {content}
+                  {inner}
                 </a>
               );
             }
 
-            return <div key={pillar.title}>{content}</div>;
+            return (
+              <div key={pillar.title} className="h-full">
+                {inner}
+              </div>
+            );
           })}
         </div>
       </div>

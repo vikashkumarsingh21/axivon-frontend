@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, MapPin, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, ExternalLink, type LucideIcon } from "lucide-react";
 import { normalizeExternalUrl } from "@/lib/utils/url";
+import { normalizePortfolioOriginKey } from "@/lib/portfolio/classification";
 
 export interface DeckProject {
   id: string;
   title: string;
   category: string;
-  classification?: "Client Project" | "Internal Platform" | "Academic / IoT Prototype";
+  classification?: "Client Project" | "Internal Platform" | "Academic / IoT Prototype" | string;
   industry?: string;
   location?: string;
   description: string;
@@ -26,127 +27,149 @@ export interface StickyProjectDeckProps {
   projects: DeckProject[];
 }
 
+function getBadgeMeta(classification?: string): {
+  label: string;
+  fullLabel: string;
+  className: string;
+} {
+  const key = normalizePortfolioOriginKey(classification);
+  switch (key) {
+    case "internal":
+      return {
+        label: "Internal",
+        fullLabel: "Internal Platform",
+        className: "editorial-badge editorial-badge--internal",
+      };
+    case "academic":
+      return {
+        label: "Academic/Hackathon",
+        fullLabel: "Academic / IoT Prototype",
+        className: "editorial-badge editorial-badge--academic",
+      };
+    case "hackathon":
+      return {
+        label: "Academic/Hackathon",
+        fullLabel: "Hackathon Prototype",
+        className: "editorial-badge editorial-badge--academic",
+      };
+    case "demo":
+      return {
+        label: "Demo",
+        fullLabel: "Interactive Concept Demo",
+        className: "editorial-badge editorial-badge--demo",
+      };
+    default:
+      return {
+        label: "Client",
+        fullLabel: "Client Project",
+        className: "editorial-badge editorial-badge--client",
+      };
+  }
+}
+
 export function StickyProjectDeck({ projects }: StickyProjectDeckProps) {
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {projects.map((project) => {
         const Icon = project.icon;
         const liveUrl = normalizeExternalUrl(project.liveUrl);
+        const badge = getBadgeMeta(project.classification);
+        const caseStudyHref = `/portfolio/${project.id}`;
 
         return (
-          <div
+          <article
             key={project.id}
-            className="reveal-on-scroll group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-studio-line bg-studio-panel shadow-sm transition-colors duration-300 hover:border-[#383838] hover:bg-[#161616]"
+            className="editorial-card group flex h-full flex-col overflow-hidden rounded-2xl"
           >
-            <div>
-              {/* Media Preview */}
-              <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-studio-line bg-[#1a1a1a]">
-                <Image
-                  src={project.image}
-                  alt={project.imageAlt}
-                  fill
-                  sizes="(max-width: 767px) 100vw, (max-width: 1280px) 48vw, 600px"
-                  className="object-cover object-center opacity-90 transition-transform duration-500 ease-out group-hover:scale-105 group-hover:opacity-100"
-                />
+            {/* Media Preview with exact 3:2 ratio */}
+            <Link
+              href={caseStudyHref}
+              className="relative block aspect-[3/2] w-full overflow-hidden border-b border-[var(--home-line)] bg-[var(--home-inset)]"
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <Image
+                src={project.image}
+                alt={project.imageAlt}
+                width={900}
+                height={600}
+                sizes="(max-width: 767px) 94vw, (max-width: 1023px) 46vw, 390px"
+                className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+              />
+            </Link>
 
-                {/* Ambient vignette overlay */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/30 to-transparent" />
-
-                {/* Category & Classification Pills */}
-                <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2 pr-24">
-                  <span className="rounded-full border border-white/10 bg-studio-panel px-3 py-1 font-mono text-[11px] font-medium text-[#d4d4d4] shadow-sm">
-                    {project.category}
-                  </span>
-                  {project.classification && (
-                    <span className="rounded-full border border-[#e8a064]/30 bg-[#1a1815] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#e8a064]">
-                      {project.classification}
-                    </span>
-                  )}
-                </div>
-
-                {/* Status Badge */}
-                <span
-                  className={`absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-studio-panel px-3 py-1 text-[11px] font-medium shadow-sm ${
-                    project.status === "Live"
-                      ? "border border-emerald-500/30 text-emerald-400"
-                      : "border border-[#e8a064]/30 text-[#e8a064]"
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      project.status === "Live" ? "bg-emerald-400" : "bg-[#e8a064]"
-                    }`}
-                  />
+            {/* Body */}
+            <div className="flex flex-1 flex-col p-5 sm:p-6">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <span className={badge.className} title={badge.fullLabel}>
+                  {badge.label}
+                </span>
+                <span className="font-mono text-[11px] text-[var(--home-muted)]">
                   {project.status}
                 </span>
               </div>
 
-              {/* Card Meta & Details */}
-              <div className="p-6 sm:p-8">
-                <div className="mb-2 flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2a1f14] text-studio-accent shrink-0">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-studio-ink group-hover:text-studio-accent transition-colors">
-                    {project.title}
-                  </h3>
-                </div>
-
-                {/* Industry & Location */}
-                {(project.industry || project.location) && (
-                  <div className="flex flex-wrap items-center gap-2 mb-3 text-xs text-studio-muted">
-                    {project.industry && <span>{project.industry}</span>}
-                    {project.industry && project.location && <span>•</span>}
-                    {project.location && (
-                      <span className="text-studio-muted flex items-center gap-1">
-                        <MapPin className="h-3 w-3 text-studio-accent" />
-                        {project.location}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <p className="text-sm sm:text-base leading-relaxed text-studio-muted mb-6 max-w-3xl">
-                  {project.description}
-                </p>
-
-                {/* Tech Stack Pills */}
-                <div className="flex flex-wrap gap-1.5">
-                  {project.technologies.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-md border border-studio-line bg-[#1a1a1a] px-2.5 py-1 font-mono text-[11px] text-studio-muted"
+              <div className="flex items-start gap-2.5">
+                <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--home-line)] bg-[var(--home-band)] text-[var(--home-accent)]">
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-heading text-lg font-bold tracking-[-0.02em] leading-snug text-[var(--home-ink)]">
+                    <Link
+                      href={caseStudyHref}
+                      className="hover:text-[var(--home-accent)] transition-colors"
                     >
-                      {tech}
-                    </span>
-                  ))}
+                      {project.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[var(--home-muted)]">
+                    {project.category}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-3 text-sm leading-relaxed text-[var(--home-body)] line-clamp-3">
+                {project.description}
+              </p>
+
+              {/* Tech Stack */}
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {project.technologies.slice(0, 3).map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded border border-[var(--home-line)] bg-[var(--home-band)] px-2 py-0.5 font-mono text-[10px] text-[var(--home-muted)]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              {/* Footer Actions */}
+              <div className="mt-auto pt-5">
+                <div className="flex items-center justify-between gap-3 border-t border-[var(--home-line)] pt-4">
+                  <Link
+                    href={caseStudyHref}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--home-accent)] hover:text-[var(--home-accent-hover)] transition-colors"
+                  >
+                    <span>Case study</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  {liveUrl && (
+                    <a
+                      href={liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[var(--home-muted)] hover:text-[var(--home-ink)] transition-colors"
+                      aria-label={`Open live site for ${project.title}`}
+                    >
+                      <span>Live site</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
-
-            {/* Action Bar */}
-            <div className="flex items-center justify-between border-t border-[#222222] bg-[#121212] px-6 sm:px-8 py-4">
-              {liveUrl && (
-                <a
-                  href={liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-studio-accent transition-colors hover:text-[#f0b07a]"
-                >
-                  <span>View Live Deployment</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              )}
-
-              <Link
-                href={`/portfolio/${project.id}`}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-studio-muted transition-colors hover:text-studio-ink"
-              >
-                <span>Case Study</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
+          </article>
         );
       })}
     </div>

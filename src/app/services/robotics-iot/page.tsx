@@ -39,7 +39,7 @@ export default async function RoboticsIoTPage() {
   if (!service) notFound();
 
   return (
-    <main className="overflow-hidden bg-[#0f0f0f]">
+    <main className="overflow-hidden bg-[#F6F3EC] text-[#181715]">
       <ServiceSchema
         name={service.title}
         description={service.metaDescription}
@@ -59,9 +59,9 @@ export default async function RoboticsIoTPage() {
       <ServiceFAQ service={service} />
       
       {/* SEO Cross-link */}
-      <section className="bg-[#141414] py-16 border-t border-[#262626]">
+      <section className="bg-[#EFECE4] py-16 border-t border-[#DDD6C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h3 className="text-2xl font-bold text-white mb-4">Learn More About Educational Projects</h3>
+          <h3 className="text-2xl font-bold text-[#181715] mb-4">Learn More About Educational Projects</h3>
           <p className="text-[#a1a1aa] mb-6">
             Are you a student looking for robotics and IoT project ideas? Check out our comprehensive guide.
           </p>

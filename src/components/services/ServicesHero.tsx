@@ -22,13 +22,13 @@ export default function ServicesHero() {
           sizes="100vw"
         />
         {/* Overlay to ensure readability and brand alignment */}
-        <div className="absolute inset-0 bg-[#0f0f0f]/85" />
+        <div className="absolute inset-0 bg-[#F7F6F2]/85" />
         <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-[#0f0f0f] to-transparent" />
       </div>
 
       {/* Content */}
       <div className="relative z-10 flex max-w-4xl flex-col items-center gap-6">
-        <div className="rounded-full border border-white/10 px-4 py-1.5 bg-studio-panel">
+        <div className="rounded-full border border-[#DFDDD6] px-4 py-1.5 bg-studio-panel">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-studio-accent">
             Our Services
           </span>
@@ -48,7 +48,7 @@ export default function ServicesHero() {
         <div className="mt-8 flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
           <Link
             href="#explore-services"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-8 py-3.5 text-sm font-semibold tracking-tight text-[#0f0f0f] transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] w-full sm:w-auto"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2F4F46] px-8 py-3.5 text-sm font-semibold tracking-tight text-[#0f0f0f] transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] w-full sm:w-auto"
           >
             Explore Services
             <ArrowRight className="h-4 w-4" aria-hidden />

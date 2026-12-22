@@ -87,23 +87,23 @@ export function ServiceSheetLightbox({
         {/* Matte modal header */}
         <div className="flex items-center justify-between gap-4 border-b border-[#2a2825] px-4 py-3.5 sm:px-6">
           <div className="min-w-0">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[#e8a064] block">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#2F4F46] block">
               {active.label}
             </span>
             <h3
               id={headingId}
-              className="font-heading text-base sm:text-lg font-bold text-[#F3F5F7] truncate"
+              className="font-heading text-base sm:text-lg font-bold text-[#161817] truncate"
             >
               {active.title}
             </h3>
-            <p className="text-xs text-[#A7B0BC] truncate">{active.subtitle}</p>
+            <p className="text-xs text-[#525754] truncate">{active.subtitle}</p>
           </div>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#322f2b] bg-[#21201d] text-[#F3F5F7] hover:bg-[#2a2825] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#322f2b] bg-[#21201d] text-[#161817] hover:bg-[#2a2825] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -134,7 +134,7 @@ export function ServiceSheetLightbox({
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Previous</span>
               </button>
-              <span className="px-2 text-xs font-mono text-[#A7B0BC]">
+              <span className="px-2 text-xs font-mono text-[#525754]">
                 {activeIndex + 1} / {items.length}
               </span>
               <button
@@ -147,14 +147,14 @@ export function ServiceSheetLightbox({
               </button>
             </div>
           ) : (
-            <span className="text-xs text-[#A7B0BC]">{active.subtitle}</span>
+            <span className="text-xs text-[#525754]">{active.subtitle}</span>
           )}
 
           {active.ctaHref && (
             <Link
               href={active.ctaHref}
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-5 py-2.5 text-xs font-bold text-[#0f0f0f] hover:bg-[#f0b07a] transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2F4F46] px-5 py-2.5 text-xs font-bold text-[#0f0f0f] hover:bg-[#233C35] transition-colors"
             >
               <span>{active.ctaLabel || "Request Quote for This Tier"}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -218,12 +218,12 @@ export default function WebDevelopmentPackages({
         {/* Section Intro */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-14">
           <div className="max-w-3xl">
-            <span className="inline-block text-xs font-mono font-semibold uppercase tracking-[0.16em] text-[#e8a064] mb-3">
+            <span className="inline-block text-xs font-mono font-semibold uppercase tracking-[0.16em] text-[#2F4F46] mb-3">
               Web Development Catalogue &amp; Tiers
             </span>
             <h2
               id="web-packages-heading"
-              className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F3F5F7] text-balance"
+              className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#161817] text-balance"
             >
               Visual Service Sheets &amp; Tiered Web Packages
             </h2>
@@ -236,7 +236,7 @@ export default function WebDevelopmentPackages({
             {variant === "hub" && (
               <Link
                 href="/services/web-development"
-                className="inline-flex items-center gap-2 rounded-full border border-[#34322e] bg-[#1b1a18] px-5 py-2.5 text-xs font-semibold text-[#F3F5F7] hover:border-[#e8a064] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full border border-[#34322e] bg-[#1b1a18] px-5 py-2.5 text-xs font-semibold text-[#161817] hover:border-[#2F4F46] transition-colors"
               >
                 <span>Web Development Page</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -244,7 +244,7 @@ export default function WebDevelopmentPackages({
             )}
             <Link
               href="/pricing"
-              className="inline-flex items-center gap-2 rounded-full bg-[#e8a064] px-5 py-2.5 text-xs font-bold text-[#0f0f0f] hover:bg-[#f0b07a] transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-[#2F4F46] px-5 py-2.5 text-xs font-bold text-[#0f0f0f] hover:bg-[#233C35] transition-colors"
             >
               <span>Compare All Packages</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -269,7 +269,7 @@ export default function WebDevelopmentPackages({
                   sizes="(max-width: 1024px) 100vw, 680px"
                   className="object-contain"
                 />
-                <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-[#2b2926]/20 bg-[#141413] px-3 py-1.5 text-[11px] font-semibold text-[#F3F5F7] group-hover:bg-[#e8a064] group-hover:text-[#0f0f0f] transition-colors">
+                <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-[#2b2926]/20 bg-[#141413] px-3 py-1.5 text-[11px] font-semibold text-[#161817] group-hover:bg-[#2F4F46] group-hover:text-[#0f0f0f] transition-colors">
                   <Maximize2 className="h-3 w-3" aria-hidden="true" />
                   <span>View Sheet</span>
                 </span>
@@ -279,7 +279,7 @@ export default function WebDevelopmentPackages({
             <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <span className="rounded-full border border-[#3a3630] bg-[#21201d] px-3 py-1 text-[11px] font-mono font-semibold text-[#e8a064]">
+                  <span className="rounded-full border border-[#3a3630] bg-[#21201d] px-3 py-1 text-[11px] font-mono font-semibold text-[#2F4F46]">
                     Web Development Overview
                   </span>
                   <span className="text-xs font-mono font-semibold text-[#EDEBE6]">
@@ -287,16 +287,16 @@ export default function WebDevelopmentPackages({
                   </span>
                 </div>
 
-                <h3 className="font-heading text-2xl font-bold text-[#F3F5F7]">
+                <h3 className="font-heading text-2xl font-bold text-[#161817]">
                   What We Build &amp; Core Standards
                 </h3>
-                <p className="mt-2 text-xs sm:text-sm text-[#A7B0BC]">
+                <p className="mt-2 text-xs sm:text-sm text-[#525754]">
                   {WEB_DEVELOPMENT_OVERVIEW.deliverySummary}
                 </p>
 
                 <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="rounded-xl border border-[#2b2926] bg-[#131210] p-3.5">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#e8a064] block mb-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#2F4F46] block mb-2">
                       What We Build
                     </span>
                     <ul className="space-y-1.5 text-xs text-[#EDEBE6]">
@@ -310,7 +310,7 @@ export default function WebDevelopmentPackages({
                   </div>
 
                   <div className="rounded-xl border border-[#2b2926] bg-[#131210] p-3.5">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#e8a064] block mb-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#2F4F46] block mb-2">
                       Key Highlights
                     </span>
                     <ul className="space-y-1.5 text-xs text-[#EDEBE6]">
@@ -328,7 +328,7 @@ export default function WebDevelopmentPackages({
               <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#2a2825]">
                 <Link
                   href="/contact?service=web-development#contact-form"
-                  className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-[#e8a064] px-5 py-2.5 text-xs font-bold text-[#0f0f0f] hover:bg-[#f0b07a] transition-colors min-h-[42px]"
+                  className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-[#2F4F46] px-5 py-2.5 text-xs font-bold text-[#0f0f0f] hover:bg-[#233C35] transition-colors min-h-[42px]"
                 >
                   <span>Start Web Project</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -369,8 +369,8 @@ export default function WebDevelopmentPackages({
                   onClick={() => setActiveTierId(tab.id)}
                   className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] ${
                     isSelected
-                      ? "bg-[#e8a064] text-[#0f0f0f]"
-                      : "border border-[#2f2d29] bg-[#191816] text-[#B3AFA6] hover:border-[#4b473f] hover:text-[#F3F5F7]"
+                      ? "bg-[#2F4F46] text-[#0f0f0f]"
+                      : "border border-[#2f2d29] bg-[#191816] text-[#B3AFA6] hover:border-[#4b473f] hover:text-[#161817]"
                   }`}
                 >
                   {tab.label}
@@ -391,7 +391,7 @@ export default function WebDevelopmentPackages({
                 key={pkg.id}
                 className={`flex flex-col justify-between rounded-2xl overflow-hidden transition-colors ${
                   isPopular
-                    ? "border-2 border-[#e8a064] bg-[#181714]"
+                    ? "border-2 border-[#2F4F46] bg-[#181714]"
                     : "border border-[#2c2a27] bg-[#161513] hover:border-[#3e3b35]"
                 }`}
               >
@@ -411,7 +411,7 @@ export default function WebDevelopmentPackages({
                         sizes="(max-width: 1024px) 100vw, 580px"
                         className="object-contain"
                       />
-                      <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-[#2b2926]/20 bg-[#141413] px-3 py-1.5 text-[11px] font-semibold text-[#F3F5F7] group-hover:bg-[#e8a064] group-hover:text-[#0f0f0f] transition-colors">
+                      <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-[#2b2926]/20 bg-[#141413] px-3 py-1.5 text-[11px] font-semibold text-[#161817] group-hover:bg-[#2F4F46] group-hover:text-[#0f0f0f] transition-colors">
                         <Maximize2 className="h-3 w-3" aria-hidden="true" />
                         <span>Inspect Sheet</span>
                       </span>
@@ -423,25 +423,25 @@ export default function WebDevelopmentPackages({
                     <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
                       <div>
                         <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                          <span className="rounded-md border border-[#3a3630] bg-[#21201d] px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#e8a064]">
+                          <span className="rounded-md border border-[#3a3630] bg-[#21201d] px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#2F4F46]">
                             {pkg.tierLabel}
                           </span>
                           {isPopular && (
-                            <span className="rounded-full bg-[#e8a064] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0f0f0f]">
+                            <span className="rounded-full bg-[#2F4F46] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0f0f0f]">
                               Most Popular
                             </span>
                           )}
                         </div>
-                        <h3 className="font-heading text-xl font-bold text-[#F3F5F7]">
+                        <h3 className="font-heading text-xl font-bold text-[#161817]">
                           {pkg.name}
                         </h3>
                       </div>
 
                       <div className="text-left sm:text-right">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-[#A7B0BC] block">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-[#525754] block">
                           Starting at
                         </span>
-                        <span className="font-heading text-2xl font-extrabold text-[#F3F5F7]">
+                        <span className="font-heading text-2xl font-extrabold text-[#161817]">
                           {pkg.priceDisplay || `₹${pkg.price?.toLocaleString("en-IN")}`}
                         </span>
                       </div>
@@ -454,7 +454,7 @@ export default function WebDevelopmentPackages({
                     {/* Timeline & Support Strip */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl border border-[#2a2825] bg-[#121110] p-3 text-xs text-[#EDEBE6] mb-5">
                       <div className="flex items-center gap-2">
-                        <Clock className="h-3.5 w-3.5 text-[#e8a064] shrink-0" aria-hidden="true" />
+                        <Clock className="h-3.5 w-3.5 text-[#2F4F46] shrink-0" aria-hidden="true" />
                         <span>Delivery: {pkg.inclusions.deliveryTime}</span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -477,7 +477,7 @@ export default function WebDevelopmentPackages({
 
                 {/* Card Footer Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#2a2825] bg-[#141311] px-6 py-4">
-                  <span className="text-[11px] font-mono text-[#A7B0BC]">
+                  <span className="text-[11px] font-mono text-[#525754]">
                     {pkg.hostingDomainNote || pkg.inclusions.performance}
                   </span>
                   <div className="flex items-center gap-2.5 shrink-0">
@@ -492,8 +492,8 @@ export default function WebDevelopmentPackages({
                       href={`/contact?service=web-development&package=${encodeURIComponent(pkg.packageSlug)}#contact-form`}
                       className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors min-h-[40px] whitespace-nowrap ${
                         isPopular
-                          ? "bg-[#e8a064] text-[#0f0f0f] hover:bg-[#f0b07a]"
-                          : "border border-[#e8a064]/40 bg-[#231d16] text-[#f0b07a] hover:bg-[#e8a064] hover:text-[#0f0f0f]"
+                          ? "bg-[#2F4F46] text-[#0f0f0f] hover:bg-[#233C35]"
+                          : "border border-[#2F4F46]/40 bg-[#231d16] text-[#f0b07a] hover:bg-[#2F4F46] hover:text-[#0f0f0f]"
                       }`}
                     >
                       <span>Select {pkg.tierLabel}</span>

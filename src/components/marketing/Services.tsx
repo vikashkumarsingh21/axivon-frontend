@@ -6,30 +6,35 @@ import {
   BrainCircuit,
   PenTool,
   ArrowUpRight,
-  CheckCircle,
+  Check,
   Search,
   Megaphone,
   Layers,
   Terminal,
+  Workflow,
+  Cpu,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { SectionHeader } from "@/components/ui";
 import type { ServiceData } from "@/lib/content/content-db";
 import { SITE_FACTS } from "@/config/siteFacts";
 import { trackSelectService } from "@/lib/analytics";
 
 interface FlagshipService {
   id: string;
+  index: string;
+  slug: string;
   title: string;
-  badge: string;
-  description: string;
+  category: string;
+  outcome: string;
   href: string;
+  anchorText: string;
   icon: typeof Code2;
-  stack: string[];
   deliverables: string[];
-  highlight: string;
+  stack: string[];
   image: string;
+  imageAlt: string;
+  imageFit?: "cover" | "contain";
 }
 
 interface ServicesProps {
@@ -39,309 +44,324 @@ interface ServicesProps {
 const FLAGSHIP_SERVICES: FlagshipService[] = [
   {
     id: "web-dev",
-    title: "Web Platforms & SaaS Engineering",
-    badge: "Full-Stack Web",
-    description:
-      "We build web applications with typed APIs, accessible interfaces, and database integrations. We measure loading speed and test the journeys your customers use most.",
+    index: "01",
+    slug: "web-development",
+    title: "Web Development",
+    category: "Web Platforms",
+    outcome:
+      "Fast, accessible, SEO-ready websites and web applications built to convert visitors into qualified inquiries.",
     href: "/services/web-development",
+    anchorText: "Explore Web Development",
     icon: Code2,
-    stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Node.js", "PostgreSQL"],
     deliverables: [
-      "Optimized Core Web Vitals & high-speed performance",
-      "SSR & Edge-rendered dynamic architectures",
-      "Full API & database integrations",
+      "Server-rendered pages tuned for Core Web Vitals",
+      "Clean semantic HTML, metadata, and structured data",
+      "API, CMS, and PostgreSQL database integrations",
     ],
-    highlight: "High Availability Web Architecture",
-    image: "/assets/images/services/web-development.jpg",
+    stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS"],
+    image: "/assets/images/services/ui-ux-design-workspace.jpg",
+    imageAlt: "Hand-sketched interface wireframes and web product architecture planning",
+    imageFit: "cover",
+  },
+  {
+    id: "custom-software",
+    index: "02",
+    slug: "custom-software-development",
+    title: "Custom Software & ERP",
+    category: "Business Systems",
+    outcome:
+      "Internal dashboards, CRM workflows, role-based portals, and ERP tools tailored to how your team actually operates.",
+    href: "/services/custom-software-development",
+    anchorText: "Explore Custom Software & ERP",
+    icon: Terminal,
+    deliverables: [
+      "Role-based access, audit trails, and secure APIs",
+      "Operational dashboards, reporting, and billing flows",
+      "Maintainable modular codebase with full handover",
+    ],
+    stack: ["Node.js", "TypeScript", "PostgreSQL", "REST APIs"],
+    image: "/assets/images/services/custom-software-development.jpg",
+    imageAlt: "Custom enterprise software and ERP engineering workflow",
   },
   {
     id: "mobile-dev",
-    title: "Native & Cross-Platform Mobile Apps",
-    badge: "iOS & Android",
-    description:
-      "Fluid, responsive mobile applications that look at home on any device. We build production-ready mobile systems designed for real store approvals, fast offline states, and rapid updates.",
+    index: "03",
+    slug: "mobile-app-development",
+    title: "Mobile App Development",
+    category: "iOS & Android",
+    outcome:
+      "Responsive cross-platform and native mobile apps engineered for real store approvals, offline states, and fast updates.",
     href: "/services/mobile-app-development",
+    anchorText: "Explore Mobile App Development",
     icon: Smartphone,
-    stack: ["React Native", "Flutter", "TypeScript", "Expo", "REST APIs", "Push Services"],
     deliverables: [
-      "App Store & Google Play compliance",
-      "Native device telemetry & hardware integrations",
-      "Offline caching & background synchronization",
+      "Google Play and Apple App Store release readiness",
+      "Offline caching, push notifications, and sync",
+      "Shared API layer aligned with your web platform",
     ],
-    highlight: "Cross-Platform Codebase Parity",
+    stack: ["React Native", "Flutter", "TypeScript", "Expo"],
     image: "/assets/images/services/mobile-app-development.jpg",
+    imageAlt: "Mobile app interface design and cross-platform development",
   },
   {
     id: "ai-solutions",
-    title: "Enterprise AI & Workflow Systems",
-    badge: "AI Automation",
-    description:
-      "Pragmatic, cost-effective artificial intelligence integrated directly into operational business workflows. Custom AI agents, document processing pipelines, and conversational interfaces.",
+    index: "04",
+    slug: "ai-solutions",
+    title: "AI & Workflow Automation",
+    category: "Practical AI",
+    outcome:
+      "Cost-aware LLM integrations, document processing, and support automation embedded directly inside your business processes.",
     href: "/services/ai-solutions",
+    anchorText: "Explore AI & Automation",
     icon: BrainCircuit,
-    stack: ["Gemini 2.5", "LLM APIs", "Python", "Vector Databases", "Embeddings", "FastAPI"],
     deliverables: [
-      "Enterprise agentic workflows & tooling integration",
-      "Custom RAG search over proprietary business data",
-      "Production-grade token & cost management",
+      "Retrieval search (RAG) over your internal knowledge",
+      "Automated lead routing, summarization, and alerts",
+      "Human-in-the-loop controls and usage monitoring",
     ],
-    highlight: "Document processing and retrieval",
-    image: "/assets/images/services/ai-solutions.jpg",
-  },
-  {
-    id: "ui-ux",
-    title: "UI/UX Design Systems & Product Strategy",
-    badge: "Product Design",
-    description:
-      "Human-centered user interfaces crafted to eliminate friction and turn visitors into long-term customers. We design scalable design tokens, interaction prototypes, and brand-aligned component libraries.",
-    href: "/services/ui-ux-design",
-    icon: PenTool,
-    stack: ["Figma", "Design Tokens", "Design Systems", "Prototyping", "WCAG 2.1 AA"],
-    deliverables: [
-      "High-fidelity responsive UI components",
-      "Interactive design prototypes & usability reviews",
-      "Developer-ready design tokens & specifications",
-    ],
-    highlight: "WCAG Accessible Design Systems",
-    image: "/assets/images/services/ui-ux-design.jpg",
+    stack: ["LLM APIs", "Python", "FastAPI", "Vector Search"],
+    image: "/assets/images/services/process-workflow.jpg",
+    imageAlt: "Engineers designing automated workflows and AI integrations at a studio desk",
   },
 ];
 
 const COMPLEMENTARY_SERVICES = [
   {
-    title: "Technical SEO & Performance Audits",
-    href: "/services/seo-services",
-    icon: Search,
-    desc: "Speed optimization, structured data schemas, crawl budget recovery, and Google Core Web Vitals compliance.",
+    slug: "ui-ux-design",
+    title: "UI/UX Design Systems",
+    href: "/services/ui-ux-design",
+    icon: PenTool,
+    outcome: "Clear user journeys, interactive prototypes, and WCAG-aligned component libraries.",
   },
   {
-    title: "Performance Digital Marketing",
-    href: "/services/digital-marketing",
-    icon: Megaphone,
-    desc: "Targeted customer acquisition, conversion rate optimization (CRO), and multichannel tracking funnels.",
+    slug: "automation",
+    title: "Business Automation",
+    href: "/services/automation",
+    icon: Workflow,
+    outcome: "Eliminate repetitive spreadsheet and messaging work across sales and operations.",
   },
   {
-    title: "Cloud Infrastructure & DevOps",
+    slug: "cloud-solutions",
+    title: "Cloud & DevOps",
     href: "/services/cloud-solutions",
     icon: Layers,
-    desc: "Automated CI/CD pipelines, container orchestration, edge caching, and scalable cloud databases.",
+    outcome: "Automated CI/CD, edge caching, monitoring, and reliable cloud deployments.",
   },
   {
-    title: "Custom Enterprise Software",
-    href: "/services/custom-software-development",
-    icon: Terminal,
-    desc: "Bespoke internal systems, ERP tooling, and database automation designed for your operations.",
+    slug: "seo-services",
+    title: "Technical SEO",
+    href: "/services/seo-services",
+    icon: Search,
+    outcome: "Crawlability audits, schema markup, internal linking, and page-speed tuning.",
+  },
+  {
+    slug: "digital-marketing",
+    title: "Digital Marketing",
+    href: "/services/digital-marketing",
+    icon: Megaphone,
+    outcome: "Measurable acquisition funnels and conversion-rate improvements with clean attribution.",
+  },
+  {
+    slug: "robotics-iot",
+    title: "Robotics & IoT",
+    href: "/services/robotics-iot",
+    icon: Cpu,
+    outcome: "Connected sensor telemetry, embedded prototypes, and monitoring dashboards.",
   },
 ];
 
 export default function Services({ services }: ServicesProps = {}) {
-
-  // If dynamic services are provided from DB, overlay updated fields
-  const displayedFlagship: FlagshipService[] = services && services.length > 0
-    ? FLAGSHIP_SERVICES.map((staticSrv) => {
-        const match = services.find(
-          (s) =>
-            s.slug === staticSrv.id ||
-            (s.slug === "web-development" && staticSrv.id === "web-dev") ||
-            (s.slug === "mobile-app-development" && staticSrv.id === "mobile-dev") ||
-            staticSrv.href.endsWith(s.slug)
-        );
-        if (!match) return staticSrv;
-        return {
-          ...staticSrv,
-          title: match.title || staticSrv.title,
-          badge: match.badge || staticSrv.badge,
-          description: match.shortDescription || staticSrv.description,
-          stack: match.technologies && match.technologies.length > 0
-            ? match.technologies.map((t: any) => (typeof t === "string" ? t : t.name || ""))
-            : staticSrv.stack,
-          deliverables:
-            match.benefits && match.benefits.length > 0
-              ? match.benefits.map((b: any) => (typeof b === "string" ? b : (b.title || b.description || "")))
-              : staticSrv.deliverables,
-        };
-      })
-    : FLAGSHIP_SERVICES;
+  const displayedFlagship: FlagshipService[] =
+    services && services.length > 0
+      ? FLAGSHIP_SERVICES.map((staticSrv) => {
+          const match = services.find((s) => s.slug === staticSrv.slug);
+          if (!match) return staticSrv;
+          return {
+            ...staticSrv,
+            title: match.title === "AI Solutions" ? staticSrv.title : (match.title || staticSrv.title),
+            category: match.badge || staticSrv.category,
+          };
+        })
+      : FLAGSHIP_SERVICES;
 
   return (
-    <section id="services" className="relative py-14 sm:py-20 lg:py-28 border-t border-studio-line">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        {/* ── Desktop Sticky Layout: Sticky Heading Column on Left, 4 Discipline Cards Scrolling on Right ───── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Left Column: Sticky Header on Desktop */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
-            <SectionHeader
-              overline="Agency Capabilities"
-              heading={
-                <>
-                  Engineered with precision.{" "}
-                  <span className="text-studio-accent">Built for real business impact.</span>
-                </>
-              }
-              body="We combine creative design intuition with rigorous software engineering. Explore our core disciplines below."
-              align="left"
-            />
-            <div className="hidden lg:flex flex-col gap-3 pt-2">
-              <Link
-                href="/services"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-studio-accent hover:text-[#f0b07a] transition-colors"
-              >
-                <span>Explore All {SITE_FACTS.services.count} Services</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <div className="flex flex-wrap gap-2 pt-2">
-                {["Next.js 16", "React 19", "AI Telemetry", "TypeScript", "Cloud Systems"].map((p) => (
-                  <span key={p} className="rounded-full border border-studio-line bg-studio-panel px-3 py-1 text-xs text-studio-muted">
-                    {p}
-                  </span>
-                ))}
-              </div>
-            </div>
+    <section
+      id="services"
+      aria-labelledby="services-heading"
+      className="border-t border-[var(--home-line)] py-16 sm:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {/* Editorial Header */}
+        <div className="mb-12 flex flex-col gap-6 border-b border-[var(--home-line)] pb-8 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--home-accent)]">
+              Core Services
+            </p>
+            <h2
+              id="services-heading"
+              className="mt-2 font-heading text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.035em] leading-[1.1] text-[var(--home-ink)]"
+            >
+              Capabilities built around{" "}
+              <em className="font-serif font-normal text-[var(--home-accent)]">measurable outcomes.</em>
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[var(--home-muted)] max-w-[60ch]">
+              Focused engineering across web platforms, custom operational software, mobile apps, and applied AI — delivered by one accountable team.
+            </p>
           </div>
+          <Link
+            href="/services"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start md:self-end text-sm font-semibold text-[var(--home-accent)] underline underline-offset-4 decoration-[var(--home-accent-border)] hover:text-[var(--home-accent-hover)] transition-colors"
+          >
+            <span>View all {SITE_FACTS.services.count} services</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
 
-          {/* Right Column: 4 Flagship Discipline Cards Scrolling */}
-          <div className="lg:col-span-7 flex flex-col gap-6 sm:gap-8">
-            {displayedFlagship.map((srv) => {
-              const Icon = srv.icon;
-              return (
-                <article
-                  key={srv.id}
-                  className="service-depth group relative flex flex-col justify-between p-6 sm:p-7"
-                >
-                  <div>
-                    {/* Top Bar: Icon + Badge */}
-                    <div className="mb-6 flex items-center justify-between">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[rgba(232,160,100,0.2)] bg-[#21180f] text-studio-accent">
-                        <Icon className="h-6 w-6" strokeWidth={1.8} />
-                      </div>
-                      <span className="rounded-full border border-studio-line bg-studio-panel px-3 py-1 font-mono text-[11px] font-medium text-studio-muted">
-                        {srv.badge}
+        {/* 2×2 Primary Services Grid */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {displayedFlagship.map((srv) => {
+            const Icon = srv.icon;
+            return (
+              <article
+                key={srv.id}
+                className="editorial-card group flex h-full flex-col overflow-hidden rounded-2xl"
+              >
+                {/* Media Frame with explicit ratio to keep CLS = 0 */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--home-line)] bg-[var(--home-inset)]">
+                  <Image
+                    src={srv.image}
+                    alt={srv.imageAlt}
+                    width={960}
+                    height={600}
+                    sizes="(max-width: 767px) 94vw, (max-width: 1280px) 46vw, 590px"
+                    className={`h-full w-full ${
+                      srv.imageFit === "contain" ? "object-contain p-2" : "object-cover object-center"
+                    } transition-transform duration-300 ease-out group-hover:scale-[1.02]`}
+                  />
+                </div>
+
+                {/* Content */}
+                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs font-semibold text-[var(--home-accent)]">
+                        {srv.index}
+                      </span>
+                      <span className="h-3.5 w-px bg-[var(--home-line)]" aria-hidden="true" />
+                      <span className="text-xs font-medium text-[var(--home-muted)]">
+                        {srv.category}
                       </span>
                     </div>
-
-                    {/* Feature Image */}
-                    <div
-                      className={`relative mb-6 w-full overflow-hidden rounded-xl border border-studio-line aspect-[16/9] ${
-                        srv.id === "web-dev" ? "bg-[#f5f4ef]" : "bg-[#151412]"
-                      }`}
-                    >
-                      <Image
-                        src={srv.image}
-                        alt={srv.title}
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 700px"
-                        className={
-                          srv.id === "web-dev"
-                            ? "object-contain p-1"
-                            : "object-cover transition-transform duration-700 group-hover:scale-105"
-                        }
-                      />
-                      {srv.id !== "web-dev" && (
-                        <p className="service-image-caption">{srv.highlight}</p>
-                      )}
-                    </div>
-
-                    {/* Title & Description */}
-                    <h3 className="mb-3 font-heading text-2xl font-bold tracking-tight text-studio-ink group-hover:text-studio-accent transition-colors">
-                      {srv.title}
-                    </h3>
-                    <p className="mb-6 text-sm leading-relaxed text-studio-muted font-light">
-                      {srv.description}
-                    </p>
-
-                    {/* Deliverables Checklist */}
-                    <div className="mb-6 space-y-2 border-y border-studio-line py-4">
-                      {srv.deliverables.map((d) => (
-                        <div key={d} className="flex items-center gap-2.5 text-xs text-[#d4d4d8]">
-                          <CheckCircle className="h-3.5 w-3.5 text-studio-accent shrink-0" />
-                          <span>{d}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Tech Stack Pills */}
-                    <div className="mb-6 flex flex-wrap gap-1.5">
-                      {srv.stack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-md border border-studio-line bg-[#171717] px-2.5 py-1 font-mono text-[11px] text-studio-muted"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--home-line)] bg-[var(--home-band)] text-[var(--home-accent)]">
+                      <Icon className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                    </span>
                   </div>
 
-                  {/* Card Bottom CTA Links */}
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="font-heading text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[var(--home-ink)]">
                     <Link
-                      prefetch={false} href={srv.href}
+                      href={srv.href}
+                      prefetch={false}
                       onClick={() =>
                         trackSelectService({
-                          service_id: srv.id,
+                          service_id: srv.slug,
                           cta_location: "homepage_services_grid",
                         })
                       }
-                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-tight text-studio-accent transition-transform group-hover:translate-x-1"
+                      className="hover:text-[var(--home-accent)] transition-colors"
                     >
-                      <span>Service details</span>
-                      <ArrowUpRight className="h-4 w-4" />
+                      {srv.title}
                     </Link>
-                    {srv.id === "web-dev" && (
-                      <Link
-                        prefetch={false}
-                        href="/services/web-development#web-packages"
-                        className="rounded-full border border-[#e8a064]/35 bg-[#231b13] px-3 py-1 text-[11px] font-mono font-semibold text-[#e8a064] hover:bg-[#e8a064] hover:text-[#0f0f0f] transition-colors"
-                      >
-                        From ₹7,999 · 4 Tiers →
-                      </Link>
-                    )}
+                  </h3>
+
+                  <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--home-body)]">
+                    {srv.outcome}
+                  </p>
+
+                  <ul className="mt-5 space-y-2 border-t border-[var(--home-line)] pt-4">
+                    {srv.deliverables.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-sm text-[var(--home-muted)]">
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--home-accent)]"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
+                    <Link
+                      href={srv.href}
+                      prefetch={false}
+                      onClick={() =>
+                        trackSelectService({
+                          service_id: srv.slug,
+                          cta_location: "homepage_services_grid",
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--home-accent)] hover:text-[var(--home-accent-hover)] transition-colors"
+                    >
+                      <span>{srv.anchorText}</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                    <span className="font-mono text-[11px] text-[var(--home-muted)]">
+                      {srv.stack.slice(0, 3).join(" · ")}
+                    </span>
                   </div>
-                </article>
-              );
-            })}
-          </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
 
-        {/* ── Complementary Specialized Disciplines ─────────────── */}
-        <div className="mt-14 sm:mt-20 border-t border-studio-line pt-10 sm:pt-14">
-          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h4 className="font-heading text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-studio-muted">
-              Additional Specialized Capabilities
-            </h4>
+        {/* Complementary Services Ledger (completes all 10 verified routes) */}
+        <div className="mt-12 border-t border-[var(--home-line)] pt-10">
+          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.16em] text-[var(--home-muted)]">
+              Additional Engineering Capabilities
+            </h3>
             <Link
-              href="/services"
-              className="text-xs sm:text-sm font-semibold text-studio-accent hover:underline"
+              href="/solutions"
+              className="text-xs font-semibold text-[var(--home-accent)] hover:text-[var(--home-accent-hover)] transition-colors"
             >
-              View All {SITE_FACTS.services.count} Services →
+              Browse focused solution tracks →
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {COMPLEMENTARY_SERVICES.map((comp) => {
               const CompIcon = comp.icon;
               return (
                 <Link
-                  key={comp.title}
+                  key={comp.slug}
                   href={comp.href}
                   prefetch={false}
                   onClick={() =>
                     trackSelectService({
-                      service_id: comp.href.replace(/^\/services\//, ""),
+                      service_id: comp.slug,
                       cta_location: "homepage_complementary_services",
                     })
                   }
-                  className="service-depth group block p-5"
+                  className="editorial-card group flex h-full items-start gap-3.5 rounded-xl p-4 sm:p-5"
                 >
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#1c1c1e] text-studio-muted transition-colors group-hover:text-studio-accent">
-                    <CompIcon className="h-4 w-4" />
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--home-line)] bg-[var(--home-band)] text-[var(--home-accent)]">
+                    <CompIcon className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-heading text-sm sm:text-[15px] font-semibold text-[var(--home-ink)] group-hover:text-[var(--home-accent)] transition-colors">
+                        {comp.title}
+                      </span>
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--home-muted)] group-hover:text-[var(--home-accent)] transition-colors"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[var(--home-muted)]">
+                      {comp.outcome}
+                    </p>
                   </div>
-                  <h5 className="font-heading mb-1.5 text-sm sm:text-base font-semibold text-studio-ink group-hover:text-studio-accent transition-colors">
-                    {comp.title}
-                  </h5>
-                  <p className="text-xs sm:text-sm leading-relaxed text-studio-muted font-light">
-                    {comp.desc}
-                  </p>
                 </Link>
               );
             })}

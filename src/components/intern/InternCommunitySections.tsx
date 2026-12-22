@@ -9,7 +9,6 @@ import {
   type BadgeItem,
   type DocumentsData,
   type LaunchpadProject,
-  type LeaderboardEntry,
   type OnlinePresenceResponse,
   type ReferralData,
 } from "@/lib/intern-api";
@@ -164,123 +163,6 @@ export function OnlinePresenceSection({
   );
 }
 
-export function LeaderboardSection({
-  data,
-  currentUserId,
-}: {
-  data:
-    | {
-        ownRank: number | null;
-        ownPoints: number;
-        totalInterns: number;
-        entries: LeaderboardEntry[];
-      }
-    | undefined;
-  currentUserId: string;
-}) {
-  const [trackFilter, setTrackFilter] = useState("ALL");
-  const [durationFilter, setDurationFilter] = useState("ALL");
-
-  if (!data) return <section><p>Loading leaderboard…</p></section>;
-
-  const tracks = Array.from(new Set(data.entries.map((e) => e.track)));
-  const filtered = data.entries.filter((e) => {
-    if (trackFilter !== "ALL" && e.track !== trackFilter) return false;
-    if (
-      durationFilter !== "ALL" &&
-      String(e.durationMonths) !== durationFilter
-    )
-      return false;
-    return true;
-  });
-
-  return (
-    <>
-      <section className={styles.banner}>
-        <small>Your Current Standing</small>
-        <h2>
-          {data.ownRank ? `Rank #${data.ownRank}` : "Unranked"} of{" "}
-          {data.totalInterns} interns · {data.ownPoints} pts
-        </h2>
-      </section>
-
-      <section>
-        <div className={styles.tabs}>
-          <label style={{ minWidth: 180 }}>
-            Track
-            <select
-              value={trackFilter}
-              onChange={(e) => setTrackFilter(e.target.value)}
-            >
-              <option value="ALL">All tracks</option>
-              {tracks.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label style={{ minWidth: 160 }}>
-            Duration
-            <select
-              value={durationFilter}
-              onChange={(e) => setDurationFilter(e.target.value)}
-            >
-              <option value="ALL">All durations</option>
-              {[1, 2, 3, 6].map((m) => (
-                <option key={m} value={String(m)}>
-                  {m} {m === 1 ? "month" : "months"}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Intern</th>
-                <th>Track</th>
-                <th>Tasks</th>
-                <th>Badges</th>
-                <th>Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((row) => (
-                <tr
-                  key={row.userId}
-                  style={
-                    row.userId === currentUserId
-                      ? { background: "#f6ebe4", fontWeight: 650 }
-                      : undefined
-                  }
-                >
-                  <td>#{row.rank}</td>
-                  <td>
-                    {row.name}
-                    {row.userId === currentUserId ? " (You)" : ""}
-                  </td>
-                  <td>
-                    {row.track} · {row.durationMonths}m
-                  </td>
-                  <td>
-                    {row.verifiedTasks}/{row.totalTasks}
-                  </td>
-                  <td>{row.badgesCount}</td>
-                  <td>{row.points}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </>
-  );
-}
-
 export function BadgesSection({
   data,
 }: {
@@ -326,8 +208,6 @@ export function LaunchpadSection({
   readonly,
   busy,
   onPublish,
-  onVote,
-  onView,
 }: {
   data:
     | {
@@ -343,42 +223,14 @@ export function LaunchpadSection({
     stack: string;
     liveUrl: string;
   }) => Promise<void>;
-  onVote: (id: string) => Promise<void>;
-  onView: (id: string) => Promise<void>;
 }) {
-  const [stackFilter, setStackFilter] = useState("all");
-  const [sort, setSort] = useState<"newest" | "upvoted" | "viewed">("newest");
-
-  if (!data) return <section><p>Loading Launchpad…</p></section>;
-
-  const stacks = Array.from(
-    new Set(
-      data.items.flatMap((i) =>
-        i.stack
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      ),
-    ),
-  );
-
-  const visible = data.items
-    .filter(
-      (i) =>
-        stackFilter === "all" ||
-        i.stack.toLowerCase().includes(stackFilter.toLowerCase()),
-    )
-    .sort((a, b) => {
-      if (sort === "upvoted") return b.votesCount - a.votesCount;
-      if (sort === "viewed") return b.viewsCount - a.viewsCount;
-      return b.createdAt.localeCompare(a.createdAt);
-    });
+  if (!data) return <section><p>Loading your projects…</p></section>;
 
   return (
     <>
       {!readonly && data.publishableTasks.length > 0 && (
         <section>
-          <h2>Publish Verified Project to Launchpad</h2>
+          <h2>Save a verified project</h2>
           <form
             onSubmit={(e: FormEvent<HTMLFormElement>) => {
               e.preventDefault();
@@ -419,52 +271,17 @@ export function LaunchpadSection({
               Live Demo URL (HTTPS)
               <input name="liveUrl" type="url" required />
             </label>
-            <button disabled={busy}>Publish to Launchpad</button>
+            <button disabled={busy}>Save project</button>
           </form>
         </section>
       )}
 
       <section>
-        <h2>Intern Project Showcase</h2>
-        <div className={styles.tabs}>
-          <select
-            aria-label="Filter by stack"
-            value={stackFilter}
-            onChange={(e) => setStackFilter(e.target.value)}
-            style={{ width: "auto" }}
-          >
-            <option value="all">All stacks</option>
-            {stacks.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          {(
-            [
-              ["newest", "Newest"],
-              ["upvoted", "Most Upvoted"],
-              ["viewed", "Most Viewed"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={sort === key ? styles.tabBtnActive : styles.tabBtn}
-              onClick={() => setSort(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {visible.length === 0 && <p>No projects match this filter yet.</p>}
+        <h2>My projects</h2>
+        {!data.items.length && <p>Your saved projects will appear here.</p>}
         <div className={styles.gridCards}>
-          {visible.map((p) => (
+          {data.items.map((p) => (
             <div key={p.id} className={styles.miniCard}>
-              <small>
-                {p.authorName} · {p.authorTrack}
-              </small>
               <strong>{p.title}</strong>
               <p className={styles.metaText}>{p.stack}</p>
               <div className={styles.inlineLinks}>
@@ -472,26 +289,11 @@ export function LaunchpadSection({
                   href={p.liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => {
-                    if (!readonly) void onView(p.id);
-                  }}
                 >
                   Open Live Project
                 </a>
               </div>
-              <div className={styles.sidebarMetaRow} style={{ marginTop: 6 }}>
-                <span>{p.viewsCount} views</span>
-                <button
-                  type="button"
-                  disabled={readonly || busy}
-                  className={
-                    p.viewerVoted ? styles.accentBtn : styles.secondaryBtn
-                  }
-                  onClick={() => void onVote(p.id)}
-                >
-                  ▲ {p.votesCount} {p.viewerVoted ? "Upvoted" : "Upvote"}
-                </button>
-              </div>
+
             </div>
           ))}
         </div>

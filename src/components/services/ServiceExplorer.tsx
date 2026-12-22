@@ -38,7 +38,7 @@ export default function ServiceExplorer() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817] mb-4">
             Explore All Services
           </h2>
           <p className="text-studio-muted text-lg">
@@ -62,7 +62,7 @@ export default function ServiceExplorer() {
                 onClick={() => setActiveCategory(category)}
                 className={`px-5 py-2.5 rounded-full text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] ${
                   isActive
-                    ? "bg-[#e8a064] text-[#0f0f0f]"
+                    ? "bg-[#2F4F46] text-[#0f0f0f]"
                     : "bg-[#1a1a1a] text-studio-muted border border-studio-line hover:bg-[#222] hover:text-white"
                 }`}
               >
@@ -109,13 +109,13 @@ export default function ServiceExplorer() {
                       {service.badge}
                     </span>
                     {isWebDev && (
-                      <span className="text-[11px] font-mono font-semibold text-[#e8a064]">
+                      <span className="text-[11px] font-mono font-semibold text-[#2F4F46]">
                         From ₹7,999
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-xl font-semibold text-white mb-2.5 group-hover:text-studio-accent transition-colors">
+                  <h3 className="text-xl font-semibold text-[#161817] mb-2.5 group-hover:text-studio-accent transition-colors">
                     {service.title}
                   </h3>
                   <p className="text-studio-muted text-sm leading-relaxed mb-6 flex-grow">

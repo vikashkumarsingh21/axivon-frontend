@@ -2,150 +2,243 @@
 
 import React from "react";
 import Link from "next/link";
-import { Check, Minus, HelpCircle } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { PRICING_COMPARISON_MATRIX } from "@/config/pricing";
 
 export default function PricingComparison() {
   const renderCellContent = (val: string | boolean) => {
     if (val === true) {
       return (
-        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400">
-          <Check className="h-3.5 w-3.5" />
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#181715]">
+          <Check
+            className="h-4 w-4 shrink-0 text-[#2F4F46]"
+            strokeWidth={2}
+            aria-hidden="true"
+          />
+          <span className="sr-only">Included</span>
         </span>
       );
     }
     if (val === false) {
       return (
-        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/5 text-[#52525b]">
-          <Minus className="h-3 w-3" />
+        <span className="inline-flex items-center gap-1.5 text-xs text-[#525754]">
+          <Minus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="sr-only">Not included</span>
         </span>
       );
     }
-    return <span className="text-xs text-[#D1D5DB] leading-snug">{val}</span>;
+    const isExcludedText = /^excluded/i.test(val);
+    return (
+      <span
+        className={`text-xs leading-snug ${
+          isExcludedText ? "text-[#525754]" : "text-[#33302B]"
+        }`}
+      >
+        {val}
+      </span>
+    );
   };
 
   return (
-    <section id="comparison" className="py-16 sm:py-20 border-t border-[#1e1e1e]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        
+    <section
+      id="comparison"
+      aria-labelledby="comparison-heading"
+      className="overflow-x-clip border-t border-[#DFDDD6] bg-[#F6F3EC] py-16 sm:py-20"
+    >
+      <div className="mx-auto min-w-0 max-w-[90rem] px-5 sm:px-8 lg:px-10">
         {/* Section Header */}
-        <div className="reveal-on-scroll text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-          <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F5F7]">
-            Side-by-Side Package Comparison
+        <div className="mb-10 max-w-2xl">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+            03 // Full Feature &amp; Scope Matrix
+          </p>
+          <h2
+            id="comparison-heading"
+            className="mt-2 text-3xl font-semibold leading-[1.1] tracking-[-0.025em] text-[#181715] sm:text-4xl"
+            style={{
+              fontFamily:
+                'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+            }}
+          >
+            Every inclusion, exclusion, and{" "}
+            <em className="italic font-normal text-[#2F4F46]">support window.</em>
           </h2>
-          <p className="mt-3 text-xs sm:text-sm text-[#A7B0BC] leading-relaxed">
-            Detailed breakdown of architectural inclusions, capabilities, and delivery parameters.
+          <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-[#33302B]">
+            Side-by-side breakdown covering pages, RBAC, payment gateway, domain,
+            hosting, third-party API fees, taxes, and post-launch support.
           </p>
         </div>
 
-        {/* Responsive Table Wrapper */}
-        <div className="reveal-on-scroll overflow-x-auto rounded-2xl border border-[#2a2825] bg-[#141414]">
-          <table className="w-full text-left border-collapse min-w-[720px]">
-            {/* Table Header */}
+        {/* Mobile Stacked Comparison Cards (zero horizontal overflow) */}
+        <div className="space-y-4 md:hidden">
+          {PRICING_COMPARISON_MATRIX.map((section) => (
+            <div
+              key={section.category}
+              className="overflow-hidden rounded-xl border border-[#DDD6C8] bg-[#FFFFFF]"
+            >
+              <h3 className="border-b border-[#DDD6C8] bg-[#EFECE4] px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7D4A2F]">
+                {section.category}
+              </h3>
+              <dl className="divide-y divide-[#EAE5DA]">
+                {section.rows.map((row) => (
+                  <div key={row.feature} className="space-y-1.5 p-4 text-xs">
+                    <dt className="font-semibold text-[#181715]">{row.feature}</dt>
+                    <dd className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+                      <div className="rounded border border-[#EAE5DA] bg-[#FAF8F4] p-2">
+                        <span className="block font-mono text-[9px] uppercase text-[#525754]">T1 · ₹7,999</span>
+                        <div className="mt-0.5">{renderCellContent(row.starter)}</div>
+                      </div>
+                      <div className="rounded border border-[#C3D3CD] bg-[#EBF1EE]/60 p-2">
+                        <span className="block font-mono text-[9px] uppercase text-[#2F4F46]">T2 · ₹15,000</span>
+                        <div className="mt-0.5">{renderCellContent(row.business)}</div>
+                      </div>
+                      <div className="rounded border border-[#EAE5DA] bg-[#FAF8F4] p-2">
+                        <span className="block font-mono text-[9px] uppercase text-[#525754]">T3 · ₹27,999</span>
+                        <div className="mt-0.5">{renderCellContent(row.growth)}</div>
+                      </div>
+                      <div className="rounded border border-[#EAE5DA] bg-[#FAF8F4] p-2">
+                        <span className="block font-mono text-[9px] uppercase text-[#525754]">T4 · ₹50,000+</span>
+                        <div className="mt-0.5">{renderCellContent(row.custom)}</div>
+                      </div>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+
+        {/* Accessible Responsive Table (md+) */}
+        <div
+          className="hidden w-full min-w-0 max-w-full overflow-x-auto rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] md:block"
+          tabIndex={0}
+          role="region"
+          aria-label="Pricing package feature and exclusion comparison table"
+        >
+          <table className="w-full min-w-[760px] border-collapse text-left">
+            <caption className="sr-only">
+              Comparison of Axivon Technologies four website and software development tiers including inclusions, exclusions, revisions, and support windows.
+            </caption>
             <thead>
-              <tr className="border-b border-[#2a2825] bg-[#181715]">
-                <th className="py-5 px-6 text-xs font-semibold uppercase tracking-wider text-[#A7B0BC] w-[32%]">
-                  Feature / Capability
+              <tr className="border-b border-[#DDD6C8] bg-[#EFECE4]">
+                <th
+                  scope="col"
+                  className="w-[30%] px-5 py-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#525754]"
+                >
+                  Feature / Term
                 </th>
-                <th className="py-5 px-4 text-xs font-bold text-[#F3F5F7] w-[17%]">
+                <th
+                  scope="col"
+                  className="w-[17.5%] px-4 py-4 font-heading text-xs font-semibold text-[#181715]"
+                >
                   Tier 1 · Starter
+                  <span className="mt-0.5 block font-mono text-[11px] font-normal text-[#525754]">
+                    ₹7,999
+                  </span>
                 </th>
-                <th className="py-5 px-4 text-xs font-bold text-[#e8a064] w-[17%]">
+                <th
+                  scope="col"
+                  className="w-[17.5%] border-x border-[#C3D3CD] bg-[#EBF1EE] px-4 py-4 font-heading text-xs font-semibold text-[#181715]"
+                >
                   Tier 2 · Business
+                  <span className="mt-0.5 block font-mono text-[11px] font-medium text-[#2F4F46]">
+                    ₹15,000 · Popular
+                  </span>
                 </th>
-                <th className="py-5 px-4 text-xs font-bold text-[#F3F5F7] w-[17%]">
+                <th
+                  scope="col"
+                  className="w-[17.5%] px-4 py-4 font-heading text-xs font-semibold text-[#181715]"
+                >
                   Tier 3 · E-Commerce
+                  <span className="mt-0.5 block font-mono text-[11px] font-normal text-[#525754]">
+                    ₹27,999
+                  </span>
                 </th>
-                <th className="py-5 px-4 text-xs font-bold text-[#F3F5F7] w-[17%]">
+                <th
+                  scope="col"
+                  className="w-[17.5%] px-4 py-4 font-heading text-xs font-semibold text-[#181715]"
+                >
                   Tier 4 · Custom / SaaS
+                  <span className="mt-0.5 block font-mono text-[11px] font-normal text-[#525754]">
+                    ₹50,000+
+                  </span>
                 </th>
               </tr>
             </thead>
 
-            {/* Table Body Categorized */}
-            <tbody className="divide-y divide-[#242320]">
-              {PRICING_COMPARISON_MATRIX.map((section, sIdx) => (
-                <React.Fragment key={sIdx}>
-                  {/* Category Header Row */}
-                  <tr className="bg-[#1b1a18]">
-                    <td
+            <tbody className="divide-y divide-[#EAE5DA]">
+              {PRICING_COMPARISON_MATRIX.map((section) => (
+                <React.Fragment key={section.category}>
+                  <tr className="bg-[#FAF8F4]">
+                    <th
+                      scope="colgroup"
                       colSpan={5}
-                      className="py-3 px-6 text-[11px] font-bold uppercase tracking-widest text-[#e8a064] font-heading"
+                      className="px-5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7D4A2F]"
                     >
                       {section.category}
-                    </td>
+                    </th>
                   </tr>
 
-                  {/* Feature Rows */}
-                  {section.rows.map((row, rIdx) => (
-                    <tr
-                      key={rIdx}
-                      className="hover:bg-white/[0.02] transition-colors"
-                    >
-                      <td className="py-3.5 px-6 text-xs text-[#A7B0BC] font-medium">
+                  {section.rows.map((row) => (
+                    <tr key={row.feature} className="transition-colors hover:bg-[#FAF8F4]">
+                      <th
+                        scope="row"
+                        className="px-5 py-3.5 text-xs font-medium text-[#181715] sm:text-[13px]"
+                      >
                         {row.feature}
-                      </td>
-                      <td className="py-3.5 px-4 text-xs">
-                        {renderCellContent(row.starter)}
-                      </td>
-                      <td className="py-3.5 px-4 text-xs bg-[#e8a064]/[0.02]">
+                      </th>
+                      <td className="px-4 py-3.5 align-top">{renderCellContent(row.starter)}</td>
+                      <td className="border-x border-[#C3D3CD] bg-[#EBF1EE]/50 px-4 py-3.5 align-top">
                         {renderCellContent(row.business)}
                       </td>
-                      <td className="py-3.5 px-4 text-xs">
-                        {renderCellContent(row.growth)}
-                      </td>
-                      <td className="py-3.5 px-4 text-xs">
-                        {renderCellContent(row.custom)}
-                      </td>
+                      <td className="px-4 py-3.5 align-top">{renderCellContent(row.growth)}</td>
+                      <td className="px-4 py-3.5 align-top">{renderCellContent(row.custom)}</td>
                     </tr>
                   ))}
                 </React.Fragment>
               ))}
             </tbody>
 
-            {/* Table Footer with Direct Action Buttons */}
             <tfoot>
-              <tr className="border-t border-[#2a2825] bg-[#181715]">
-                <td className="py-5 px-6 text-xs text-[#A7B0BC] font-medium">
-                  Ready to proceed?
+              <tr className="border-t border-[#DDD6C8] bg-[#EFECE4]">
+                <td className="px-5 py-4 text-xs font-medium text-[#525754]">
+                  Start with a written scope
                 </td>
-                <td className="py-5 px-4">
+                <td className="px-4 py-4">
                   <Link
                     href="/contact?service=web-development&package=starter#contact-form"
-                    className="inline-block text-[11px] font-semibold text-[#D1D5DB] hover:text-white transition-colors"
+                    className="text-xs font-semibold text-[#181715] underline underline-offset-4 transition-colors hover:text-[#2F4F46]"
                   >
-                    Select Tier 1 &rarr;
+                    Select Tier 1 →
                   </Link>
                 </td>
-                <td className="py-5 px-4 bg-[#e8a064]/[0.03]">
+                <td className="border-x border-[#C3D3CD] bg-[#EBF1EE] px-4 py-4">
                   <Link
                     href="/contact?service=web-development&package=business#contact-form"
-                    className="inline-block text-[11px] font-semibold text-[#e8a064] hover:underline"
+                    className="text-xs font-semibold text-[#2F4F46] underline underline-offset-4 transition-colors hover:text-[#181715]"
                   >
-                    Select Tier 2 &rarr;
+                    Select Tier 2 →
                   </Link>
                 </td>
-                <td className="py-5 px-4">
+                <td className="px-4 py-4">
                   <Link
                     href="/contact?service=web-development&package=ecommerce#contact-form"
-                    className="inline-block text-[11px] font-semibold text-[#A7B0BC] hover:text-white transition-colors"
+                    className="text-xs font-semibold text-[#181715] underline underline-offset-4 transition-colors hover:text-[#2F4F46]"
                   >
-                    Select Tier 3 &rarr;
+                    Select Tier 3 →
                   </Link>
                 </td>
-                <td className="py-5 px-4">
+                <td className="px-4 py-4">
                   <Link
                     href="/contact?service=web-development&package=custom#contact-form"
-                    className="inline-block text-[11px] font-semibold text-[#A7B0BC] hover:text-white transition-colors"
+                    className="text-xs font-semibold text-[#181715] underline underline-offset-4 transition-colors hover:text-[#2F4F46]"
                   >
-                    Select Tier 4 &rarr;
+                    Select Tier 4 →
                   </Link>
                 </td>
               </tr>
             </tfoot>
           </table>
         </div>
-
       </div>
     </section>
   );

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
-import { AlertCircle, ArrowRight, CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { AlertCircle, ArrowUpRight, CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import { RequiredPolicyAcknowledgement } from "@/components/legal/RequiredPolicyAcknowledgement";
 import { getWhatsAppUrl } from "@/config/contact";
+import { COMPANY } from "@/lib/company";
 import {
   captureFirstTouchAttribution,
   mergeLeadAttribution,
@@ -30,10 +31,15 @@ export interface LeadCaptureFormProps {
   className?: string;
 }
 
+const INPUT_CLASS =
+  "mt-1.5 w-full rounded-xl border border-[var(--home-line-strong,#2d2a25)] bg-[var(--home-bg,#11100e)] px-3.5 py-2.5 text-sm text-[var(--home-ink,#f3f2ef)] placeholder:text-[var(--home-muted,#6e6b65)] focus:border-[var(--home-accent,#e8a064)] transition-colors";
+
+const LABEL_CLASS = "block text-xs font-medium text-[var(--home-body,#d4d2cc)]";
+
 export function LeadCaptureForm({
   formId,
   heading = "Request Your Project Plan",
-  subheading = "Share your goals below and get a scoped timeline and cost breakdown within 24 hours.",
+  subheading = "Share your goals below and get a scoped timeline and cost breakdown within 1 business day.",
   defaultService = "Business Website Development",
   campaignId,
   source = "WEBSITE_FORM",
@@ -176,20 +182,20 @@ export function LeadCaptureForm({
         id={formId}
         role="status"
         aria-live="polite"
-        className={`rounded-2xl border border-[#2a2722] bg-[#161513] p-6 sm:p-8 ${className}`}
+        className={`rounded-2xl border border-[var(--home-line,#2a2722)] bg-[var(--home-surface,#161513)] p-6 sm:p-8 ${className}`}
       >
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-          <CheckCircle2 className="h-5 w-5" />
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--home-accent-border,#6e4e39)] bg-[var(--home-accent-soft,#2e231c)] text-[var(--home-accent,#e8a064)]">
+          <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h3 className="mt-4 text-xl font-semibold text-[#f3f2ef]">
+        <h3 className="mt-4 font-heading text-xl font-bold text-[var(--home-ink,#f3f2ef)]">
           Inquiry Confirmed
         </h3>
-        <p className="mt-2 text-sm leading-6 text-[#b3b0a9]">
+        <p className="mt-2 text-sm leading-6 text-[var(--home-body,#b3b0a9)]">
           Your inquiry has been saved to our engineering queue. Reference ID:{" "}
-          <span className="font-mono font-semibold text-[#e8a064]">{referenceId}</span>
+          <span className="font-mono font-semibold text-[var(--home-accent,#e8a064)]">{referenceId}</span>
         </p>
-        <p className="mt-2 text-xs text-[#8f8c85]">
-          Expect a response from our team within 24 hours.
+        <p className="mt-2 text-xs text-[var(--home-muted,#8f8c85)]">
+          Expect a written response within {COMPANY.contact.responseSla.toLowerCase()}.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a
@@ -200,10 +206,10 @@ export function LeadCaptureForm({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackWhatsAppClick(`${formId}_confirmation`, serviceInterest, campaignId)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#e8a064] px-5 py-2.5 text-sm font-semibold text-[#11100e] transition-colors hover:bg-[#f0b07a]"
+            className="inline-flex items-center gap-2 rounded-full bg-[var(--home-accent,#e8a064)] px-5 py-2.5 text-sm font-semibold text-[var(--home-accent-ink,#11100e)] transition-colors hover:bg-[var(--home-accent-hover,#f0b07a)]"
           >
-            <MessageCircle className="h-4 w-4" />
-            Fast-Track on WhatsApp
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span>Continue on WhatsApp</span>
           </a>
           <button
             type="button"
@@ -212,7 +218,7 @@ export function LeadCaptureForm({
               setMessage("");
               formStartedRef.current = false;
             }}
-            className="rounded-full border border-[#302c26] bg-[#1e1c19] px-5 py-2.5 text-sm font-medium text-[#d4d2cc] transition-colors hover:border-[#e8a064]/50"
+            className="rounded-full border border-[var(--home-line-strong,#302c26)] bg-[var(--home-band,#1e1c19)] px-5 py-2.5 text-sm font-medium text-[var(--home-ink,#d4d2cc)] transition-colors hover:border-[var(--home-accent,#e8a064)]"
           >
             Send Another Request
           </button>
@@ -225,13 +231,18 @@ export function LeadCaptureForm({
     <section
       id={formId}
       aria-labelledby={headingId}
-      className={`rounded-2xl border border-[#2a2722] bg-[#161513] p-6 sm:p-8 ${className}`}
+      className={`rounded-2xl border border-[var(--home-line,#2a2722)] bg-[var(--home-surface,#161513)] p-6 sm:p-8 scroll-mt-24 ${className}`}
     >
       <div className="mb-6">
-        <h2 id={headingId} className="text-2xl font-semibold tracking-tight text-[#f3f2ef]">
+        <h2
+          id={headingId}
+          className="font-heading text-2xl font-bold tracking-[-0.025em] text-[var(--home-ink,#f3f2ef)]"
+        >
           {heading}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-[#a7a49d]">{subheading}</p>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--home-muted,#a7a49d)]">
+          {subheading}
+        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -251,8 +262,8 @@ export function LeadCaptureForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor={`${formId}-name`} className="block text-xs font-medium text-[#d4d2cc]">
-              Full Name <span className="text-[#e8a064]">*</span>
+            <label htmlFor={`${formId}-name`} className={LABEL_CLASS}>
+              Full Name <span className="text-[var(--home-accent,#e8a064)]">*</span>
             </label>
             <input
               id={`${formId}-name`}
@@ -265,16 +276,18 @@ export function LeadCaptureForm({
               onChange={(e) => setName(e.target.value)}
               placeholder="Your full name"
               aria-invalid={Boolean(fieldErrors.name)}
-              className="mt-1.5 w-full rounded-xl border border-[#2d2a25] bg-[#11100e] px-3.5 py-2.5 text-sm text-[#f3f2ef] placeholder:text-[#6e6b65] focus:border-[#e8a064] focus:outline-none"
+              className={INPUT_CLASS}
             />
             {fieldErrors.name && (
-              <p className="mt-1 text-xs text-red-400">{fieldErrors.name}</p>
+              <p className="mt-1 text-xs font-medium text-[var(--home-error,#f29b94)]">
+                {fieldErrors.name}
+              </p>
             )}
           </div>
 
           <div>
-            <label htmlFor={`${formId}-email`} className="block text-xs font-medium text-[#d4d2cc]">
-              Email Address <span className="text-[#e8a064]">*</span>
+            <label htmlFor={`${formId}-email`} className={LABEL_CLASS}>
+              Email Address <span className="text-[var(--home-accent,#e8a064)]">*</span>
             </label>
             <input
               id={`${formId}-email`}
@@ -287,17 +300,19 @@ export function LeadCaptureForm({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
               aria-invalid={Boolean(fieldErrors.email)}
-              className="mt-1.5 w-full rounded-xl border border-[#2d2a25] bg-[#11100e] px-3.5 py-2.5 text-sm text-[#f3f2ef] placeholder:text-[#6e6b65] focus:border-[#e8a064] focus:outline-none"
+              className={INPUT_CLASS}
             />
             {fieldErrors.email && (
-              <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>
+              <p className="mt-1 text-xs font-medium text-[var(--home-error,#f29b94)]">
+                {fieldErrors.email}
+              </p>
             )}
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor={`${formId}-phone`} className="block text-xs font-medium text-[#d4d2cc]">
+            <label htmlFor={`${formId}-phone`} className={LABEL_CLASS}>
               Phone / WhatsApp (Optional)
             </label>
             <input
@@ -310,15 +325,17 @@ export function LeadCaptureForm({
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91 98XXXXXXXX"
               aria-invalid={Boolean(fieldErrors.phone)}
-              className="mt-1.5 w-full rounded-xl border border-[#2d2a25] bg-[#11100e] px-3.5 py-2.5 text-sm text-[#f3f2ef] placeholder:text-[#6e6b65] focus:border-[#e8a064] focus:outline-none"
+              className={INPUT_CLASS}
             />
             {fieldErrors.phone && (
-              <p className="mt-1 text-xs text-red-400">{fieldErrors.phone}</p>
+              <p className="mt-1 text-xs font-medium text-[var(--home-error,#f29b94)]">
+                {fieldErrors.phone}
+              </p>
             )}
           </div>
 
           <div>
-            <label htmlFor={`${formId}-company`} className="block text-xs font-medium text-[#d4d2cc]">
+            <label htmlFor={`${formId}-company`} className={LABEL_CLASS}>
               Company / Business Name (Optional)
             </label>
             <input
@@ -330,15 +347,15 @@ export function LeadCaptureForm({
               onFocus={markFormStarted}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder="Company or studio"
-              className="mt-1.5 w-full rounded-xl border border-[#2d2a25] bg-[#11100e] px-3.5 py-2.5 text-sm text-[#f3f2ef] placeholder:text-[#6e6b65] focus:border-[#e8a064] focus:outline-none"
+              className={INPUT_CLASS}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor={`${formId}-service`} className="block text-xs font-medium text-[#d4d2cc]">
-              Service Needed
+            <label htmlFor={`${formId}-service`} className={LABEL_CLASS}>
+              Service Interest
             </label>
             <select
               id={`${formId}-service`}
@@ -348,7 +365,7 @@ export function LeadCaptureForm({
               onChange={(e) =>
                 setServiceOverride({ forDefault: defaultService, value: e.target.value })
               }
-              className="mt-1.5 w-full rounded-xl border border-[#2d2a25] bg-[#11100e] px-3.5 py-2.5 text-sm text-[#f3f2ef] focus:border-[#e8a064] focus:outline-none"
+              className={INPUT_CLASS}
             >
               {Array.from(new Set([defaultService, ...serviceOptions])).map((opt) => (
                 <option key={opt} value={opt}>
@@ -359,7 +376,7 @@ export function LeadCaptureForm({
           </div>
 
           <div>
-            <label htmlFor={`${formId}-budget`} className="block text-xs font-medium text-[#d4d2cc]">
+            <label htmlFor={`${formId}-budget`} className={LABEL_CLASS}>
               Estimated Budget (Optional)
             </label>
             <select
@@ -368,7 +385,7 @@ export function LeadCaptureForm({
               value={budgetRange}
               onFocus={markFormStarted}
               onChange={(e) => setBudgetRange(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#2d2a25] bg-[#11100e] px-3.5 py-2.5 text-sm text-[#f3f2ef] focus:border-[#e8a064] focus:outline-none"
+              className={INPUT_CLASS}
             >
               <option value="">Select a range (optional)</option>
               {LEAD_BUDGET_RANGES.map((range) => (
@@ -381,7 +398,7 @@ export function LeadCaptureForm({
         </div>
 
         <div>
-          <label htmlFor={`${formId}-message`} className="block text-xs font-medium text-[#d4d2cc]">
+          <label htmlFor={`${formId}-message`} className={LABEL_CLASS}>
             Project Scope or Goals (Optional)
           </label>
           <textarea
@@ -392,11 +409,11 @@ export function LeadCaptureForm({
             onFocus={markFormStarted}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Briefly share your key requirements, target timeline, or current challenges."
-            className="mt-1.5 w-full rounded-xl border border-[#2d2a25] bg-[#11100e] px-3.5 py-2.5 text-sm text-[#f3f2ef] placeholder:text-[#6e6b65] focus:border-[#e8a064] focus:outline-none"
+            className={INPUT_CLASS}
           />
         </div>
 
-        <div className="space-y-3 border-t border-[#26231e] pt-4">
+        <div className="space-y-3 border-t border-[var(--home-line,#26231e)] pt-4">
           <RequiredPolicyAcknowledgement
             checked={privacyAcknowledged}
             onChange={(checked) => {
@@ -414,7 +431,7 @@ export function LeadCaptureForm({
             errorMessage={fieldErrors.privacyAcknowledged}
           />
 
-          <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#a7a49d]">
+          <label className="flex cursor-pointer items-start gap-3 text-xs sm:text-sm leading-relaxed text-[var(--home-muted,#a7a49d)]">
             <input
               type="checkbox"
               name="marketingOptIn"
@@ -423,11 +440,11 @@ export function LeadCaptureForm({
                 markFormStarted();
                 setMarketingOptIn(e.target.checked);
               }}
-              className="mt-0.5 h-4 w-4 rounded border-[#3d3830] bg-[#11100e] accent-[#e8a064]"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--home-line-strong,#3d3830)] bg-[var(--home-bg,#11100e)] accent-[var(--home-accent,#e8a064)]"
             />
             <span>
-              Optional: Send me occasional software updates, architecture guides, and seasonal offers
-              from Axivon Technologies.
+              Optional: Send me occasional engineering guides, updates, and seasonal offers from{" "}
+              {COMPANY.brandName}.
             </span>
           </label>
         </div>
@@ -437,9 +454,9 @@ export function LeadCaptureForm({
             id={statusRegionId}
             role="alert"
             aria-live="assertive"
-            className="flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300"
+            className="flex items-start gap-2.5 rounded-xl border border-[var(--home-error,#f29b94)]/40 bg-[var(--home-band,#1e1c19)] px-4 py-3 text-xs font-medium text-[var(--home-error,#f29b94)]"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -448,17 +465,17 @@ export function LeadCaptureForm({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#e8a064] px-6 py-3 text-sm font-semibold text-[#11100e] transition-colors hover:bg-[#f0b07a] disabled:opacity-60"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--home-accent,#e8a064)] px-6 py-3 text-sm font-semibold text-[var(--home-accent-ink,#11100e)] transition-colors hover:bg-[var(--home-accent-hover,#f0b07a)] disabled:opacity-60 min-h-[46px]"
           >
             {submitting ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Submitting...
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Submitting...</span>
               </>
             ) : (
               <>
-                {submitLabel}
-                <ArrowRight className="h-4 w-4" />
+                <span>{submitLabel}</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}
           </button>
@@ -470,10 +487,10 @@ export function LeadCaptureForm({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackWhatsAppClick(`${formId}_inline`, serviceInterest, campaignId)}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#302c26] bg-[#1e1c19] px-5 py-3 text-sm font-medium text-[#e4e2dd] transition-colors hover:border-[#e8a064]/50 hover:text-[#e8a064]"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--home-line-strong,#302c26)] bg-[var(--home-band,#1e1c19)] px-5 py-3 text-sm font-medium text-[var(--home-ink,#e4e2dd)] transition-colors hover:border-[var(--home-accent,#e8a064)] hover:text-[var(--home-accent,#e8a064)] min-h-[46px]"
           >
-            <MessageCircle className="h-4 w-4 text-[#e8a064]" />
-            WhatsApp
+            <MessageCircle className="h-4 w-4 text-[var(--home-accent,#e8a064)]" aria-hidden="true" />
+            <span>WhatsApp</span>
           </a>
         </div>
       </form>

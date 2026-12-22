@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { CAREERS_FAQS } from "@/data/careers";
 
 interface CareersFAQProps {
@@ -12,29 +12,34 @@ export default function CareersFAQ({ faqs }: CareersFAQProps = {}) {
   const faqList = faqs && faqs.length > 0 ? faqs : CAREERS_FAQS;
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const toggleAccordion = (idx: number) => {
-    setOpenIndex(openIndex === idx ? null : idx);
-  };
-
   return (
-    <section id="faq" className="py-16 sm:py-24 bg-[#0B0D10] border-b border-[#1E2530]">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10B981]/10 text-[#10B981] text-xs font-semibold uppercase tracking-wider mb-3">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>Candidate FAQs</span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-bold text-[#F3F5F7] tracking-tight mb-3">
-            Frequently Asked Questions
+    <section
+      id="faq"
+      aria-labelledby="careers-faq-heading"
+      className="border-t border-[#DFDDD6] bg-[#EFECE4] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-4xl px-5 sm:px-8">
+        <div className="mb-10 text-center">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+            Candidate FAQs
+          </p>
+          <h2
+            id="careers-faq-heading"
+            className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[#181715] sm:text-4xl"
+            style={{
+              fontFamily:
+                'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+            }}
+          >
+            Frequently asked questions
           </h2>
-          <p className="text-sm sm:text-base text-[#A7B0BC] leading-relaxed font-light">
-            Everything you need to know about applying, remote workflows, and internship expectations.
+          <p className="mt-2 text-sm text-[#525754] sm:text-base">
+            Everything you need to know about applying, remote workflows, and internship
+            expectations.
           </p>
         </div>
 
-        {/* FAQ Accordion List */}
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           {faqList.map((faq, idx) => {
             const isOpen = openIndex === idx;
             const contentId = `faq-content-${idx}`;
@@ -43,25 +48,25 @@ export default function CareersFAQ({ faqs }: CareersFAQProps = {}) {
             return (
               <div
                 key={idx}
-                className="rounded-2xl bg-[#151A21] border border-[#29313B] overflow-hidden transition-colors"
+                className="overflow-hidden rounded-xl border border-[#DDD6C8] bg-[#FFFFFF]"
               >
                 <button
                   id={buttonId}
-                  onClick={() => toggleAccordion(idx)}
+                  type="button"
+                  onClick={() => setOpenIndex(isOpen ? null : idx)}
                   aria-expanded={isOpen}
                   aria-controls={contentId}
-                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
+                  className="flex w-full items-center justify-between gap-4 p-5 text-left transition-colors hover:bg-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46]"
                 >
-                  <span className="text-sm sm:text-base font-semibold text-[#F3F5F7]">
+                  <span className="font-heading text-sm font-semibold text-[#181715] sm:text-base">
                     {faq.question}
                   </span>
-                  <div
-                    className={`w-7 h-7 rounded-lg bg-[#1B222B] border border-[#29313B] flex items-center justify-center text-[#A7B0BC] shrink-0 transition-transform duration-200 ${
-                      isOpen ? "rotate-180 text-[#10B981]" : ""
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-[#525754] transition-transform duration-200 ${
+                      isOpen ? "rotate-180 text-[#2F4F46]" : ""
                     }`}
-                  >
-                    <ChevronDown className="w-4 h-4" />
-                  </div>
+                    aria-hidden="true"
+                  />
                 </button>
 
                 {isOpen && (
@@ -69,7 +74,7 @@ export default function CareersFAQ({ faqs }: CareersFAQProps = {}) {
                     id={contentId}
                     role="region"
                     aria-labelledby={buttonId}
-                    className="px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm text-[#A7B0BC] leading-relaxed font-light border-t border-[#1E2530] pt-4"
+                    className="border-t border-[#EAE5DA] px-5 pt-4 pb-5 text-xs leading-relaxed text-[#33302B] sm:text-sm"
                   >
                     {faq.answer}
                   </div>

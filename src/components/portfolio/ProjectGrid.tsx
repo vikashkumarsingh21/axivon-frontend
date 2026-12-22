@@ -59,10 +59,10 @@ export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
   const filteredProjects = filterPortfolioProjects(source, activeCategory, activeOrigin);
 
   return (
-    <section id="all-projects" className="bg-[#0f0f0f] py-20 sm:py-14 sm:py-20 lg:py-32" aria-labelledby="all-projects-heading">
+    <section id="all-projects" className="bg-[#F7F6F2] py-20 sm:py-14 sm:py-20 lg:py-32" aria-labelledby="all-projects-heading">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="all-projects-heading" className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#f4f4f5] mb-4">All Projects</h2>
-        <p className="text-[#a1a1aa] text-lg max-w-xl mb-10">
+        <h2 id="all-projects-heading" className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817] mb-4">All Projects</h2>
+        <p className="text-[#525754] text-lg max-w-xl mb-10">
           Browse our documented client builds, internal platforms, and technical prototypes.
         </p>
 
@@ -79,8 +79,8 @@ export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
         </p>
 
         {filteredProjects.length === 0 ? (
-          <div className="rounded-2xl border border-[#242424] bg-[#141414] p-10 text-center">
-            <p className="text-sm text-[#a1a1aa]">No projects matched that filter combination.</p>
+          <div className="rounded-2xl border border-[#242424] bg-[#FFFFFF] p-10 text-center">
+            <p className="text-sm text-[#525754]">No projects matched that filter combination.</p>
             <button
               type="button"
               onClick={() => {
@@ -88,7 +88,7 @@ export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
                 setActiveOrigin('all');
                 syncFilterUrl('All', 'all');
               }}
-              className="mt-4 rounded-full bg-[#e8a064] px-5 py-2 text-xs font-semibold text-[#0f0f0f] hover:bg-[#f0b07a]"
+              className="mt-4 rounded-full bg-[#2F4F46] px-5 py-2 text-xs font-semibold text-white hover:bg-[#233C35]"
             >
               Reset Filters
             </button>
@@ -97,7 +97,7 @@ export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {filteredProjects.map((project: PortfolioProject, index: number) => {
             const isFirst = index === 0;
-            const cardClasses = `bg-[#141414] border border-[#1e1e1e] hover:border-[#2a2a2a] transition-colors rounded-xl overflow-hidden flex flex-col ${isFirst ? 'lg:col-span-2' : ''}`;
+            const cardClasses = `bg-[#FFFFFF] border border-[#1e1e1e] hover:border-[#2a2a2a] transition-colors rounded-xl overflow-hidden flex flex-col ${isFirst ? 'lg:col-span-2' : ''}`;
             
             const statusColor = project.status === 'Live' ? 'bg-[#4ade80]/10 text-[#4ade80]' : 'bg-[#D97706]/10 text-[#D97706]';
             
@@ -125,10 +125,10 @@ export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
                 <div className="p-6 flex flex-col flex-grow">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="uppercase text-[11px] tracking-widest text-[#e8a064]">
+                      <span className="uppercase text-[11px] tracking-widest text-[#2F4F46]">
                         {project.category}
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded border border-white/10 bg-[#1a1a1a] text-[#d4d4d8]">
+                      <span className="text-[10px] px-2 py-0.5 rounded border border-[#DFDDD6] bg-[#1a1a1a] text-[#2E3230]">
                         {getClassificationLabel(project.classification)}
                       </span>
                     </div>
@@ -137,13 +137,13 @@ export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
                     </span>
                   </div>
                   
-                  <h3 className="text-lg font-semibold text-[#f4f4f5] mb-2">{project.title}</h3>
-                  <p className="text-sm text-[#a1a1aa] line-clamp-2 mb-6 flex-grow">{project.shortDescription}</p>
+                  <h3 className="text-lg font-semibold text-[#161817] mb-2">{project.title}</h3>
+                  <p className="text-sm text-[#525754] line-clamp-2 mb-6 flex-grow">{project.shortDescription}</p>
                   
                   <div className="mt-auto">
                     <div className="flex flex-wrap gap-2 mb-6">
                       {project.technologies.slice(0, 4).map(tech => (
-                        <span key={tech} className="text-[11px] text-[#a1a1aa] bg-[#1a1a1a] px-2 py-1 rounded-md border border-white/5">
+                        <span key={tech} className="text-[11px] text-[#525754] bg-[#1a1a1a] px-2 py-1 rounded-md border border-[#DFDDD6]">
                           {tech}
                         </span>
                       ))}
@@ -155,14 +155,14 @@ export default function ProjectGrid({ projects }: ProjectGridProps = {}) {
                           href={normalizeExternalUrl(project.liveUrl)!} 
                           target="_blank" 
                           rel="noopener noreferrer" 
-                          className="text-[#e8a064] hover:text-[#d4915c] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] rounded-sm"
+                          className="text-[#2F4F46] hover:text-[#d4915c] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] rounded-sm"
                         >
                           View Live Website
                         </a>
                       )}
                       <Link 
                         href={`/portfolio/${project.slug}`} 
-                        className="text-white hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] rounded-sm"
+                        className="text-white hover:text-[#2E3230] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] rounded-sm"
                       >
                         Read Case Study
                       </Link>

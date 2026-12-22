@@ -551,7 +551,7 @@ function ProjectCard({ project, index, reduced }: { project: PortfolioProject; i
 
         {/* ── Preview / image placeholder area ── */}
         <div
-          className="relative h-48 flex-shrink-0 overflow-hidden bg-[#0c0c0c] border-b border-white/5"
+          className="relative h-48 flex-shrink-0 overflow-hidden bg-[#0c0c0c] border-b border-[#DFDDD6]"
         >
           {/* Real Project Thumbnail */}
           <div className="absolute inset-0 transition-transform duration-500 ease-out" style={{ transform: hovered ? "scale(1.05)" : "scale(1)" }}>
@@ -641,7 +641,7 @@ function ProjectCard({ project, index, reduced }: { project: PortfolioProject; i
               aria-label={`View case study for ${project.title}`}
               whileHover={reduced ? {} : { scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] transition-colors"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] transition-colors"
               style={{
                 background: `linear-gradient(135deg, ${project.accentPrimary} 0%, ${project.accentSecondary} 100%)`,
                 color: "#0f0f0f",
@@ -657,7 +657,7 @@ function ProjectCard({ project, index, reduced }: { project: PortfolioProject; i
               aria-label={`View live demo for ${project.title}`}
               whileHover={reduced ? {} : { scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] transition-colors"
               style={{
                 background: "rgba(255,255,255,0.05)",
                 border: "1px solid rgba(255,255,255,0.12)",

@@ -395,44 +395,44 @@ export default function ContactForm() {
   };
 
   return (
-    <section id="contact-form" className="bg-[#0f0f0f] py-16 sm:py-20 lg:py-28 border-b border-[#1e1e1e]">
+    <section id="contact-form" className="bg-[#F7F6F2] py-16 sm:py-20 lg:py-28 border-b border-[#1e1e1e]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
           
           {/* Left Column: Contextual Guidance */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#e8a064]/20 bg-[#e8a064]/10 px-3.5 py-1 text-xs font-mono font-semibold tracking-wider text-[#e8a064] mb-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#B7C5BE] bg-[#E7ECE9] px-3.5 py-1 text-xs font-mono font-semibold tracking-wider text-[#2F4F46] mb-4">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Client Inquiries &amp; Project Estimates</span>
               </div>
 
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-[#F3F5F7] mb-6 text-balance">
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-[#161817] mb-6 text-balance">
                 Let&apos;s build a solution tailored to your goals.
               </h2>
-              <p className="text-[#A7B0BC] text-base sm:text-lg leading-relaxed max-w-md font-light text-pretty">
+              <p className="text-[#525754] text-base sm:text-lg leading-relaxed max-w-md font-light text-pretty">
                 Whether you have a full functional specification, want to build on one of our live demo architectures, or just have an idea, we&apos;re here to engineer a system that delivers measurable results.
               </p>
               
               <div className="mt-8 space-y-4">
                 {/* Direct Phone / Click to Call */}
-                <div className="flex items-start gap-3.5 rounded-xl border border-[#222730] bg-[#141820]/60 p-4 transition-colors hover:border-[#e8a064]/40">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#e8a064]">
+                <div className="flex items-start gap-3.5 rounded-xl border border-[#DFDDD6] bg-[#FFFFFF] p-4 transition-colors hover:border-[#2F4F46]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#2F4F46]">
                     <Phone className="h-4 w-4" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#7E8997]">
+                      <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#525754]">
                         Direct Phone
                       </h3>
-                      <span className="text-[10px] font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-mono font-medium text-[#2F4F46] bg-[#E7ECE9] px-2 py-0.5 rounded-full">
                         Click to call
                       </span>
                     </div>
                     <a
                       href={getPhoneTelLink()}
                       onClick={() => trackPhoneClick("contact_page_block", formData.service)}
-                      className="mt-1 text-sm font-semibold text-[#F3F5F7] hover:text-[#e8a064] transition-colors block font-mono"
+                      className="mt-1 text-sm font-semibold text-[#161817] hover:text-[#2F4F46] transition-colors block font-mono"
                     >
                       {CONTACT_CONFIG.phoneDisplay}
                     </a>
@@ -440,16 +440,16 @@ export default function ContactForm() {
                 </div>
 
                 {/* Direct WhatsApp Consultation */}
-                <div className="flex items-start gap-3.5 rounded-xl border border-[#222730] bg-[#141820]/60 p-4 transition-colors hover:border-[#25D366]/40">
+                <div className="flex items-start gap-3.5 rounded-xl border border-[#DFDDD6] bg-[#FFFFFF] p-4 transition-colors hover:border-[#25D366]/40">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a241e] border border-[#25462f] text-[#25D366]">
                     <FaWhatsapp className="h-4 w-4" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#7E8997]">
+                      <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#525754]">
                         WhatsApp Consultation
                       </h3>
-                      <span className="text-[10px] font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-mono font-medium text-[#2F4F46] bg-[#E7ECE9] px-2 py-0.5 rounded-full">
                         Fastest response
                       </span>
                     </div>
@@ -458,7 +458,7 @@ export default function ContactForm() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackWhatsAppClick("contact_page_block")}
-                      className="mt-1 text-sm font-semibold text-[#F3F5F7] hover:text-[#25D366] transition-colors block font-mono"
+                      className="mt-1 text-sm font-semibold text-[#161817] hover:text-[#25D366] transition-colors block font-mono"
                     >
                       {CONTACT_CONFIG.phoneDisplay}
                     </a>
@@ -466,17 +466,17 @@ export default function ContactForm() {
                 </div>
 
                 {/* Email Inquiries */}
-                <div className="flex items-start gap-3.5 rounded-xl border border-[#222730] bg-[#141820]/60 p-4 transition-colors hover:border-[#e8a064]/40">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#e8a064]">
+                <div className="flex items-start gap-3.5 rounded-xl border border-[#DFDDD6] bg-[#FFFFFF] p-4 transition-colors hover:border-[#2F4F46]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#2F4F46]">
                     <Mail className="h-4 w-4" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#7E8997]">
+                    <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#525754]">
                       Email Inquiries
                     </h3>
                     <a
                       href={getEmailMailtoLink()}
-                      className="mt-1 text-sm font-semibold text-[#F3F5F7] hover:text-[#e8a064] transition-colors block font-mono"
+                      className="mt-1 text-sm font-semibold text-[#161817] hover:text-[#2F4F46] transition-colors block font-mono"
                     >
                       {CONTACT_CONFIG.email}
                     </a>
@@ -485,15 +485,15 @@ export default function ContactForm() {
 
                 {/* Operating Business Hours (rendered ONLY if set in config) */}
                 {CONTACT_CONFIG.businessHours && (
-                  <div className="flex items-start gap-3.5 rounded-xl border border-[#222730] bg-[#141820]/60 p-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#e8a064]">
+                  <div className="flex items-start gap-3.5 rounded-xl border border-[#DFDDD6] bg-[#FFFFFF] p-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#2F4F46]">
                       <Clock className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#7E8997]">
+                      <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#525754]">
                         Business Hours
                       </h3>
-                      <p className="mt-1 text-xs text-[#A7B0BC] leading-relaxed">
+                      <p className="mt-1 text-xs text-[#525754] leading-relaxed">
                         {CONTACT_CONFIG.businessHours}
                       </p>
                     </div>
@@ -502,15 +502,15 @@ export default function ContactForm() {
 
                 {/* Office City / Address (rendered ONLY if set in config) */}
                 {CONTACT_CONFIG.officeAddress && (
-                  <div className="flex items-start gap-3.5 rounded-xl border border-[#222730] bg-[#141820]/60 p-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#e8a064]">
+                  <div className="flex items-start gap-3.5 rounded-xl border border-[#DFDDD6] bg-[#FFFFFF] p-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#2F4F46]">
                       <Building2 className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#7E8997]">
+                      <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#525754]">
                         Office Address
                       </h3>
-                      <p className="mt-1 text-xs text-[#A7B0BC] leading-relaxed">
+                      <p className="mt-1 text-xs text-[#525754] leading-relaxed">
                         {CONTACT_CONFIG.officeAddress}
                         {CONTACT_CONFIG.officeCity ? `, ${CONTACT_CONFIG.officeCity}` : ""}
                       </p>
@@ -520,37 +520,37 @@ export default function ContactForm() {
 
                 {/* GST / Udyam Number (rendered ONLY if set in config) */}
                 {(CONTACT_CONFIG.gstNumber || CONTACT_CONFIG.udyamNumber) && (
-                  <div className="flex items-start gap-3.5 rounded-xl border border-[#222730] bg-[#141820]/60 p-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#e8a064]">
+                  <div className="flex items-start gap-3.5 rounded-xl border border-[#DFDDD6] bg-[#FFFFFF] p-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#2F4F46]">
                       <FileText className="h-4 w-4" />
                     </div>
-                    <div className="text-xs text-[#A7B0BC] space-y-1">
+                    <div className="text-xs text-[#525754] space-y-1">
                       {CONTACT_CONFIG.gstNumber && (
-                        <p>GSTIN: <span className="font-mono text-[#F3F5F7]">{CONTACT_CONFIG.gstNumber}</span></p>
+                        <p>GSTIN: <span className="font-mono text-[#161817]">{CONTACT_CONFIG.gstNumber}</span></p>
                       )}
                       {CONTACT_CONFIG.udyamNumber && (
-                        <p>Udyam: <span className="font-mono text-[#F3F5F7]">{CONTACT_CONFIG.udyamNumber}</span></p>
+                        <p>Udyam: <span className="font-mono text-[#161817]">{CONTACT_CONFIG.udyamNumber}</span></p>
                       )}
                     </div>
                   </div>
                 )}
 
                 {/* Delivery Model & 24h Promise */}
-                <div className="flex items-start gap-3.5 rounded-xl border border-[#222730] bg-[#141820]/60 p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#e8a064]">
+                <div className="flex items-start gap-3.5 rounded-xl border border-[#DFDDD6] bg-[#FFFFFF] p-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1a202a] border border-[#2a3340] text-[#2F4F46]">
                     <Globe2 className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#7E8997]">
+                    <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#525754]">
                       Delivery Model
                     </h3>
-                    <p className="mt-1 text-xs text-[#A7B0BC] leading-relaxed">
+                    <p className="mt-1 text-xs text-[#525754] leading-relaxed">
                       Remote-first technology company collaborating with clients across India &amp; globally.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-400">
+                <div className="flex items-center gap-2.5 rounded-xl border border-[#B7C5BE] bg-[#E7ECE9] px-4 py-3 text-xs text-[#2F4F46]">
                   <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                   <span className="font-medium">
                     We reply within 24 hours guaranteed.
@@ -560,10 +560,10 @@ export default function ContactForm() {
             </div>
 
             {/* Quick Demo Re-route Hint */}
-            <div className="mt-12 p-4 rounded-xl border border-white/5 bg-[#141414]/60 text-xs text-[#A7B0BC]">
-              <span className="font-semibold text-[#D4D4D8] block mb-1">Looking for Inspiration?</span>
+            <div className="mt-12 p-4 rounded-xl border border-[#DFDDD6] bg-[#FFFFFF]/60 text-xs text-[#525754]">
+              <span className="font-semibold text-[#2E3230] block mb-1">Looking for Inspiration?</span>
               Explore our{" "}
-              <Link href="/demo-projects" className="text-[#e8a064] underline underline-offset-2 hover:text-[#f0b07a] font-medium">
+              <Link href="/demo-projects" className="text-[#2F4F46] underline underline-offset-2 hover:text-[#233C35] font-medium">
                 interactive live demo portfolio
               </Link>{" "}
               featuring healthcare, real estate, e-commerce, athletic, and SaaS architectures.
@@ -572,13 +572,13 @@ export default function ContactForm() {
 
           {/* Right Column: Multi-Step Project Inquiry Form */}
           <div className="lg:col-span-7">
-            <div className="bg-[#141414] border border-[#1e1e1e] rounded-2xl p-6 sm:p-10 shadow-2xl">
+            <div className="bg-[#FFFFFF] border border-[#1e1e1e] rounded-2xl p-6 sm:p-10 ">
               
               {/* Context Preselection Banner */}
               {contextSource && status !== "success" && (
-                <div className="mb-8 flex items-center justify-between rounded-xl border border-[#e8a064]/30 bg-[#e8a064]/10 p-4 text-xs text-[#e8a064]">
+                <div className="mb-8 flex items-center justify-between rounded-xl border border-[#B7C5BE] bg-[#E7ECE9] p-4 text-xs text-[#2F4F46]">
                   <div className="flex items-center gap-2.5">
-                    <Sparkles className="h-4 w-4 shrink-0 text-[#e8a064]" />
+                    <Sparkles className="h-4 w-4 shrink-0 text-[#2F4F46]" />
                     <span>
                       Inquiry preselected for: <strong>{contextSource.label}</strong>
                     </span>
@@ -586,7 +586,7 @@ export default function ContactForm() {
                   <button
                     type="button"
                     onClick={handleClearContext}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#e8a064] hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2F4F46] hover:underline"
                     title="Reset pre-filled context"
                   >
                     <RotateCcw className="h-3 w-3" />
@@ -610,10 +610,10 @@ export default function ContactForm() {
                         onClick={() => goToStep(s.step as 1 | 2 | 3)}
                         className={`transition-colors pb-1 border-b-2 -mb-[21px] ${
                           currentStep === s.step
-                            ? "border-[#e8a064] text-[#e8a064]"
+                            ? "border-[#2F4F46] text-[#2F4F46]"
                             : currentStep > s.step
-                            ? "border-emerald-500/50 text-emerald-400"
-                            : "border-transparent text-gray-400 hover:text-gray-200"
+                            ? "border-[#2F4F46] text-[#2F4F46]"
+                            : "border-transparent text-[#525754] hover:text-gray-200"
                         }`}
                       >
                         {s.label}
@@ -631,22 +631,22 @@ export default function ContactForm() {
                     animate={{ opacity: 1, scale: 1 }}
                     className="flex flex-col items-center justify-center text-center py-12"
                   >
-                    <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
-                      <CheckCircle2 className="h-8 w-8 text-emerald-400" />
+                    <div className="w-16 h-16 rounded-full bg-[#E7ECE9] border border-emerald-500/20 flex items-center justify-center mb-6">
+                      <CheckCircle2 className="h-8 w-8 text-[#2F4F46]" />
                     </div>
 
-                    <h3 className="font-heading text-2xl font-bold text-[#F3F5F7] mb-2">
+                    <h3 className="font-heading text-2xl font-bold text-[#161817] mb-2">
                       Inquiry Successfully Received
                     </h3>
 
                     {assignedLeadCode && (
-                      <div className="my-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-[#e8a064]">
+                      <div className="my-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#EFECE6] border border-[#DFDDD6] font-mono text-xs text-[#2F4F46]">
                         <span>Reference ID:</span>
                         <strong className="tracking-wider">{assignedLeadCode}</strong>
                       </div>
                     )}
 
-                    <p className="text-[#A7B0BC] max-w-md mx-auto mb-8 leading-relaxed font-light text-sm">
+                    <p className="text-[#525754] max-w-md mx-auto mb-8 leading-relaxed font-light text-sm">
                       Thank you for contacting Axivon Technologies. Our engineering leads will review your requirements and reach out within 24 hours to discuss the next steps.
                     </p>
 
@@ -658,14 +658,14 @@ export default function ContactForm() {
                           setCurrentStep(1);
                           setAssignedLeadCode(null);
                         }}
-                        className="text-xs font-semibold px-5 py-2.5 rounded-full border border-white/10 bg-white/5 text-[#F3F5F7] hover:bg-white/10 transition-colors"
+                        className="text-xs font-semibold px-5 py-2.5 rounded-full border border-[#DFDDD6] bg-[#EFECE6] text-[#161817] hover:bg-white/10 transition-colors"
                       >
                         Submit another inquiry
                       </button>
 
                       <Link
                         href="/demo-projects"
-                        className="text-xs font-semibold px-5 py-2.5 rounded-full bg-[#e8a064] text-[#0f0f0f] hover:bg-[#d4915c] transition-colors"
+                        className="text-xs font-semibold px-5 py-2.5 rounded-full bg-[#2F4F46] text-white hover:bg-[#d4915c] transition-colors"
                       >
                         Browse Interactive Demos
                       </Link>
@@ -685,13 +685,13 @@ export default function ContactForm() {
                     {currentStep === 1 && (
                       <div className="space-y-6">
                         <div>
-                          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.16em] text-[#e8a064] mb-2">
+                          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.16em] text-[#2F4F46] mb-2">
                             Step 1 &middot; Project Scope &amp; Requirements
                           </h3>
 
-                          <div className="flex items-center justify-between text-[11px] text-[#7E8997] mb-4 pb-2 border-b border-white/5">
-                            <span><span className="text-[#e8a064] font-bold">*</span> Indicates required field</span>
-                            <span className="text-emerald-400 font-mono flex items-center gap-1.5">
+                          <div className="flex items-center justify-between text-[11px] text-[#525754] mb-4 pb-2 border-b border-[#DFDDD6]">
+                            <span><span className="text-[#2F4F46] font-bold">*</span> Indicates required field</span>
+                            <span className="text-[#2F4F46] font-mono flex items-center gap-1.5">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                               Guaranteed reply within 24h
                             </span>
@@ -700,18 +700,18 @@ export default function ContactForm() {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* Service Selection */}
                             <div>
-                              <label htmlFor="service" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
-                                Required Service <span className="text-[#e8a064] font-bold">*</span>
+                              <label htmlFor="service" className="block text-xs font-medium text-[#525754] mb-1.5">
+                                Required Service <span className="text-[#2F4F46] font-bold">*</span>
                               </label>
                               <select
                                 id="service"
                                 name="service"
                                 value={formData.service}
                                 onChange={handleChange}
-                                className={`w-full bg-[#0f0f0f] border rounded-xl p-3 text-[#F3F5F7] text-sm focus:outline-none transition-colors ${
+                                className={`w-full bg-[#F7F6F2] border rounded-xl p-3 text-[#161817] text-sm focus:outline-none transition-colors ${
                                   fieldErrors.service
                                     ? "border-red-500/70 focus:border-red-500 focus:ring-1 focus:ring-red-500/30"
-                                    : "border-[#2a2a2a] focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064]"
+                                    : "border-[#2a2a2a] focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46]"
                                 }`}
                               >
                                 <option value="" disabled>Select primary service...</option>
@@ -726,7 +726,7 @@ export default function ContactForm() {
 
                             {/* Industry Selection */}
                             <div>
-                              <label htmlFor="industry" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
+                              <label htmlFor="industry" className="block text-xs font-medium text-[#525754] mb-1.5">
                                 Industry Sector (Optional)
                               </label>
                               <select
@@ -734,7 +734,7 @@ export default function ContactForm() {
                                 name="industry"
                                 value={formData.industry}
                                 onChange={handleChange}
-                                className="w-full bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-[#F3F5F7] text-sm focus:outline-none focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064] transition-colors"
+                                className="w-full bg-[#F7F6F2] border border-[#2a2a2a] rounded-xl p-3 text-[#161817] text-sm focus:outline-none focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46] transition-colors"
                               >
                                 <option value="">Select industry sector...</option>
                                 {INDUSTRY_OPTIONS.map((opt) => (
@@ -745,7 +745,7 @@ export default function ContactForm() {
 
                             {/* Timeline */}
                             <div>
-                              <label htmlFor="timeline" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
+                              <label htmlFor="timeline" className="block text-xs font-medium text-[#525754] mb-1.5">
                                 Target Timeline (Optional)
                               </label>
                               <select
@@ -753,7 +753,7 @@ export default function ContactForm() {
                                 name="timeline"
                                 value={formData.timeline}
                                 onChange={handleChange}
-                                className="w-full bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-[#F3F5F7] text-sm focus:outline-none focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064] transition-colors"
+                                className="w-full bg-[#F7F6F2] border border-[#2a2a2a] rounded-xl p-3 text-[#161817] text-sm focus:outline-none focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46] transition-colors"
                               >
                                 <option value="">Select target timeline...</option>
                                 {TIMELINE_OPTIONS.map((opt) => (
@@ -764,7 +764,7 @@ export default function ContactForm() {
 
                             {/* Budget Range */}
                             <div>
-                              <label htmlFor="budget" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
+                              <label htmlFor="budget" className="block text-xs font-medium text-[#525754] mb-1.5">
                                 Estimated Budget (Optional)
                               </label>
                               <select
@@ -772,7 +772,7 @@ export default function ContactForm() {
                                 name="budget"
                                 value={formData.budget}
                                 onChange={handleChange}
-                                className="w-full bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-[#F3F5F7] text-sm focus:outline-none focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064] transition-colors"
+                                className="w-full bg-[#F7F6F2] border border-[#2a2a2a] rounded-xl p-3 text-[#161817] text-sm focus:outline-none focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46] transition-colors"
                               >
                                 <option value="">Select budget range...</option>
                                 {BUDGET_OPTIONS.map((opt) => (
@@ -783,8 +783,8 @@ export default function ContactForm() {
 
                             {/* Project Description */}
                             <div className="sm:col-span-2">
-                              <label htmlFor="message" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
-                                Project Brief &amp; Requirements <span className="text-[#e8a064] font-bold">*</span>
+                              <label htmlFor="message" className="block text-xs font-medium text-[#525754] mb-1.5">
+                                Project Brief &amp; Requirements <span className="text-[#2F4F46] font-bold">*</span>
                               </label>
                               <textarea
                                 id="message"
@@ -792,10 +792,10 @@ export default function ContactForm() {
                                 value={formData.message}
                                 onChange={handleChange}
                                 rows={4}
-                                className={`w-full bg-[#0f0f0f] border rounded-xl p-3.5 text-[#F3F5F7] text-sm placeholder:text-[#566171] focus:outline-none transition-colors resize-none ${
+                                className={`w-full bg-[#F7F6F2] border rounded-xl p-3.5 text-[#161817] text-sm placeholder:text-[#566171] focus:outline-none transition-colors resize-none ${
                                   fieldErrors.message
                                     ? "border-red-500/70 focus:border-red-500 focus:ring-1 focus:ring-red-500/30"
-                                    : "border-[#2a2a2a] focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064]"
+                                    : "border-[#2a2a2a] focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46]"
                                 }`}
                                 placeholder="Describe what you want to build, key features, business objectives, or reference links..."
                               />
@@ -811,7 +811,7 @@ export default function ContactForm() {
                           <button
                             type="button"
                             onClick={() => goToStep(2)}
-                            className="inline-flex items-center gap-2 bg-[#e8a064] text-[#0f0f0f] px-6 py-3 min-h-[44px] whitespace-nowrap rounded-full text-xs font-semibold hover:bg-[#d4915c] transition-colors"
+                            className="inline-flex items-center gap-2 bg-[#2F4F46] text-white px-6 py-3 min-h-[44px] whitespace-nowrap rounded-full text-xs font-semibold hover:bg-[#d4915c] transition-colors"
                           >
                             <span>Next: Contact Details</span>
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -824,20 +824,20 @@ export default function ContactForm() {
                     {currentStep === 2 && (
                       <div className="space-y-6">
                         <div>
-                          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.16em] text-[#e8a064] mb-2">
+                          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.16em] text-[#2F4F46] mb-2">
                             Step 2 &middot; Your Contact Information
                           </h3>
 
-                          <div className="flex items-center justify-between text-[11px] text-[#7E8997] mb-4 pb-2 border-b border-white/5">
-                            <span><span className="text-[#e8a064] font-bold">*</span> Indicates required field</span>
-                            <span className="text-[#A7B0BC]">Direct contact only &middot; No spam</span>
+                          <div className="flex items-center justify-between text-[11px] text-[#525754] mb-4 pb-2 border-b border-[#DFDDD6]">
+                            <span><span className="text-[#2F4F46] font-bold">*</span> Indicates required field</span>
+                            <span className="text-[#525754]">Direct contact only &middot; No spam</span>
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* Full Name */}
                             <div className="sm:col-span-2">
-                              <label htmlFor="fullName" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
-                                Full Name <span className="text-[#e8a064] font-bold">*</span>
+                              <label htmlFor="fullName" className="block text-xs font-medium text-[#525754] mb-1.5">
+                                Full Name <span className="text-[#2F4F46] font-bold">*</span>
                               </label>
                               <input
                                 id="fullName"
@@ -845,10 +845,10 @@ export default function ContactForm() {
                                 name="fullName"
                                 value={formData.fullName}
                                 onChange={handleChange}
-                                className={`w-full bg-[#0f0f0f] border rounded-xl p-3 text-[#F3F5F7] text-sm placeholder:text-[#566171] focus:outline-none transition-colors ${
+                                className={`w-full bg-[#F7F6F2] border rounded-xl p-3 text-[#161817] text-sm placeholder:text-[#566171] focus:outline-none transition-colors ${
                                   fieldErrors.fullName
                                     ? "border-red-500/70 focus:border-red-500 focus:ring-1 focus:ring-red-500/30"
-                                    : "border-[#2a2a2a] focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064]"
+                                    : "border-[#2a2a2a] focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46]"
                                 }`}
                                 placeholder="e.g. John Doe"
                               />
@@ -859,8 +859,8 @@ export default function ContactForm() {
 
                             {/* Work Email */}
                             <div>
-                              <label htmlFor="email" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
-                                Business / Work Email <span className="text-[#e8a064] font-bold">*</span>
+                              <label htmlFor="email" className="block text-xs font-medium text-[#525754] mb-1.5">
+                                Business / Work Email <span className="text-[#2F4F46] font-bold">*</span>
                               </label>
                               <input
                                 id="email"
@@ -868,10 +868,10 @@ export default function ContactForm() {
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange}
-                                className={`w-full bg-[#0f0f0f] border rounded-xl p-3 text-[#F3F5F7] text-sm placeholder:text-[#566171] focus:outline-none transition-colors ${
+                                className={`w-full bg-[#F7F6F2] border rounded-xl p-3 text-[#161817] text-sm placeholder:text-[#566171] focus:outline-none transition-colors ${
                                   fieldErrors.email
                                     ? "border-red-500/70 focus:border-red-500 focus:ring-1 focus:ring-red-500/30"
-                                    : "border-[#2a2a2a] focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064]"
+                                    : "border-[#2a2a2a] focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46]"
                                 }`}
                                 placeholder="name@company.com"
                               />
@@ -882,8 +882,8 @@ export default function ContactForm() {
 
                             {/* Phone */}
                             <div>
-                              <label htmlFor="phone" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
-                                Phone Number <span className="text-[#e8a064] font-bold">*</span>
+                              <label htmlFor="phone" className="block text-xs font-medium text-[#525754] mb-1.5">
+                                Phone Number <span className="text-[#2F4F46] font-bold">*</span>
                               </label>
                               <input
                                 id="phone"
@@ -891,10 +891,10 @@ export default function ContactForm() {
                                 name="phone"
                                 value={formData.phone}
                                 onChange={handleChange}
-                                className={`w-full bg-[#0f0f0f] border rounded-xl p-3 text-[#F3F5F7] text-sm placeholder:text-[#566171] focus:outline-none transition-colors ${
+                                className={`w-full bg-[#F7F6F2] border rounded-xl p-3 text-[#161817] text-sm placeholder:text-[#566171] focus:outline-none transition-colors ${
                                   fieldErrors.phone
                                     ? "border-red-500/70 focus:border-red-500 focus:ring-1 focus:ring-red-500/30"
-                                    : "border-[#2a2a2a] focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064]"
+                                    : "border-[#2a2a2a] focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46]"
                                 }`}
                                 placeholder="+91 98765 43210"
                               />
@@ -905,7 +905,7 @@ export default function ContactForm() {
 
                             {/* Company Name */}
                             <div>
-                              <label htmlFor="company" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
+                              <label htmlFor="company" className="block text-xs font-medium text-[#525754] mb-1.5">
                                 Company / Organization (Optional)
                               </label>
                               <input
@@ -914,14 +914,14 @@ export default function ContactForm() {
                                 name="company"
                                 value={formData.company}
                                 onChange={handleChange}
-                                className="w-full bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-[#F3F5F7] text-sm placeholder:text-[#566171] focus:outline-none focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064] transition-colors"
+                                className="w-full bg-[#F7F6F2] border border-[#2a2a2a] rounded-xl p-3 text-[#161817] text-sm placeholder:text-[#566171] focus:outline-none focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46] transition-colors"
                                 placeholder="Acme Enterprises"
                               />
                             </div>
 
                             {/* Website */}
                             <div>
-                              <label htmlFor="website" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
+                              <label htmlFor="website" className="block text-xs font-medium text-[#525754] mb-1.5">
                                 Current Website (Optional)
                               </label>
                               <input
@@ -930,7 +930,7 @@ export default function ContactForm() {
                                 name="website"
                                 value={formData.website}
                                 onChange={handleChange}
-                                className="w-full bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-[#F3F5F7] text-sm placeholder:text-[#566171] focus:outline-none focus:border-[#e8a064] focus:ring-1 focus:ring-[#e8a064] transition-colors"
+                                className="w-full bg-[#F7F6F2] border border-[#2a2a2a] rounded-xl p-3 text-[#161817] text-sm placeholder:text-[#566171] focus:outline-none focus:border-[#2F4F46] focus:ring-1 focus:ring-[#2F4F46] transition-colors"
                                 placeholder="https://example.com"
                               />
                             </div>
@@ -942,7 +942,7 @@ export default function ContactForm() {
                           <button
                             type="button"
                             onClick={() => setCurrentStep(1)}
-                            className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors min-h-[44px] px-2"
+                            className="inline-flex items-center gap-1.5 text-xs text-[#525754] hover:text-[#2F4F46] transition-colors min-h-[44px] px-2"
                           >
                             <ArrowLeft className="h-3.5 w-3.5" />
                             <span>Back to Scope</span>
@@ -951,7 +951,7 @@ export default function ContactForm() {
                           <button
                             type="button"
                             onClick={() => goToStep(3)}
-                            className="inline-flex items-center gap-2 bg-[#e8a064] text-[#0f0f0f] px-6 py-3 min-h-[44px] whitespace-nowrap rounded-full text-xs font-semibold hover:bg-[#d4915c] transition-colors"
+                            className="inline-flex items-center gap-2 bg-[#2F4F46] text-white px-6 py-3 min-h-[44px] whitespace-nowrap rounded-full text-xs font-semibold hover:bg-[#d4915c] transition-colors"
                           >
                             <span>Review Inquiry</span>
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -964,47 +964,47 @@ export default function ContactForm() {
                     {currentStep === 3 && (
                       <div className="space-y-6">
                         <div>
-                          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.16em] text-[#e8a064] mb-4">
+                          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.16em] text-[#2F4F46] mb-4">
                             Step 3 &middot; Review Your Requirements
                           </h3>
 
                           {/* Summary Card */}
-                          <div className="rounded-xl border border-white/10 bg-[#0e0e0e] p-5 space-y-4 text-xs">
-                            <div className="grid grid-cols-2 gap-4 pb-3 border-b border-white/5">
+                          <div className="rounded-xl border border-[#DFDDD6] bg-[#EFECE6] p-5 space-y-4 text-xs">
+                            <div className="grid grid-cols-2 gap-4 pb-3 border-b border-[#DFDDD6]">
                               <div>
-                                <span className="text-gray-400 block">Service</span>
-                                <span className="font-semibold text-white">{formData.service}</span>
+                                <span className="text-[#525754] block">Service</span>
+                                <span className="font-semibold text-[#161817]">{formData.service}</span>
                               </div>
                               <div>
-                                <span className="text-gray-400 block">Industry</span>
-                                <span className="text-gray-300">{formData.industry || "Not specified"}</span>
+                                <span className="text-[#525754] block">Industry</span>
+                                <span className="text-[#2E3230]">{formData.industry || "Not specified"}</span>
                               </div>
                               <div>
-                                <span className="text-gray-400 block">Budget Range</span>
-                                <span className="text-gray-300">{formData.budget || "Flexible"}</span>
+                                <span className="text-[#525754] block">Budget Range</span>
+                                <span className="text-[#2E3230]">{formData.budget || "Flexible"}</span>
                               </div>
                               <div>
-                                <span className="text-gray-400 block">Timeline</span>
-                                <span className="text-gray-300">{formData.timeline || "Flexible"}</span>
+                                <span className="text-[#525754] block">Timeline</span>
+                                <span className="text-[#2E3230]">{formData.timeline || "Flexible"}</span>
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4 pb-3 border-b border-white/5">
+                            <div className="grid grid-cols-2 gap-4 pb-3 border-b border-[#DFDDD6]">
                               <div>
-                                <span className="text-gray-400 block">Contact Name</span>
-                                <span className="text-white font-medium">{formData.fullName}</span>
+                                <span className="text-[#525754] block">Contact Name</span>
+                                <span className="text-[#161817] font-medium">{formData.fullName}</span>
                               </div>
                               <div>
-                                <span className="text-gray-400 block">Work Email</span>
-                                <span className="text-white">{formData.email}</span>
+                                <span className="text-[#525754] block">Work Email</span>
+                                <span className="text-[#161817]">{formData.email}</span>
                               </div>
                               <div>
-                                <span className="text-gray-400 block">Phone</span>
-                                <span className="text-white">{formData.phone}</span>
+                                <span className="text-[#525754] block">Phone</span>
+                                <span className="text-[#161817]">{formData.phone}</span>
                               </div>
                               <div>
-                                <span className="text-gray-400 block">Company / Website</span>
-                                <span className="text-gray-300">
+                                <span className="text-[#525754] block">Company / Website</span>
+                                <span className="text-[#2E3230]">
                                   {formData.company || "Independent"}
                                   {formData.website ? ` (${formData.website})` : ""}
                                 </span>
@@ -1012,21 +1012,21 @@ export default function ContactForm() {
                             </div>
 
                             {formData.demoProject && (
-                              <div className="p-2.5 rounded-lg bg-[#e8a064]/10 border border-[#e8a064]/20 text-[11px] text-[#e8a064]">
+                              <div className="p-2.5 rounded-lg bg-[#E7ECE9] border border-[#B7C5BE] text-[11px] text-[#2F4F46]">
                                 Context: Inquiring based on demo architecture: <strong>{formData.demoProject}</strong>
                               </div>
                             )}
 
                             <div>
-                              <span className="text-gray-400 block mb-1">Project Brief</span>
-                              <p className="text-gray-300 italic whitespace-pre-wrap leading-relaxed">
+                              <span className="text-[#525754] block mb-1">Project Brief</span>
+                              <p className="text-[#2E3230] italic whitespace-pre-wrap leading-relaxed">
                                 &ldquo;{formData.message}&rdquo;
                               </p>
                             </div>
                           </div>
 
                           {/* Guaranteed Response SLA Badge */}
-                          <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-400">
+                          <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-[#B7C5BE] bg-[#E7ECE9] px-4 py-3 text-xs text-[#2F4F46]">
                             <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                             <span className="leading-relaxed">
                               <strong>Guaranteed response:</strong> We review your requirements and respond within 24 hours.
@@ -1061,7 +1061,7 @@ export default function ContactForm() {
                             policyVersion="1.0.0"
                           />
 
-                          <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#A7B0BC]">
+                          <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#525754]">
                             <input
                               type="checkbox"
                               name="marketingOptIn"
@@ -1070,7 +1070,7 @@ export default function ContactForm() {
                                 notifyFormStart();
                                 setMarketingOptIn(e.target.checked);
                               }}
-                              className="mt-0.5 h-4 w-4 rounded border-[#333] bg-[#141414] accent-[#e8a064]"
+                              className="mt-0.5 h-4 w-4 rounded border-[#333] bg-[#FFFFFF] accent-[#e8a064]"
                             />
                             <span>
                               Optional: I would like to receive product engineering insights, updates, and seasonal offers from Axivon Technologies.
@@ -1079,7 +1079,7 @@ export default function ContactForm() {
                         </div>
 
                         {/* DPDP Act 2023 Statutory Disclosure */}
-                        <p className="text-[11px] text-[#7E8997] leading-relaxed">
+                        <p className="text-[11px] text-[#525754] leading-relaxed">
                           Your submission is processed securely in compliance with the Digital Personal Data Protection (DPDP) Act 2023. We never sell your personal information.
                         </p>
 
@@ -1088,7 +1088,7 @@ export default function ContactForm() {
                           <button
                             type="button"
                             onClick={() => setCurrentStep(2)}
-                            className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors min-h-[44px] px-2"
+                            className="inline-flex items-center gap-1.5 text-xs text-[#525754] hover:text-[#2F4F46] transition-colors min-h-[44px] px-2"
                           >
                             <ArrowLeft className="h-3.5 w-3.5" />
                             <span>Modify Details</span>
@@ -1097,7 +1097,7 @@ export default function ContactForm() {
                           <button
                             type="submit"
                             disabled={status === "loading"}
-                            className="inline-flex items-center justify-center gap-2 bg-[#e8a064] text-[#0f0f0f] px-8 py-3.5 min-h-[44px] whitespace-nowrap rounded-full text-xs font-bold hover:bg-[#d4915c] transition-colors disabled:opacity-60"
+                            className="inline-flex items-center justify-center gap-2 bg-[#2F4F46] text-white px-8 py-3.5 min-h-[44px] whitespace-nowrap rounded-full text-xs font-bold hover:bg-[#d4915c] transition-colors disabled:opacity-60"
                           >
                             {status === "loading" ? (
                               <>

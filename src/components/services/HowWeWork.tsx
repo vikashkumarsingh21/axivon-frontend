@@ -43,7 +43,7 @@ export default function HowWeWork() {
     <section className="py-14 sm:py-20 lg:py-24 border-y border-studio-line">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16 md:mb-24">
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817] mb-4">
             How We Work
           </h2>
           <p className="text-studio-muted text-lg">
@@ -64,7 +64,7 @@ export default function HowWeWork() {
                 <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#1a1a1a] border border-studio-line mb-6">
                   <Icon className="h-7 w-7 text-studio-accent" aria-hidden />
                 </div>
-                <h3 className="relative z-10 text-xl font-semibold text-white mb-3">{step.title}</h3>
+                <h3 className="relative z-10 text-xl font-semibold text-[#161817] mb-3">{step.title}</h3>
                 <p className="relative z-10 text-sm text-studio-muted max-w-xs leading-relaxed">{step.description}</p>
               </div>
             );

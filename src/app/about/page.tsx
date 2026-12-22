@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ChevronDown, PlayCircle, Shield, Code, Cpu, Target, Briefcase, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Code2, Cpu, ShieldCheck } from "lucide-react";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { createPageMetadata } from "@/lib/seo/metadata";
+import { getAboutPageContent, DEFAULT_ABOUT_CONTENT } from "@/lib/content/content-db";
+import { COMPANY } from "@/lib/company";
+import { SITE_FACTS } from "@/config/siteFacts";
+import StudioOperations3D from "@/components/about/StudioOperations3D";
+import { InkMaskReveal, ReadingProgressHairline } from "@/components/marketing/EditorialMotion";
+import { SafeEditorialImage } from "@/components/marketing/SafeEditorialImage";
 
 export const metadata: Metadata = createPageMetadata({
   title: "About Axivon Technologies | Website & Software Development Company",
@@ -13,182 +18,258 @@ export const metadata: Metadata = createPageMetadata({
   absoluteTitle: true,
 });
 
-import { getAboutPageContent, DEFAULT_ABOUT_CONTENT } from "@/lib/content/content-db";
-import ScrollReveal from "@/components/shared/ScrollReveal";
-import { getStaggerDelay } from "@/lib/utils";
-import { COMPANY } from "@/lib/company";
-import { SITE_FACTS } from "@/config/siteFacts";
+const COMPANY_LEDGER = [
+  {
+    num: "01",
+    label: "REMOTE-FIRST DELIVERY",
+    value: "Pan-India & Global",
+    note: "Synchronous engineering collaboration",
+  },
+  {
+    num: "02",
+    label: "DIRECT ENGINEER ACCESS",
+    value: "Zero Middlemen",
+    note: "Direct WhatsApp, GitHub & call access",
+  },
+  {
+    num: "03",
+    label: "FULL SOURCE OWNERSHIP",
+    value: "100% IP Transfer",
+    note: "All repositories, licenses & assets",
+  },
+  {
+    num: "04",
+    label: "TRANSPARENT MILESTONES",
+    value: "Scoped Pricing",
+    note: "Clear deliverables, zero hidden costs",
+  },
+];
+
+const STACK_COLUMNS = [
+  { heading: "Frontend", items: ["Next.js", "React", "TypeScript", "Tailwind CSS"] },
+  { heading: "Backend", items: ["Node.js", "Python", "Express", "REST & APIs"] },
+  { heading: "Database", items: ["PostgreSQL", "Prisma ORM", "Firebase", "Redis"] },
+  { heading: "Cloud & AI", items: ["Cloudflare / Vercel", "Docker", "LLM Automation", "IoT Telemetry"] },
+];
 
 export default async function AboutPage() {
   const content = (await getAboutPageContent()) || DEFAULT_ABOUT_CONTENT;
-  const hero = content.hero || DEFAULT_ABOUT_CONTENT.hero;
   const founder = content.founder || DEFAULT_ABOUT_CONTENT.founder;
-  const values = content.values && content.values.length > 0 ? content.values : DEFAULT_ABOUT_CONTENT.values;
-  const milestones = content.milestones && content.milestones.length > 0 ? content.milestones : DEFAULT_ABOUT_CONTENT.milestones;
+  const values =
+    content.values && content.values.length > 0 ? content.values : DEFAULT_ABOUT_CONTENT.values;
+  const milestones =
+    content.milestones && content.milestones.length > 0
+      ? content.milestones
+      : DEFAULT_ABOUT_CONTENT.milestones;
 
   return (
-    <div className="bg-[#0a0a0a] text-white selection:bg-[#e8a064] selection:text-[#0a0a0a] min-h-screen font-sans">
+    <div className="bg-[#F6F3EC] text-[#181715] selection:bg-[#2F4F46] selection:text-white min-h-screen">
+      <ReadingProgressHairline />
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
           { name: "About", url: "/about" },
         ]}
       />
-      
-      {/* 01 — ABOUT HERO */}
-      <section className="relative w-full h-[90vh] min-h-[600px] flex items-center pt-24 overflow-hidden border-b border-white/[0.05]">
-        {/* Video Background Layer */}
-        <div className="absolute inset-0 z-0 bg-black">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster="/assets/images/team/vikas-kumar-founder.jpg"
-            className="absolute inset-0 w-full h-full object-cover opacity-[0.35]"
+
+      {/* 01 — EDITORIAL HERO + MATTE 3D STUDIO OPERATIONS DIAGRAM */}
+      <section className="border-b border-[#DDD6C8] bg-[#F6F3EC]">
+        <div className="mx-auto max-w-[90rem] px-5 pt-10 pb-12 sm:px-8 sm:pt-14 sm:pb-16 lg:px-10 lg:pt-16 lg:pb-18">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
+            {/* Left Copy Column */}
+            <div className="lg:col-span-5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+                01 · About Axivon — Our Mission &amp; Operating Model
+              </p>
+
+              <h1
+                className="mt-4 max-w-[14ch] text-[2.6rem] font-semibold leading-[1.03] tracking-[-0.025em] text-[#181715] sm:text-5xl lg:text-[3.75rem]"
+                style={{
+                  fontFamily:
+                    'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+                }}
+              >
+                Engineering with clarity and ownership.
+              </h1>
+
+              <p className="mt-5 max-w-[52ch] text-base leading-[1.68] text-[#33302B]">
+                We founded {COMPANY.brandName} to replace agency guesswork with direct technical partnership. We build production-ready systems with full intellectual property transfer, zero middleman friction, and auditable engineering craft.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/contact#contact-form"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#2F4F46] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#233C35]"
+                >
+                  <span>Talk to the Team</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/portfolio"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-lg border border-[#CFC8BB] bg-[#EFECE4] px-5 py-2.5 text-sm font-semibold text-[#181715] transition-colors hover:border-[#2F4F46] hover:text-[#2F4F46]"
+                >
+                  View Case Studies
+                </Link>
+                <a
+                  href="#manifesto"
+                  className="px-2 py-2 text-sm font-medium text-[#181715] underline decoration-[#C5BEB1] underline-offset-4 transition-colors hover:text-[#2F4F46] hover:decoration-[#2F4F46]"
+                >
+                  Read Our Manifesto
+                </a>
+              </div>
+            </div>
+
+            {/* Right Interactive Matte 3D Studio Operations Diagram */}
+            <div className="lg:col-span-7">
+              <StudioOperations3D />
+            </div>
+          </div>
+        </div>
+
+        {/* 4-Column Company Facts Ledger */}
+        <div className="border-t border-[#DDD6C8] bg-[#EFECE4]">
+          <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-10">
+            <dl
+              aria-label="Company operating facts"
+              className="grid grid-cols-2 divide-y divide-[#DDD6C8] sm:grid-cols-4 sm:divide-y-0 sm:divide-x"
+            >
+              {COMPANY_LEDGER.map((item, idx) => (
+                <div
+                  key={item.num}
+                  className={`py-6 ${idx > 0 ? "sm:pl-7" : ""} sm:pr-6`}
+                >
+                  <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7D4A2F]">
+                    {item.num} / {item.label}
+                  </dt>
+                  <dd className="mt-1.5 font-heading text-xl font-semibold tracking-[-0.025em] text-[#181715] sm:text-2xl">
+                    {item.value}
+                  </dd>
+                  <dd className="mt-0.5 text-xs text-[#57534E]">{item.note}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+
+        {/* Scroll Cue */}
+        <div className="flex items-center justify-center border-t border-[#DDD6C8] bg-[#F6F3EC] py-3">
+          <a
+            href="#story"
+            className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#57534E] transition-colors hover:text-[#2F4F46]"
           >
-            <source src="/assets/about/hero/axivon-about-hero-team.mp4" type="video/mp4" />
-          </video>
-          {/* Subtle gradient overlay to ensure text contrast */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/50 to-transparent" />
-        </div>
-
-        {/* Content */}
-        <div className="container relative z-10 mx-auto px-6 lg:px-12">
-          <div className="max-w-4xl">
-            <p className="text-[#e8a064] font-semibold tracking-widest text-xs uppercase mb-6 flex items-center gap-3">
-              <span className="w-8 h-px bg-[#e8a064]/50" />
-              {hero.eyebrow || DEFAULT_ABOUT_CONTENT.hero.eyebrow}
-            </p>
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[4.5rem] font-bold leading-[1.08] tracking-tight text-[#F3F5F7] mb-8 text-balance">
-              {hero.headline || DEFAULT_ABOUT_CONTENT.hero.headline}
-            </h1>
-            <p className="text-lg md:text-xl text-[#A7B0BC] max-w-2xl leading-relaxed font-light mb-10 text-pretty">
-              {hero.subcopy || DEFAULT_ABOUT_CONTENT.hero.subcopy}
-            </p>
-            <div className="flex items-center gap-5 flex-wrap">
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center rounded-full bg-[#e8a064] px-8 py-3.5 text-sm font-semibold tracking-tight text-[#0f0f0f] shadow-[0_4px_16px_rgba(232,160,100,0.25)] transition-all hover:bg-white"
-              >
-                Start a Conversation
-              </Link>
-              <Link
-                href="#story"
-                className="text-[#A7B0BC] hover:text-white flex items-center gap-2 transition-colors duration-200 uppercase tracking-widest text-xs font-semibold"
-              >
-                Our Story <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
+            02 / Studio Story &amp; Timeline ↓
+          </a>
         </div>
       </section>
 
-      {/* 02 — COMPANY INTRODUCTION */}
-      <section id="story" className="py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0a0a0a]">
-        <ScrollReveal className="container mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
-            <div className="lg:col-span-4">
-              <h2 className="text-[#e8a064] font-semibold tracking-widest text-xs uppercase mb-4 sticky top-32">
-                Who We Are
-              </h2>
-            </div>
-            <div className="lg:col-span-8">
-              <h3 className="font-heading text-2xl sm:text-3xl md:text-4xl font-semibold leading-snug mb-8 text-[#F3F5F7] text-balance">
-                We are a technology company focused on delivering resilient architecture and intuitive user experiences.
-              </h3>
-              <div className="text-[#A7B0BC] space-y-6 text-base sm:text-lg leading-relaxed max-w-3xl font-light text-pretty">
-                {content.mission && (
-                  <p>
-                    <strong className="text-white font-medium block text-xs uppercase tracking-wider text-[#e8a064] mb-1">Our Mission</strong>
-                    {content.mission}
-                  </p>
-                )}
-                {content.vision && (
-                  <p>
-                    <strong className="text-white font-medium block text-xs uppercase tracking-wider text-[#e8a064] mb-1">Our Vision</strong>
-                    {content.vision}
-                  </p>
-                )}
-                {!content.mission && !content.vision && (
-                  <>
-                    <p>
-                      Axivon Technologies was founded with a vision to help businesses embrace digital transformation through modern technology solutions. We believe every business deserves access to enterprise-grade infrastructure.
-                    </p>
-                    <p>
-                      Whether we are engineering complex custom software, developing consumer mobile applications, or implementing machine learning automation, our focus remains on outcomes rather than just deliverables.
-                    </p>
-                  </>
-                )}
-              </div>
-
-              {/* Verified Operating Model & Portfolio Summary */}
-              <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-white/[0.08] pt-8">
-                <div className="rounded-xl border border-white/[0.08] bg-[#141414] p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8a064]">
-                    Operating Model
-                  </p>
-                  <p className="mt-1.5 text-sm font-medium text-white">
-                    {COMPANY.operatingModel.serviceAreaHeadline}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                    Online consultations & remote sprints (no walk-in storefront).
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/[0.08] bg-[#141414] p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8a064]">
-                    {SITE_FACTS.projects.display} Case Studies
-                  </p>
-                  <p className="mt-1.5 text-sm font-medium text-white">
-                    {SITE_FACTS.projects.clientCount} Client Projects · 1 Internal · 2 IoT Prototypes
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                    Every portfolio work labeled by scope and status.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/[0.08] bg-[#141414] p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8a064]">
-                    Direct Contact
-                  </p>
-                  <p className="mt-1.5 text-sm font-medium text-white">
-                    {COMPANY.contact.email}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                    {COMPANY.contact.phoneDisplay} · {COMPANY.contact.responseSla}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* 03 — WHAT WE BELIEVE / OUR APPROACH */}
-      <section className="py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0e0e0e]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
-            <div className="lg:col-span-4">
-              <ScrollReveal>
-                <h2 className="text-[#e8a064] font-semibold tracking-widest text-xs uppercase mb-4 sticky top-32">
-                  Our Approach
+      {/* 02 — STUDIO STORY & TIMELINE */}
+      <section
+        id="story"
+        aria-labelledby="story-heading"
+        className="border-b border-[#DDD6C8] bg-[#F6F3EC] py-16 sm:py-24"
+      >
+        <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-10">
+          <div className="mb-10 flex flex-col gap-4 border-b border-[#DDD6C8] pb-7 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+                02 · Studio Story &amp; Timeline
+              </p>
+              <InkMaskReveal>
+                <h2
+                  id="story-heading"
+                  className="mt-2 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#181715] sm:text-4xl"
+                >
+                  Built step by step, with real deployments.
                 </h2>
-                <p className="text-gray-400 text-sm max-w-xs mt-6">
-                  The core principles that guide how we engineer software and design digital products.
-                </p>
-              </ScrollReveal>
+              </InkMaskReveal>
             </div>
-            <div className="lg:col-span-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16">
+            <p className="max-w-[46ch] text-sm leading-relaxed text-[#57534E]">
+              {SITE_FACTS.projects.display} verified portfolio entries ({SITE_FACTS.projects.clientCount} client, 1 internal platform, 2 IoT prototypes) across {SITE_FACTS.services.display} core service areas.
+            </p>
+          </div>
+
+          <ol className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {milestones.map((m, idx) => (
+              <li key={`${m.year}-${idx}`}>
+                <InkMaskReveal delay={Math.min(idx * 0.06, 0.18)} yOffset={14} className="h-full">
+                  <article className="flex h-full flex-col justify-between rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-6 sm:p-7">
+                    <div>
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7D4A2F] tabular-nums">
+                        {String(idx + 1).padStart(2, "0")} / {m.year} — {m.title}
+                      </p>
+                      <h3 className="mt-3 font-heading text-lg font-semibold tracking-[-0.02em] text-[#181715]">
+                        {m.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#33302B]">
+                        {m.description}
+                      </p>
+                    </div>
+                  </article>
+                </InkMaskReveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 03 — MANIFESTO, MISSION & OPERATING MODEL */}
+      <section
+        id="manifesto"
+        className="border-b border-[#DDD6C8] bg-[#EFECE4] py-16 sm:py-24"
+      >
+        <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+                03 · Our Manifesto
+              </p>
+              <h2 className="mt-2 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#181715]">
+                Clarity beats agency theater.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#57534E]">
+                {COMPANY.operatingModel.serviceAreaHeadline} · Consultations and delivery are online with no public walk-in storefront.
+              </p>
+            </div>
+
+            <div className="lg:col-span-8 space-y-8">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div className="rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-6">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#2F4F46]">
+                    Our Mission
+                  </p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#33302B]">
+                    {content.mission ||
+                      "Help startups and growing businesses ship dependable web, software, mobile, and AI systems with transparent scope and direct engineering accountability."}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-6">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#2F4F46]">
+                    Our Vision
+                  </p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#33302B]">
+                    {content.vision ||
+                      "Make clean, maintainable, well-architected digital infrastructure accessible without bloated agency layers or opaque lock-in contracts."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 border-t border-[#DDD6C8] pt-8 sm:grid-cols-2">
                 {values.map((val, idx) => (
-                  <ScrollReveal key={val.title || idx} delay={getStaggerDelay(idx, 0.05, 0.2)}>
-                    <div className="w-10 h-10 border border-white/10 rounded-sm flex items-center justify-center mb-6">
-                      <span className="text-[#e8a064] font-mono text-sm">
+                  <InkMaskReveal key={val.title || idx} delay={Math.min(idx * 0.04, 0.16)} yOffset={12}>
+                    <div className="flex gap-4">
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#CFC8BB] bg-[#FFFFFF] font-mono text-xs font-semibold text-[#2F4F46]">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
+                      <div>
+                        <h3 className="font-heading text-base font-semibold text-[#181715]">
+                          {val.title}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">
+                          {val.description}
+                        </p>
+                      </div>
                     </div>
-                    <h4 className="text-xl font-medium mb-3">{val.title}</h4>
-                    <p className="text-gray-400 font-light leading-relaxed">{val.description}</p>
-                  </ScrollReveal>
+                  </InkMaskReveal>
                 ))}
               </div>
             </div>
@@ -196,296 +277,217 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* 04 & 05 — WHAT WE BUILD & CAPABILITIES */}
-      <section className="py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0a0a0a]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="mb-20">
-            <h2 className="text-[#e8a064] font-semibold tracking-widest text-xs uppercase mb-6">
-              What We Build
+      {/* 04 — CAPABILITIES & STACK */}
+      <section className="border-b border-[#DDD6C8] bg-[#F6F3EC] py-16 sm:py-24">
+        <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-10">
+          <div className="mb-12 max-w-2xl">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+              04 · Capabilities &amp; Stack
+            </p>
+            <h2 className="mt-2 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#181715] sm:text-4xl">
+              Modern engineering fundamentals, chosen for longevity.
             </h2>
-            <h3 className="text-3xl md:text-5xl font-medium leading-tight max-w-3xl">
-              From robust enterprise architecture to precise consumer experiences.
-            </h3>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 border-b border-white/10 pb-20 mb-20">
-            <div className="space-y-4">
-              <Code className="w-6 h-6 text-[#e8a064]" />
-              <h4 className="text-xl font-medium">Digital Products & Apps</h4>
-              <p className="text-gray-400 text-sm font-light leading-relaxed">
-                Full-cycle development of Web Applications, SaaS platforms, and native Mobile Applications designed for scale and performance.
-              </p>
-            </div>
-            <div className="space-y-4">
-              <Cpu className="w-6 h-6 text-[#e8a064]" />
-              <h4 className="text-xl font-medium">AI & ML Systems</h4>
-              <p className="text-gray-400 text-sm font-light leading-relaxed">
-                Intelligent automation, predictive models, data processing pipelines, and integration of Large Language Models into existing workflows.
-              </p>
-            </div>
-            <div className="space-y-4">
-              <Shield className="w-6 h-6 text-[#e8a064]" />
-              <h4 className="text-xl font-medium">Custom Enterprise Software</h4>
-              <p className="text-gray-400 text-sm font-light leading-relaxed">
-                Internal portals, CRM systems, secure databases, and cloud infrastructure modernization tailored to complex operational needs.
-              </p>
-            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
-            <div className="lg:col-span-1">
-              <h4 className="text-sm uppercase tracking-widest text-neutral-400 font-semibold mb-6">Technology Stack</h4>
-            </div>
-            <div className="lg:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-8">
-              <div className="space-y-3">
-                <span className="block text-white font-medium border-b border-white/10 pb-2">Frontend</span>
-                <ul className="text-gray-400 text-sm space-y-2 font-light">
-                  <li>Next.js</li>
-                  <li>React</li>
-                  <li>TypeScript</li>
-                  <li>Tailwind CSS</li>
+          <div className="grid grid-cols-1 gap-6 border-b border-[#DDD6C8] pb-14 md:grid-cols-3">
+            {[
+              {
+                icon: Code2,
+                title: "Digital Products & Apps",
+                text: "Full-cycle web applications, SaaS platforms, and cross-platform mobile apps engineered for speed and clarity.",
+              },
+              {
+                icon: Cpu,
+                title: "AI & Workflow Automation",
+                text: "Practical LLM integrations, retrieval pipelines, and lead/operations automation wired into real tools.",
+              },
+              {
+                icon: ShieldCheck,
+                title: "Custom Software & ERP",
+                text: "Role-based portals, CRMs, billing flows, and structured databases tailored to your actual operating model.",
+              },
+            ].map((cap) => {
+              const Icon = cap.icon;
+              return (
+                <div key={cap.title} className="rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-6">
+                  <Icon className="h-5 w-5 text-[#2F4F46]" strokeWidth={1.85} aria-hidden="true" />
+                  <h3 className="mt-4 font-heading text-lg font-semibold text-[#181715]">
+                    {cap.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#57534E]">{cap.text}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-12 grid grid-cols-2 gap-8 md:grid-cols-4">
+            {STACK_COLUMNS.map((col) => (
+              <div key={col.heading}>
+                <h3 className="border-b border-[#DDD6C8] pb-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#181715]">
+                  {col.heading}
+                </h3>
+                <ul className="mt-3 space-y-2 text-sm text-[#57534E]">
+                  {col.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
               </div>
-              <div className="space-y-3">
-                <span className="block text-white font-medium border-b border-white/10 pb-2">Backend</span>
-                <ul className="text-gray-400 text-sm space-y-2 font-light">
-                  <li>Node.js</li>
-                  <li>Python</li>
-                  <li>Express</li>
-                  <li>REST & GraphQL</li>
-                </ul>
-              </div>
-              <div className="space-y-3">
-                <span className="block text-white font-medium border-b border-white/10 pb-2">Database</span>
-                <ul className="text-gray-400 text-sm space-y-2 font-light">
-                  <li>PostgreSQL</li>
-                  <li>Prisma ORM</li>
-                  <li>Firebase</li>
-                  <li>Redis</li>
-                </ul>
-              </div>
-              <div className="space-y-3">
-                <span className="block text-white font-medium border-b border-white/10 pb-2">Cloud & AI</span>
-                <ul className="text-gray-400 text-sm space-y-2 font-light">
-                  <li>AWS / Vercel</li>
-                  <li>Docker</li>
-                  <li>Machine Learning</li>
-                  <li>IoT Integration</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 06 — HOW WE WORK */}
-      <section className="py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0e0e0e]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
-            <div className="lg:col-span-4">
-              <h2 className="text-[#e8a064] font-semibold tracking-widest text-xs uppercase mb-4 sticky top-32">
-                Process
-              </h2>
-            </div>
-            <div className="lg:col-span-8">
-              <div className="relative border-l border-white/10 ml-4 md:ml-6 space-y-16 pb-8">
-                
-                <div className="relative pl-10">
-                  <span className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-[#0e0e0e] border-2 border-[#e8a064]" />
-                  <h4 className="text-xl font-medium text-white mb-2">01. Understand & Plan</h4>
-                  <p className="text-gray-400 font-light leading-relaxed">
-                    We align on business objectives, user needs, and technical constraints. We define the project scope, architecture, and timeline before writing a single line of code.
-                  </p>
-                </div>
-                
-                <div className="relative pl-10">
-                  <span className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-[#0e0e0e] border-2 border-white/20" />
-                  <h4 className="text-xl font-medium text-white mb-2">02. Design & Prototype</h4>
-                  <p className="text-gray-400 font-light leading-relaxed">
-                    We map out user journeys and create intuitive interfaces. Prototypes ensure we validate usability and visual direction early.
-                  </p>
-                </div>
-
-                <div className="relative pl-10">
-                  <span className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-[#0e0e0e] border-2 border-white/20" />
-                  <h4 className="text-xl font-medium text-white mb-2">03. Build & Validate</h4>
-                  <p className="text-gray-400 font-light leading-relaxed">
-                    Our engineering team develops the product using modern, scalable practices. Continuous testing ensures security, performance, and reliability.
-                  </p>
-                </div>
-
-                <div className="relative pl-10">
-                  <span className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-[#0e0e0e] border-2 border-white/20" />
-                  <h4 className="text-xl font-medium text-white mb-2">04. Launch & Improve</h4>
-                  <p className="text-gray-400 font-light leading-relaxed">
-                    We handle deployment and infrastructure. Post-launch, we monitor analytics and user feedback to iterate and optimize the system.
-                  </p>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 08 — HUMAN / FOUNDER SECTION */}
-      <section id="leadership" className="py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0a0a0a]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="mb-16 md:mb-24 max-w-2xl">
-            <h2 className="text-[#e8a064] font-semibold tracking-widest text-xs uppercase mb-4">
-              Our Leadership
-            </h2>
-            <h3 className="text-3xl md:text-5xl font-medium leading-tight">
-              The people behind Axivon Technologies.
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20">
-            {/* Founder Profile */}
-            <ScrollReveal delay={0}>
-              <div className="flex flex-col group">
-                <div className="relative aspect-[4/5] w-full max-w-[280px] mb-8 overflow-hidden bg-[#111] border border-white/10 rounded-sm">
-                  <Image
-                    src={founder.image || COMPANY.founders[0].image}
-                    alt={`${founder.name || COMPANY.founders[0].name}, ${founder.role || COMPANY.founders[0].role} of Axivon Technologies`}
-                    fill
-                    className="object-cover object-top"
-                  />
-                </div>
-                <h4 className="text-2xl font-medium text-white mb-1">{founder.name || COMPANY.founders[0].name}</h4>
-                <p className="text-[#e8a064] text-sm font-semibold mb-4">{founder.role || COMPANY.founders[0].role}</p>
-                <div className="text-gray-400 font-light leading-relaxed space-y-4 max-w-sm">
-                  <p>
-                    <strong className="text-gray-300 font-medium">Focus:</strong> {founder.bio || "Strategic Direction, Software Architecture & AI Innovation"}
-                  </p>
-                  {founder.quote && (
-                    <p className="italic text-neutral-400 border-l-2 border-[#e8a064]/30 pl-4 py-1">
-                      "{founder.quote}"
-                    </p>
-                  )}
-                </div>
-              </div>
-            </ScrollReveal>
-
-            {/* Co-Founder Profile */}
-            <ScrollReveal delay={0.08}>
-              <div className="flex flex-col group">
-                <div className="relative aspect-[4/5] w-full max-w-[280px] mb-8 overflow-hidden bg-[#111] border border-white/10 rounded-sm">
-                  <Image
-                    src="/assets/images/team/rokhiya-khanam-cofounder.jpg"
-                    alt="P. Rokhiya Khanam, Co-Founder of Axivon Technologies"
-                    fill
-                    className="object-cover object-top"
-                  />
-                </div>
-                <h4 className="text-2xl font-medium text-white mb-1">P. Rokhiya Khanam</h4>
-                <p className="text-[#e8a064] text-sm font-semibold mb-4">Co-Founder</p>
-                <div className="text-gray-400 font-light leading-relaxed space-y-4 max-w-sm">
-                  <p>
-                    <strong className="text-gray-300 font-medium">Focus:</strong> Operational Excellence, Client Experience & Business Growth
-                  </p>
-                  <p className="italic text-neutral-400 border-l-2 border-[#e8a064]/30 pl-4 py-1">
-                    "Ensuring every client engagement achieves real business results and flawless execution."
-                  </p>
-                </div>
-              </div>
-            </ScrollReveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 09 — COMPANY JOURNEY / MILESTONES */}
-      <section className="py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0e0e0e]">
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-            <div>
-              <h2 className="text-[#e8a064] font-semibold tracking-widest text-xs uppercase mb-4">
-                Milestones
-              </h2>
-              <h3 className="text-3xl font-medium">The Journey</h3>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/5 border border-white/5">
-            {milestones.map((m, idx) => (
-              <ScrollReveal key={idx} delay={getStaggerDelay(idx, 0.06, 0.2)} className="bg-[#0e0e0e] p-8">
-                <span className="text-[#e8a064] font-mono text-xl mb-4 block">{m.year}</span>
-                <h4 className="text-lg font-medium text-white mb-3">{m.title}</h4>
-                <p className="text-neutral-400 text-sm font-light leading-relaxed">{m.description}</p>
-              </ScrollReveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 11 — FAQ */}
-      <section className="py-14 sm:py-20 lg:py-32 border-b border-white/[0.05] bg-[#0a0a0a]">
-        <ScrollReveal className="container mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
+      {/* 05 — LEADERSHIP */}
+      <section id="leadership" className="border-b border-[#DDD6C8] bg-[#EFECE4] py-16 sm:py-24">
+        <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-10">
+          <div className="mb-12 max-w-2xl">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+              05 · Leadership
+            </p>
+            <h2 className="mt-2 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#181715] sm:text-4xl">
+              The people behind {COMPANY.brandName}.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            <article className="flex flex-col gap-6 rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-6 sm:flex-row sm:items-start">
+              <div className="relative h-44 w-36 shrink-0 overflow-hidden rounded-lg border border-[#DDD6C8] bg-[#EFECE4]">
+                <SafeEditorialImage
+                  src={founder.image || COMPANY.founders[0].image}
+                  alt={`${founder.name || COMPANY.founders[0].name}, ${founder.role || COMPANY.founders[0].role}`}
+                  width={288}
+                  height={352}
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+              <div>
+                <h3 className="font-heading text-xl font-semibold text-[#181715]">
+                  {founder.name || COMPANY.founders[0].name}
+                </h3>
+                <p className="mt-0.5 font-mono text-xs font-medium text-[#2F4F46]">
+                  {founder.role || COMPANY.founders[0].role}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-[#33302B]">
+                  {founder.bio || "Strategic direction, software architecture, and applied AI systems."}
+                </p>
+                {founder.quote && (
+                  <p className="mt-3 border-l-2 border-[#9A5B3A] pl-3 text-xs italic leading-relaxed text-[#57534E]">
+                    &ldquo;{founder.quote}&rdquo;
+                  </p>
+                )}
+              </div>
+            </article>
+
+            <article className="flex flex-col gap-6 rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-6 sm:flex-row sm:items-start">
+              <div className="relative h-44 w-36 shrink-0 overflow-hidden rounded-lg border border-[#DDD6C8] bg-[#EFECE4]">
+                <SafeEditorialImage
+                  src="/assets/images/team/rokhiya-khanam-cofounder.jpg"
+                  alt="P. Rokhiya Khanam, Co-Founder of Axivon Technologies"
+                  width={288}
+                  height={352}
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+              <div>
+                <h3 className="font-heading text-xl font-semibold text-[#181715]">
+                  P. Rokhiya Khanam
+                </h3>
+                <p className="mt-0.5 font-mono text-xs font-medium text-[#2F4F46]">
+                  Co-Founder
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-[#33302B]">
+                  Operational excellence, client experience, and sustainable business growth.
+                </p>
+                <p className="mt-3 border-l-2 border-[#9A5B3A] pl-3 text-xs italic leading-relaxed text-[#57534E]">
+                  &ldquo;Ensuring every client engagement achieves real business results and clear execution.&rdquo;
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 06 — FAQ */}
+      <section className="border-b border-[#DDD6C8] bg-[#F6F3EC] py-16 sm:py-24">
+        <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <h2 className="text-[#e8a064] font-semibold tracking-widest text-xs uppercase mb-4 sticky top-32">
-                Frequently Asked
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+                06 · Questions
+              </p>
+              <h2 className="mt-2 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#181715]">
+                Frequently asked.
               </h2>
             </div>
-            <div className="lg:col-span-8 space-y-2">
-              
-              <details className="group border-b border-white/10 pb-4 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between py-4 text-lg font-medium text-white">
-                  What types of businesses do you work with?
-                  <span className="transition duration-300 group-open:-rotate-180 text-neutral-400">
-                    <ChevronDown className="w-5 h-5" />
-                  </span>
-                </summary>
-                <div className="text-gray-400 font-light leading-relaxed pb-4 pr-8">
-                  We partner with ambitious startups, growing mid-market companies, and established enterprises across industries like healthcare, education, retail, and manufacturing who need reliable digital solutions.
-                </div>
-              </details>
 
-              <details className="group border-b border-white/10 pb-4 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between py-4 text-lg font-medium text-white">
-                  Do you build custom software?
-                  <span className="transition duration-300 group-open:-rotate-180 text-neutral-400">
-                    <ChevronDown className="w-5 h-5" />
-                  </span>
-                </summary>
-                <div className="text-gray-400 font-light leading-relaxed pb-4 pr-8">
-                  Yes. A significant portion of our work involves architecting and developing bespoke software, internal tools, and CRM systems that out-of-the-box solutions cannot support.
-                </div>
-              </details>
-
-              <details className="group border-b border-white/10 pb-4 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between py-4 text-lg font-medium text-white">
-                  How does a typical project start?
-                  <span className="transition duration-300 group-open:-rotate-180 text-neutral-400">
-                    <ChevronDown className="w-5 h-5" />
-                  </span>
-                </summary>
-                <div className="text-gray-400 font-light leading-relaxed pb-4 pr-8">
-                  Every engagement begins with a discovery conversation. We discuss your business goals, technical challenges, and timeline. From there, we provide a structured proposal outlining architecture, scope, and deliverables.
-                </div>
-              </details>
-
+            <div className="divide-y divide-[#DDD6C8] border-y border-[#DDD6C8] lg:col-span-8">
+              {[
+                {
+                  q: "What types of businesses do you work with?",
+                  a: "We partner with startups, SMEs, and institutions across education, healthcare, retail, hospitality, real estate, and SaaS that need dependable, maintainable software.",
+                },
+                {
+                  q: "Do we get full source code ownership?",
+                  a: "Yes. Every completed engagement includes full repository handover, documentation, and IP transfer under our written scope agreement.",
+                },
+                {
+                  q: "How does a typical project start?",
+                  a: "Share your goals via our contact form or WhatsApp. Within 1 business day, we reply with a written scope, architecture notes, exclusions, and realistic timeline.",
+                },
+              ].map((item) => (
+                <details
+                  key={item.q}
+                  className="group [&_summary::-webkit-details-marker]:hidden"
+                >
+                  <summary className="flex cursor-pointer items-center justify-between py-5 text-base font-semibold text-[#181715] transition-colors hover:text-[#2F4F46] sm:text-lg">
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className="h-5 w-5 shrink-0 text-[#57534E] transition-transform duration-200 group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="max-w-[65ch] pb-5 pr-8 text-sm leading-relaxed text-[#33302B]">
+                    {item.a}
+                  </p>
+                </details>
+              ))}
             </div>
           </div>
-        </ScrollReveal>
+        </div>
       </section>
 
-      {/* 12 — FINAL CTA */}
-      <section className="py-20 sm:py-14 sm:py-20 lg:py-32 bg-[#e8a064] text-[#0a0a0a]">
-        <ScrollReveal className="container mx-auto px-6 lg:px-12 text-center">
-          <h2 className="text-4xl md:text-5xl font-medium mb-8 max-w-2xl mx-auto">
-            Have a problem worth solving? Let's talk about what you're building.
-          </h2>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-3 bg-[#0a0a0a] text-white px-8 py-4 rounded-sm font-semibold hover:bg-[#1a1a1a] transition-colors duration-300"
+      {/* 07 — QUIET CLOSING CTA */}
+      <section className="bg-[#2F4F46] py-16 text-[#F6F3EC] sm:py-24">
+        <div className="mx-auto max-w-[90rem] px-5 text-center sm:px-8 lg:px-10">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D7E3DE]">
+            Direct Contact · {COMPANY.contact.email} · {COMPANY.contact.phoneDisplay}
+          </p>
+          <h2
+            className="mx-auto mt-3 max-w-2xl text-3xl font-semibold leading-tight tracking-[-0.02em] sm:text-5xl"
+            style={{
+              fontFamily:
+                'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+            }}
           >
-            Start a Conversation <ArrowRight className="w-4 h-4" />
-          </Link>
-        </ScrollReveal>
+            Have a problem worth solving? Let&apos;s talk about what you&apos;re building.
+          </h2>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/contact#contact-form"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#FFFFFF] px-7 py-3 text-sm font-semibold text-[#181715] transition-colors hover:bg-[#EFECE4]"
+            >
+              <span>Start a Conversation</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/pricing"
+              className="inline-flex min-h-[48px] items-center rounded-lg border border-[#6E8F84] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#233C35]"
+            >
+              View Pricing
+            </Link>
+          </div>
+        </div>
       </section>
-
     </div>
   );
 }
-

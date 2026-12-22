@@ -1,131 +1,127 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-
-import { ArrowRight, Clock, Mail, MessageCircle, Rocket, Shield, Zap } from "lucide-react";
-import { Badge } from "@/components/ui";
+import { ArrowUpRight, Clock, Mail, MessageCircle, Phone, ShieldCheck } from "lucide-react";
+import { COMPANY } from "@/lib/company";
+import { getEmailMailtoLink, getPhoneTelLink, getWhatsAppUrl } from "@/config/contact";
 import { trackConsultationClick, trackWhatsAppClick } from "@/lib/analytics";
 import type { HomepageContent } from "@/lib/content/content-db";
-
-const WHATSAPP_LINK = "https://wa.me/919473263768";
-const CONSULTATION_LINK = "/contact#contact-form";
-const EMAIL = "info@axivontech.in";
-
-const TRUST_SIGNALS = [
-  { icon: Shield, label: "No-commitment consultation" },
-  { icon: Zap, label: "Response within 24 hours" },
-  { icon: Clock, label: "Flexible engagement models" },
-];
 
 interface CTAProps {
   content?: HomepageContent["closingCta"];
 }
 
 export default function CTA({ content }: CTAProps = {}) {
+  const consultationHref = content?.primaryButtonLink || "/contact#contact-form";
+  const whatsappHref =
+    content?.secondaryButtonLink && content.secondaryButtonLink.startsWith("http")
+      ? content.secondaryButtonLink
+      : getWhatsAppUrl(COMPANY.contact.whatsappMessage);
+
   return (
     <section
       id="contact-cta"
-      className="py-14 sm:py-20 lg:py-28 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
+      aria-labelledby="cta-heading"
+      className="border-t border-[var(--home-line,#3b352e)] py-16 sm:py-24"
     >
-
-      <div className="mx-auto max-w-6xl relative">
-        <div className="reveal-on-scroll relative overflow-hidden rounded-[2rem] border border-studio-line">
-          {/* Background image */}
-          <div className="absolute inset-0">
-            <Image
-              src="/assets/images/team-meeting.jpg"
-              alt=""
-              fill
-              className="object-cover object-center"
-              sizes="(max-width: 1280px) 100vw, 1152px"
-              aria-hidden
-            />
-            {/* Dark overlay so text is readable */}
-            <div className="absolute inset-0 bg-[#0f0f0f]/85" />
-
-          </div>
-
-          {/* Content */}
-          <div className="relative z-10 grid grid-cols-1 gap-10 p-6 sm:p-10 lg:p-16 lg:gap-12 lg:grid-cols-2 items-center">
-            {/* Left — text */}
-            <div>
-              <div className="mb-6 flex">
-                <Badge>
-                  <Rocket className="h-3.5 w-3.5 text-studio-accent" strokeWidth={2} />
-                  <span className="ml-1.5">Ready To Start?</span>
-                </Badge>
-              </div>
-
-              <h2 className="text-3xl font-semibold tracking-[-0.03em] text-studio-ink sm:text-4xl lg:text-5xl">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="rounded-2xl border border-[var(--home-line,#3b352e)] bg-[var(--home-surface,#25221e)] p-7 sm:p-12 lg:p-14">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+            {/* Left Copy */}
+            <div className="lg:col-span-7">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--home-accent,#e09c6f)]">
+                Start a Conversation
+              </p>
+              <h2
+                id="cta-heading"
+                className="mt-2 font-heading text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.035em] leading-[1.1] text-[var(--home-ink,#f4efe6)]"
+              >
                 {content?.heading || (
                   <>
-                    Let&apos;s build a digital presence that{" "}
-                    <span className="text-studio-accent">earns trust.</span>
+                    Let&apos;s scope your next{" "}
+                    <em className="font-serif font-normal text-[var(--home-accent,#e09c6f)]">
+                      digital product.
+                    </em>
                   </>
                 )}
               </h2>
-
-              <p className="mt-5 max-w-lg text-base leading-7 text-studio-muted sm:text-lg">
+              <p className="mt-4 max-w-[56ch] text-base leading-relaxed text-[var(--home-body,#d6cec1)]">
                 {content?.subheading ||
-                  "Whether you need a website, mobile app, AI solution, or digital marketing, Axivon Technologies helps you move from idea to implementation with clarity."}
+                  `Share your goals with ${COMPANY.brandName} and receive a written technical evaluation within ${COMPANY.contact.responseSla.toLowerCase()}.`}
               </p>
 
-              {/* Trust signals */}
-              <ul className="mt-8 space-y-3">
-                {TRUST_SIGNALS.map(({ icon: Icon, label }) => (
-                  <li key={label} className="flex items-center gap-3 text-sm text-studio-muted">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2a1f14] border border-[#e8a064]/20">
-                      <Icon className="h-3.5 w-3.5 text-studio-accent" strokeWidth={2} />
-                    </span>
-                    {label}
-                  </li>
-                ))}
+              <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-[var(--home-muted,#b8ad9d)]">
+                <li className="inline-flex items-center gap-2">
+                  <ShieldCheck
+                    className="h-4 w-4 shrink-0 text-[var(--home-accent,#e09c6f)]"
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                  <span>No-commitment scope call</span>
+                </li>
+                <li className="inline-flex items-center gap-2">
+                  <Clock
+                    className="h-4 w-4 shrink-0 text-[var(--home-accent,#e09c6f)]"
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                  <span>{COMPANY.contact.businessHours}</span>
+                </li>
               </ul>
             </div>
 
-            {/* Right — actions */}
-            <div className="flex flex-col gap-4">
-              <a
-                href={content?.primaryButtonLink || CONSULTATION_LINK}
+            {/* Right Actions */}
+            <div className="lg:col-span-5 flex flex-col gap-3.5">
+              <Link
+                href={consultationHref}
                 onClick={() => trackConsultationClick("homepage_closing_cta")}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e8a064] px-7 py-4 text-sm font-semibold text-[#0f0f0f] transition-all hover:bg-[#f0b07a] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#e8a064]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--home-accent,#e09c6f)] px-7 py-3.5 text-sm font-semibold text-[var(--home-accent-ink,#181614)] transition-colors hover:bg-[var(--home-accent-hover,#eca87a)]"
               >
-                <span>{content?.primaryButtonText || "Get Free Consultation"}</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={2} />
-              </a>
+                <span>{content?.primaryButtonText || "Start a Project"}</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
 
               <a
-                href={content?.secondaryButtonLink || WHATSAPP_LINK}
-                target={content?.secondaryButtonLink?.startsWith("http") ? "_blank" : undefined}
-                rel={content?.secondaryButtonLink?.startsWith("http") ? "noopener noreferrer" : undefined}
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => trackWhatsAppClick("homepage_closing_cta")}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#303030] bg-[#292622] px-7 py-4 text-sm font-semibold text-[#d4d4d4] transition-all hover:border-[rgba(232,160,100,0.4)] hover:text-studio-accent hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#e8a064]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--home-line-strong,#584e43)] bg-[var(--home-band,#1f1c19)] px-7 py-3.5 text-sm font-semibold text-[var(--home-ink,#f4efe6)] transition-colors hover:border-[var(--home-accent,#e09c6f)] hover:text-[var(--home-accent,#e09c6f)]"
               >
-                <MessageCircle className="h-4 w-4 text-studio-accent" strokeWidth={2} />
-                <span>{content?.secondaryButtonText || "Chat On WhatsApp"}</span>
+                <MessageCircle
+                  className="h-4 w-4 text-[var(--home-accent,#e09c6f)]"
+                  strokeWidth={1.85}
+                  aria-hidden="true"
+                />
+                <span>{content?.secondaryButtonText || "Chat on WhatsApp"}</span>
               </a>
 
-              {/* Secondary Pricing Link */}
-              <div className="pt-1 flex items-center justify-center text-center">
-                <Link
-                  href="/pricing"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-studio-accent hover:underline transition-colors"
-                >
-                  <span>Looking for website packages? View transparent pricing plans</span>
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
-
-              <div className="mt-1 flex items-center justify-center gap-2 text-sm text-studio-muted">
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-[var(--home-line,#3b352e)] pt-4 text-xs sm:text-sm text-[var(--home-muted,#b8ad9d)]">
                 <a
-                  href={`mailto:${EMAIL}`}
-                  className="flex items-center gap-2 transition-colors hover:text-studio-accent"
+                  href={getEmailMailtoLink()}
+                  className="inline-flex items-center gap-1.5 hover:text-[var(--home-accent,#e09c6f)] transition-colors"
                 >
-                  <Mail className="h-4 w-4 text-studio-accent" strokeWidth={2} />
-                  {EMAIL}
+                  <Mail className="h-3.5 w-3.5 text-[var(--home-accent,#e09c6f)]" aria-hidden="true" />
+                  <span>{COMPANY.contact.email}</span>
+                </a>
+                <a
+                  href={getPhoneTelLink()}
+                  className="inline-flex items-center gap-1.5 hover:text-[var(--home-accent,#e09c6f)] transition-colors"
+                >
+                  <Phone className="h-3.5 w-3.5 text-[var(--home-accent,#e09c6f)]" aria-hidden="true" />
+                  <span>{COMPANY.contact.phoneDisplay}</span>
                 </a>
               </div>
+
+              <p className="text-center text-xs text-[var(--home-muted,#b8ad9d)]">
+                {COMPANY.operatingModel.serviceAreaHeadline} ·{" "}
+                <Link
+                  href="/pricing"
+                  className="underline underline-offset-4 hover:text-[var(--home-accent,#e09c6f)] transition-colors"
+                >
+                  View transparent pricing
+                </Link>
+              </p>
             </div>
           </div>
         </div>

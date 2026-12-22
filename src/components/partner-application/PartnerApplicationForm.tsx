@@ -24,6 +24,7 @@ export default function PartnerApplicationForm() {
   const [error, setError] = useState("");
   const [policyAcknowledged, setPolicyAcknowledged] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
 
   const [formData, setFormData] = useState({
     // Step 1
@@ -141,6 +142,7 @@ export default function PartnerApplicationForm() {
         additionalInfo: formData.additionalInfo,
         privacyPolicyAcknowledged: true,
         policyVersion: "1.0.0",
+        marketingConsent: marketingOptIn,
       };
 
       const res = await fetch(getClientApiUrl("/api/v1/public/business-partner/applications"), {
@@ -215,7 +217,7 @@ export default function PartnerApplicationForm() {
           <button
             type="button"
             onClick={() => setShowStatusChecker((prev) => !prev)}
-            className="text-xs text-[#C2A878] hover:underline inline-flex items-center gap-1 font-mono mb-3"
+            className="text-xs text-[#7D4A2F] hover:underline inline-flex items-center gap-1 font-mono mb-3"
           >
             <Search className="w-3 h-3" />
             {showStatusChecker ? "Hide Application Status Checker" : "Check Application Review Status Now"}
@@ -223,39 +225,39 @@ export default function PartnerApplicationForm() {
 
           {showStatusChecker && (
             <form onSubmit={handleCheckStatus} className="bg-[#111317] border border-[#22262D] rounded-xl p-4 space-y-3">
-              <h4 className="text-xs font-semibold text-white flex items-center gap-1.5 font-mono uppercase">
-                <ShieldCheck className="w-4 h-4 text-[#C2A878]" /> Live Status Check
+              <h4 className="text-xs font-semibold text-[#181715] flex items-center gap-1.5 font-mono uppercase">
+                <ShieldCheck className="w-4 h-4 text-[#7D4A2F]" /> Live Status Check
               </h4>
               <div className="grid grid-cols-1 gap-2.5 text-xs">
                 <div>
-                  <label className="block text-[11px] text-gray-400 mb-1 font-mono">Private application receipt</label>
+                  <label className="block text-[11px] text-[#525754] mb-1 font-mono">Private application receipt</label>
                   <input
                     type="text"
                     value={statusAppId}
                     onChange={(e) => setStatusAppId(e.target.value)}
                     required
                     placeholder="Paste the receipt from your confirmation"
-                    className="w-full bg-[#0a0a0a] border border-white/10 rounded-lg px-3 py-2 text-white font-mono text-xs focus:outline-none focus:border-[#C2A878]"
+                    className="w-full bg-[#F6F3EC] border border-[#DDD6C8] rounded-lg px-3 py-2 text-[#181715] font-mono text-xs focus:outline-none focus:border-[#2F4F46]"
                   />
                 </div>
 
               </div>
 
               {statusError && (
-                <p className="text-[11px] text-red-400 font-mono">{statusError}</p>
+                <p className="text-[11px] text-[#9A3412] font-mono">{statusError}</p>
               )}
 
               {checkedStatus && (
-                <div className="bg-[#0a0a0a] border border-white/10 rounded-lg p-3 text-xs space-y-1.5 font-mono">
+                <div className="bg-[#F6F3EC] border border-[#DDD6C8] rounded-lg p-3 text-xs space-y-1.5 font-mono">
                   <div className="flex justify-between items-center">
-                    <span className="text-gray-400">Current Status:</span>
-                    <span className="px-2 py-0.5 rounded font-bold bg-[#C2A878]/10 text-[#C2A878] border border-[#C2A878]/30">
+                    <span className="text-[#525754]">Current Status:</span>
+                    <span className="px-2 py-0.5 rounded font-bold bg-[#C2A878]/10 text-[#7D4A2F] border border-[#C2A878]/30">
                       {checkedStatus.status.replace(/_/g, " ")}
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="text-gray-400">Email Verified:</span>
-                    <span className={checkedStatus.emailVerified ? "text-emerald-400" : "text-amber-400"}>
+                    <span className="text-[#525754]">Email Verified:</span>
+                    <span className={checkedStatus.emailVerified ? "text-[#2F4F46]" : "text-amber-400"}>
                       {checkedStatus.emailVerified ? "Verified ✓" : "Pending Verification"}
                     </span>
                   </div>
@@ -265,7 +267,7 @@ export default function PartnerApplicationForm() {
               <button
                 type="submit"
                 disabled={statusChecking}
-                className="w-full py-2 rounded-lg bg-[#C2A878] text-[#0a0a0a] text-xs font-semibold hover:bg-[#d8c090] transition-colors disabled:opacity-50"
+                className="w-full py-2 rounded-lg bg-[#2F4F46] text-[#F7F6F2] text-xs font-semibold hover:bg-[#d8c090] transition-colors disabled:opacity-50"
               >
                 {statusChecking ? "Verifying..." : "Query Status"}
               </button>
@@ -277,24 +279,24 @@ export default function PartnerApplicationForm() {
   if (isSubmitted) {
     return (
       <div className="py-8 max-w-lg mx-auto text-center space-y-6 animate-in fade-in duration-300">
-        <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-full bg-[#EBF1EE] border border-[#C3D3CD] text-[#2F4F46] flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-8 h-8" />
         </div>
 
         <div>
-          <h2 className="text-2xl font-semibold text-white mb-2">Application Submitted Successfully</h2>
-          <p className="text-gray-400 text-sm leading-relaxed">
+          <h2 className="text-2xl font-semibold text-[#181715] mb-2">Application Submitted Successfully</h2>
+          <p className="text-[#525754] text-sm leading-relaxed">
             {confirmationMessage}
           </p>
         </div>
 
         {submittedAppId && (
           <div className="bg-[#111317] border border-[#22262D] rounded-xl p-4 text-left space-y-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-gray-400 block font-medium">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#525754] block font-medium">
               Application Reference ID
             </span>
-            <div className="flex items-center justify-between gap-3 bg-[#0a0a0a] border border-white/5 rounded-lg px-3 py-2.5">
-              <span className="min-w-0 break-all font-mono text-sm font-bold text-[#C2A878]">
+            <div className="flex items-center justify-between gap-3 bg-[#F6F3EC] border border-[#EAE5DA] rounded-lg px-3 py-2.5">
+              <span className="min-w-0 break-all font-mono text-sm font-bold text-[#7D4A2F]">
                 {submittedAppId}
               </span>
               <button
@@ -304,13 +306,13 @@ export default function PartnerApplicationForm() {
                   setCopiedAppId(true);
                   setTimeout(() => setCopiedAppId(false), 2000);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-mono text-gray-400 hover:text-white px-2.5 py-1 rounded bg-white/5 border border-white/10 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-[#525754] hover:text-[#181715] px-2.5 py-1 rounded bg-[#EFECE4] border border-[#DDD6C8] transition-colors"
               >
-                {copiedAppId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedAppId ? <Check className="w-3.5 h-3.5 text-[#2F4F46]" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedAppId ? "Copied" : "Copy"}
               </button>
             </div>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[11px] text-[#525754]">
               Save this reference number to check your application review status and schedule partner meetings.
             </p>
           </div>
@@ -318,10 +320,10 @@ export default function PartnerApplicationForm() {
 
         {statusChecker}
 
-        <div className="pt-4 border-t border-white/10 flex items-center justify-center gap-4">
+        <div className="pt-4 border-t border-[#DDD6C8] flex items-center justify-center gap-4">
           <Link
             href="/business-partner"
-            className="px-4 py-2 rounded-lg border border-white/10 hover:border-white/20 text-xs text-gray-300 hover:text-white transition-colors"
+            className="px-4 py-2 rounded-lg border border-[#DDD6C8] hover:border-[#C8C0B2] text-xs text-[#33302B] hover:text-[#181715] transition-colors"
           >
             Return to Program Overview
           </Link>
@@ -331,7 +333,7 @@ export default function PartnerApplicationForm() {
               setIsSubmitted(false);
               setStep(1);
             }}
-            className="text-xs text-[#C2A878] hover:underline font-mono"
+            className="text-xs text-[#7D4A2F] hover:underline font-mono"
           >
             Submit Another Application
           </button>
@@ -344,19 +346,19 @@ export default function PartnerApplicationForm() {
     <div className="w-full">
       {statusChecker}
       {/* Progress */}
-      <div className="flex items-center justify-between mb-8 pb-8 border-b border-white/10">
+      <div className="flex items-center justify-between mb-8 pb-8 border-b border-[#DDD6C8]">
         {[1, 2, 3, 4, 5].map((s) => (
           <div key={s} className="flex flex-col items-center gap-2">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
               step === s 
-                ? "bg-[#C2A878] text-[#0a0a0a]" 
+                ? "bg-[#2F4F46] text-[#F7F6F2]" 
                 : step > s 
-                  ? "bg-green-500/20 text-green-500" 
-                  : "bg-white/5 text-gray-500"
+                  ? "bg-[#EBF1EE] border border-[#C3D3CD] text-[#2F4F46]" 
+                  : "bg-[#EFECE4] text-[#525754]"
             }`}>
               {step > s ? <CheckCircle2 className="w-4 h-4" /> : s}
             </div>
-            <span className="text-[10px] uppercase tracking-wider text-gray-500 hidden md:block">
+            <span className="text-[10px] uppercase tracking-wider text-[#525754] hidden md:block">
               {s === 1 ? "Contact" : s === 2 ? "Professional" : s === 3 ? "Education" : s === 4 ? "Motivation" : "Review"}
             </span>
           </div>
@@ -364,7 +366,7 @@ export default function PartnerApplicationForm() {
       </div>
 
       {error && (
-        <div className="bg-red-500/10 border border-red-500/20 text-red-500 p-4 rounded-sm mb-6 text-sm">
+        <div className="bg-[#F6ECE5] border border-[#DEC7B7] text-[#7D4A2F] p-4 rounded-lg mb-6 text-sm">
           {error}
         </div>
       )}
@@ -373,31 +375,31 @@ export default function PartnerApplicationForm() {
       <div className="space-y-6">
         {step === 1 && (
           <div className="space-y-4 fade-in">
-            <h3 className="text-xl font-medium text-white mb-6">Personal & Contact Details</h3>
+            <h3 className="text-xl font-medium text-[#181715] mb-6">Personal & Contact Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Full Name *</label>
-                <input type="text" value={formData.fullName} onChange={(e) => updateForm("fullName", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+                <label htmlFor="bp-full-name" className="block text-sm text-[#525754] mb-1">Full Name *</label>
+                <input id="bp-full-name" type="text" value={formData.fullName} onChange={(e) => updateForm("fullName", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Email Address *</label>
-                <input type="email" value={formData.email} onChange={(e) => updateForm("email", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+                <label htmlFor="bp-email" className="block text-sm text-[#525754] mb-1">Email Address *</label>
+                <input id="bp-email" type="email" value={formData.email} onChange={(e) => updateForm("email", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Phone Number *</label>
-                <input type="tel" value={formData.phone} onChange={(e) => updateForm("phone", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+                <label htmlFor="bp-phone" className="block text-sm text-[#525754] mb-1">Phone Number *</label>
+                <input id="bp-phone" type="tel" value={formData.phone} onChange={(e) => updateForm("phone", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Country *</label>
-                <input type="text" value={formData.country} onChange={(e) => updateForm("country", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+                <label htmlFor="bp-country" className="block text-sm text-[#525754] mb-1">Country *</label>
+                <input id="bp-country" type="text" value={formData.country} onChange={(e) => updateForm("country", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-1">State / Province</label>
-                <input type="text" value={formData.state} onChange={(e) => updateForm("state", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+                <label htmlFor="bp-state" className="block text-sm text-[#525754] mb-1">State / Province</label>
+                <input id="bp-state" type="text" value={formData.state} onChange={(e) => updateForm("state", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-1">City / Location *</label>
-                <input type="text" value={formData.city} onChange={(e) => updateForm("city", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+                <label htmlFor="bp-city" className="block text-sm text-[#525754] mb-1">City / Location *</label>
+                <input id="bp-city" type="text" value={formData.city} onChange={(e) => updateForm("city", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
               </div>
             </div>
           </div>
@@ -405,10 +407,10 @@ export default function PartnerApplicationForm() {
 
         {step === 2 && (
           <div className="space-y-4 fade-in">
-            <h3 className="text-xl font-medium text-white mb-6">Professional Background</h3>
+            <h3 className="text-xl font-medium text-[#181715] mb-6">Professional Background</h3>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Current Occupation *</label>
-              <select value={formData.occupation} onChange={(e) => updateForm("occupation", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]">
+              <label htmlFor="bp-occupation" className="block text-sm text-[#525754] mb-1">Current Occupation *</label>
+              <select id="bp-occupation" value={formData.occupation} onChange={(e) => updateForm("occupation", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]">
                 <option value="">Select Occupation...</option>
                 <option value="Entrepreneur">Entrepreneur</option>
                 <option value="Freelancer">Freelancer</option>
@@ -421,56 +423,56 @@ export default function PartnerApplicationForm() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Current Work / Organization</label>
-                <input type="text" value={formData.currentWork} onChange={(e) => updateForm("currentWork", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+                <label className="block text-sm text-[#525754] mb-1">Current Work / Organization</label>
+                <input type="text" value={formData.currentWork} onChange={(e) => updateForm("currentWork", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Years of Experience</label>
-                <input type="number" min="0" value={formData.yearsOfExperience} onChange={(e) => updateForm("yearsOfExperience", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+                <label className="block text-sm text-[#525754] mb-1">Years of Experience</label>
+                <input type="number" min="0" value={formData.yearsOfExperience} onChange={(e) => updateForm("yearsOfExperience", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
               </div>
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Relevant Experience</label>
-              <textarea rows={3} value={formData.relevantExperience} onChange={(e) => updateForm("relevantExperience", e.target.value)} placeholder="Tell us about your professional/business experience..." className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+              <label className="block text-sm text-[#525754] mb-1">Relevant Experience</label>
+              <textarea rows={3} value={formData.relevantExperience} onChange={(e) => updateForm("relevantExperience", e.target.value)} placeholder="Tell us about your professional/business experience..." className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Client / Business Network</label>
-              <textarea rows={3} value={formData.clientNetwork} onChange={(e) => updateForm("clientNetwork", e.target.value)} placeholder="What type of businesses or networks do you have access to?" className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+              <label className="block text-sm text-[#525754] mb-1">Client / Business Network</label>
+              <textarea rows={3} value={formData.clientNetwork} onChange={(e) => updateForm("clientNetwork", e.target.value)} placeholder="What type of businesses or networks do you have access to?" className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
             </div>
           </div>
         )}
 
         {step === 3 && (
           <div className="space-y-8 fade-in">
-            <h3 className="text-xl font-medium text-white mb-2">Education Details</h3>
+            <h3 className="text-xl font-medium text-[#181715] mb-2">Education Details</h3>
             
-            <div className="p-4 border border-white/10 bg-[#111]">
-              <h4 className="text-sm font-semibold text-[#C2A878] mb-4">10th Standard (Mandatory)</h4>
+            <div className="p-4 border border-[#DDD6C8] bg-[#F6F3EC]">
+              <h4 className="text-sm font-semibold text-[#7D4A2F] mb-4">10th Standard (Mandatory)</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" placeholder="School / Institution *" value={formData.edu10thSchool} onChange={(e) => updateForm("edu10thSchool", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/10 p-2 text-sm text-white" />
-                <input type="text" placeholder="Board *" value={formData.edu10thBoard} onChange={(e) => updateForm("edu10thBoard", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/10 p-2 text-sm text-white" />
-                <input type="text" placeholder="Passing Year *" value={formData.edu10thYear} onChange={(e) => updateForm("edu10thYear", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/10 p-2 text-sm text-white" />
-                <input type="text" placeholder="Percentage / Grade" value={formData.edu10thPercent} onChange={(e) => updateForm("edu10thPercent", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/10 p-2 text-sm text-white" />
+                <input type="text" placeholder="School / Institution *" value={formData.edu10thSchool} onChange={(e) => updateForm("edu10thSchool", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#DDD6C8] p-2 text-sm text-[#181715]" />
+                <input type="text" placeholder="Board *" value={formData.edu10thBoard} onChange={(e) => updateForm("edu10thBoard", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#DDD6C8] p-2 text-sm text-[#181715]" />
+                <input type="text" placeholder="Passing Year *" value={formData.edu10thYear} onChange={(e) => updateForm("edu10thYear", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#DDD6C8] p-2 text-sm text-[#181715]" />
+                <input type="text" placeholder="Percentage / Grade" value={formData.edu10thPercent} onChange={(e) => updateForm("edu10thPercent", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#DDD6C8] p-2 text-sm text-[#181715]" />
               </div>
             </div>
 
-            <div className="p-4 border border-white/5 bg-[#111]">
-              <h4 className="text-sm font-semibold text-gray-400 mb-4">12th Standard (Optional)</h4>
+            <div className="p-4 border border-[#EAE5DA] bg-[#F6F3EC]">
+              <h4 className="text-sm font-semibold text-[#525754] mb-4">12th Standard (Optional)</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" placeholder="School / Institution" value={formData.edu12thSchool} onChange={(e) => updateForm("edu12thSchool", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/5 p-2 text-sm text-white" />
-                <input type="text" placeholder="Board" value={formData.edu12thBoard} onChange={(e) => updateForm("edu12thBoard", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/5 p-2 text-sm text-white" />
-                <input type="text" placeholder="Passing Year" value={formData.edu12thYear} onChange={(e) => updateForm("edu12thYear", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/5 p-2 text-sm text-white" />
-                <input type="text" placeholder="Percentage / Grade" value={formData.edu12thPercent} onChange={(e) => updateForm("edu12thPercent", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/5 p-2 text-sm text-white" />
+                <input type="text" placeholder="School / Institution" value={formData.edu12thSchool} onChange={(e) => updateForm("edu12thSchool", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#EAE5DA] p-2 text-sm text-[#181715]" />
+                <input type="text" placeholder="Board" value={formData.edu12thBoard} onChange={(e) => updateForm("edu12thBoard", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#EAE5DA] p-2 text-sm text-[#181715]" />
+                <input type="text" placeholder="Passing Year" value={formData.edu12thYear} onChange={(e) => updateForm("edu12thYear", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#EAE5DA] p-2 text-sm text-[#181715]" />
+                <input type="text" placeholder="Percentage / Grade" value={formData.edu12thPercent} onChange={(e) => updateForm("edu12thPercent", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#EAE5DA] p-2 text-sm text-[#181715]" />
               </div>
             </div>
 
-            <div className="p-4 border border-white/5 bg-[#111]">
-              <h4 className="text-sm font-semibold text-gray-400 mb-4">Undergraduate / Diploma (Optional)</h4>
+            <div className="p-4 border border-[#EAE5DA] bg-[#F6F3EC]">
+              <h4 className="text-sm font-semibold text-[#525754] mb-4">Undergraduate / Diploma (Optional)</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" placeholder="Degree (e.g. B.Tech, BBA)" value={formData.eduUGDegree} onChange={(e) => updateForm("eduUGDegree", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/5 p-2 text-sm text-white" />
-                <input type="text" placeholder="College / University" value={formData.eduUGCollege} onChange={(e) => updateForm("eduUGCollege", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/5 p-2 text-sm text-white" />
-                <input type="text" placeholder="Passing Year" value={formData.eduUGYear} onChange={(e) => updateForm("eduUGYear", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/5 p-2 text-sm text-white" />
-                <input type="text" placeholder="Branch / Field" value={formData.eduUGBranch} onChange={(e) => updateForm("eduUGBranch", e.target.value)} className="w-full bg-[#0a0a0a] border border-white/5 p-2 text-sm text-white" />
+                <input type="text" placeholder="Degree (e.g. B.Tech, BBA)" value={formData.eduUGDegree} onChange={(e) => updateForm("eduUGDegree", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#EAE5DA] p-2 text-sm text-[#181715]" />
+                <input type="text" placeholder="College / University" value={formData.eduUGCollege} onChange={(e) => updateForm("eduUGCollege", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#EAE5DA] p-2 text-sm text-[#181715]" />
+                <input type="text" placeholder="Passing Year" value={formData.eduUGYear} onChange={(e) => updateForm("eduUGYear", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#EAE5DA] p-2 text-sm text-[#181715]" />
+                <input type="text" placeholder="Branch / Field" value={formData.eduUGBranch} onChange={(e) => updateForm("eduUGBranch", e.target.value)} className="w-full bg-[#F6F3EC] border border-[#EAE5DA] p-2 text-sm text-[#181715]" />
               </div>
             </div>
 
@@ -479,39 +481,39 @@ export default function PartnerApplicationForm() {
 
         {step === 4 && (
           <div className="space-y-4 fade-in">
-            <h3 className="text-xl font-medium text-white mb-6">Partnership Motivation</h3>
+            <h3 className="text-xl font-medium text-[#181715] mb-6">Partnership Motivation</h3>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Why do you want to become an AXIVON Business Partner? *</label>
-              <textarea rows={4} maxLength={2000} value={formData.motivation} onChange={(e) => updateForm("motivation", e.target.value)} placeholder="Tell us why you are interested..." className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+              <label htmlFor="bp-motivation" className="block text-sm text-[#525754] mb-1">Why do you want to become an AXIVON Business Partner? *</label>
+              <textarea id="bp-motivation" rows={4} maxLength={2000} value={formData.motivation} onChange={(e) => updateForm("motivation", e.target.value)} placeholder="Tell us why you are interested..." className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">How can you contribute?</label>
-              <textarea rows={3} maxLength={2000} value={formData.contribution} onChange={(e) => updateForm("contribution", e.target.value)} placeholder="What value do you bring to the partnership?" className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+              <label htmlFor="bp-contribution" className="block text-sm text-[#525754] mb-1">How can you contribute?</label>
+              <textarea id="bp-contribution" rows={3} maxLength={2000} value={formData.contribution} onChange={(e) => updateForm("contribution", e.target.value)} placeholder="What value do you bring to the partnership?" className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Additional Information (Optional)</label>
-              <textarea rows={2} maxLength={2000} value={formData.additionalInfo} onChange={(e) => updateForm("additionalInfo", e.target.value)} className="w-full bg-[#111] border border-white/10 p-3 text-white focus:outline-none focus:border-[#C2A878]" />
+              <label htmlFor="bp-additional" className="block text-sm text-[#525754] mb-1">Additional Information (Optional)</label>
+              <textarea id="bp-additional" rows={2} maxLength={2000} value={formData.additionalInfo} onChange={(e) => updateForm("additionalInfo", e.target.value)} className="w-full rounded-lg bg-[#F6F3EC] border border-[#DDD6C8] p-3 text-sm text-[#181715] focus:outline-none focus:border-[#2F4F46]" />
             </div>
           </div>
         )}
 
         {step === 5 && (
           <div className="space-y-6 fade-in">
-            <h3 className="text-xl font-medium text-white mb-4">Review & Submit</h3>
-            <div className="bg-[#111] p-4 border border-white/5 text-sm space-y-4">
-              <div className="border-b border-white/5 pb-2">
-                <p className="text-gray-500 mb-1 uppercase tracking-wider text-[10px]">Personal Info</p>
-                <p className="text-gray-200">{formData.fullName} ({formData.email})</p>
-                <p className="text-gray-400">{formData.city}, {formData.country}</p>
+            <h3 className="text-xl font-medium text-[#181715] mb-4">Review & Submit</h3>
+            <div className="bg-[#F6F3EC] p-4 border border-[#EAE5DA] text-sm space-y-4">
+              <div className="border-b border-[#EAE5DA] pb-2">
+                <p className="text-[#525754] mb-1 uppercase tracking-wider text-[10px]">Personal Info</p>
+                <p className="text-[#181715]">{formData.fullName} ({formData.email})</p>
+                <p className="text-[#525754]">{formData.city}, {formData.country}</p>
               </div>
-              <div className="border-b border-white/5 pb-2">
-                <p className="text-gray-500 mb-1 uppercase tracking-wider text-[10px]">Professional</p>
-                <p className="text-gray-200">{formData.occupation} {formData.currentWork ? `at ${formData.currentWork}` : ""}</p>
+              <div className="border-b border-[#EAE5DA] pb-2">
+                <p className="text-[#525754] mb-1 uppercase tracking-wider text-[10px]">Professional</p>
+                <p className="text-[#181715]">{formData.occupation} {formData.currentWork ? `at ${formData.currentWork}` : ""}</p>
               </div>
-              <div className="border-b border-white/5 pb-2">
-                <p className="text-gray-500 mb-1 uppercase tracking-wider text-[10px]">Education</p>
-                <p className="text-gray-200">10th: {formData.edu10thSchool} ({formData.edu10thYear})</p>
-                {formData.eduUGDegree && <p className="text-gray-200">UG: {formData.eduUGDegree} at {formData.eduUGCollege}</p>}
+              <div className="border-b border-[#EAE5DA] pb-2">
+                <p className="text-[#525754] mb-1 uppercase tracking-wider text-[10px]">Education</p>
+                <p className="text-[#181715]">10th: {formData.edu10thSchool} ({formData.edu10thYear})</p>
+                {formData.eduUGDegree && <p className="text-[#181715]">UG: {formData.eduUGDegree} at {formData.eduUGCollege}</p>}
               </div>
             </div>
             {/* Privacy Policy Acknowledgement */}
@@ -533,11 +535,11 @@ export default function PartnerApplicationForm() {
       </div>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between mt-10 pt-6 border-t border-white/10">
+      <div className="flex items-center justify-between mt-10 pt-6 border-t border-[#DDD6C8]">
         <button
           onClick={prevStep}
           disabled={step === 1 || isSubmitting}
-          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 text-sm text-[#525754] hover:text-[#181715] disabled:opacity-30 transition-colors"
         >
           <ChevronLeft className="w-4 h-4" /> Previous
         </button>
@@ -545,7 +547,7 @@ export default function PartnerApplicationForm() {
         {step < 5 ? (
           <button
             onClick={nextStep}
-            className="flex items-center gap-2 bg-white text-black px-6 py-2 text-sm font-semibold rounded-sm hover:bg-gray-200 transition-colors"
+            className="flex items-center gap-2 bg-[#2F4F46] text-[#F7F6F2] px-6 py-2.5 text-sm font-semibold rounded-lg hover:bg-[#243E37] transition-colors"
           >
             Next Step <ChevronRight className="w-4 h-4" />
           </button>
@@ -553,7 +555,7 @@ export default function PartnerApplicationForm() {
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="flex items-center gap-2 bg-[#C2A878] text-[#0a0a0a] px-8 py-2 text-sm font-semibold rounded-sm hover:bg-white transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 bg-[#2F4F46] text-[#F7F6F2] px-8 py-2.5 text-sm font-semibold rounded-lg hover:bg-[#243E37] transition-colors disabled:opacity-50"
           >
             {isSubmitting ? "Submitting..." : "Submit Application"}
           </button>

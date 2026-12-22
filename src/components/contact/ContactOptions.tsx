@@ -42,7 +42,7 @@ export default function ContactOptions() {
   };
 
   return (
-    <section ref={sectionRef} className="bg-[#0f0f0f] py-16 sm:py-20 border-b border-[#1e1e1e]">
+    <section ref={sectionRef} className="bg-[#F7F6F2] py-16 sm:py-20 border-b border-[#1e1e1e]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <m.div
           initial="hidden"
@@ -58,10 +58,10 @@ export default function ContactOptions() {
             return (
               <m.div key={opt.title} variants={fadeUp} className="flex flex-col">
                 <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] mb-5">
-                  <Icon className="h-5 w-5 text-[#e8a064]" strokeWidth={1.5} aria-hidden />
+                  <Icon className="h-5 w-5 text-[#2F4F46]" strokeWidth={1.5} aria-hidden />
                 </div>
-                <h3 className="text-lg font-semibold text-[#f4f4f5] mb-2">{opt.title}</h3>
-                <p className="text-sm text-[#a1a1aa] leading-relaxed">{opt.description}</p>
+                <h3 className="text-lg font-semibold text-[#161817] mb-2">{opt.title}</h3>
+                <p className="text-sm text-[#525754] leading-relaxed">{opt.description}</p>
               </m.div>
             );
           })}

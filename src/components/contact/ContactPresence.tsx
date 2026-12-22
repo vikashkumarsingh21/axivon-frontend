@@ -20,7 +20,7 @@ export default function ContactPresence() {
   };
 
   return (
-    <section ref={sectionRef} className="bg-[#0f0f0f] py-20 sm:py-14 sm:py-20 lg:py-32 border-b border-[#1e1e1e]">
+    <section ref={sectionRef} className="bg-[#F7F6F2] py-20 sm:py-14 sm:py-20 lg:py-32 border-b border-[#1e1e1e]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <m.div
           initial="hidden"
@@ -44,21 +44,21 @@ export default function ContactPresence() {
 
           {/* Content Side */}
           <m.div variants={fadeUp} className="flex flex-col">
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#f4f4f5] mb-6">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817] mb-6">
               Our Presence
             </h2>
-            <p className="text-[#a1a1aa] text-lg leading-relaxed mb-10">
+            <p className="text-[#525754] text-lg leading-relaxed mb-10">
               We operate with a modern, digital-first approach, collaborating with clients across India and globally to deliver exceptional technology solutions.
             </p>
 
             <div className="space-y-8">
               <div className="flex gap-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] border border-[#2a2a2a]">
-                  <MapPin className="h-5 w-5 text-[#e8a064]" aria-hidden />
+                  <MapPin className="h-5 w-5 text-[#2F4F46]" aria-hidden />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-[#f4f4f5]">Pan-India Delivery</h3>
-                  <p className="mt-1 text-sm text-[#a1a1aa] leading-relaxed">
+                  <h3 className="text-lg font-semibold text-[#161817]">Pan-India Delivery</h3>
+                  <p className="mt-1 text-sm text-[#525754] leading-relaxed">
                     Operating remotely across India. We partner with fast-growing startups, enterprises, and institutions nationwide with dedicated engineering talent.
                   </p>
                 </div>
@@ -66,11 +66,11 @@ export default function ContactPresence() {
 
               <div className="flex gap-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] border border-[#2a2a2a]">
-                  <Globe2 className="h-5 w-5 text-[#e8a064]" aria-hidden />
+                  <Globe2 className="h-5 w-5 text-[#2F4F46]" aria-hidden />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-[#f4f4f5]">Remote & Digital</h3>
-                  <p className="mt-1 text-sm text-[#a1a1aa] leading-relaxed">
+                  <h3 className="text-lg font-semibold text-[#161817]">Remote & Digital</h3>
+                  <p className="mt-1 text-sm text-[#525754] leading-relaxed">
                     Our digital infrastructure allows us to seamlessly collaborate with clients worldwide, ensuring smooth communication and delivery.
                   </p>
                 </div>

@@ -1,59 +1,31 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import dynamic from "next/dynamic";
-import CareersHero from "@/components/careers/CareersHero";
-import WhyWorkWithUs from "@/components/careers/WhyWorkWithUs";
-import HiringProcess from "@/components/careers/HiringProcess";
-import CareersCTA from "@/components/careers/CareersCTA";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { ReadingProgressHairline } from "@/components/marketing/EditorialMotion";
+import { CareersWorkbenchClient } from "@/components/careers/CareersWorkbenchClient";
+import CareersFAQ from "@/components/careers/CareersFAQ";
+import CareerApplication from "@/components/careers/CareerApplication";
+import CareersCTA from "@/components/careers/CareersCTA";
 import { getPublishedJobs, getCareersPageSettings } from "@/lib/careers/careers-db";
 import { createPageMetadata, createNoIndexMetadata } from "@/lib/seo/metadata";
 
-// Client interactive components
-const OpenPositions = dynamic(() => import("@/components/careers/OpenPositions"), {
-  loading: () => (
-    <div
-      role="status"
-      aria-busy="true"
-      aria-label="Loading open positions"
-      className="mx-auto max-w-5xl px-4 py-16 bg-[#0B0D10]"
-    >
-      <span className="sr-only">Loading open positions</span>
-      <div className="space-y-4 animate-pulse">
-        <div className="h-24 rounded-xl border border-white/[0.06] bg-[#141414]" />
-        <div className="h-24 rounded-xl border border-white/[0.06] bg-[#141414]" />
-      </div>
-    </div>
-  ),
-});
-
-const CareersFAQ = dynamic(() => import("@/components/careers/CareersFAQ"));
-const CareerApplication = dynamic(() => import("@/components/careers/CareerApplication"), {
-  loading: () => (
-    <div
-      role="status"
-      aria-busy="true"
-      aria-label="Loading application form"
-      className="mx-auto max-w-3xl px-4 py-16 bg-[#0B0D10]"
-    >
-      <span className="sr-only">Loading application form</span>
-      <div className="h-64 rounded-xl border border-white/[0.06] bg-[#141414] animate-pulse" />
-    </div>
-  ),
-});
-
-export const revalidate = 0; // Immediate revalidation for administrator toggles
+export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getCareersPageSettings();
 
-  // If the administrator has turned the Careers page OFF, do not index or expose metadata
   if (!settings.careersPageEnabled) {
     return createNoIndexMetadata({ title: "Not Found" });
   }
 
+  // Strip duplicate brand suffix so createPageMetadata adds "| Axivon Technologies" once
+  const cleanTitle = (settings.seoTitle || "Careers & Open Positions")
+    .replace(/\s*\|\s*Axivon\s+Technologies\s*$/i, "")
+    .replace(/\s+at\s+Axivon\s+Technologies\s*/gi, " ")
+    .trim();
+
   return createPageMetadata({
-    title: settings.seoTitle || "Careers & Open Positions",
+    title: cleanTitle || "Careers & Open Positions",
     description:
       settings.seoDescription ||
       "Join Axivon Technologies. Explore engineering, AI, and design opportunities. 100% remote-first.",
@@ -71,7 +43,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CareersPage() {
   const settings = await getCareersPageSettings();
 
-  // SERVER-SIDE GUARD: If Careers page is disabled by Admin, trigger 404 immediately
   if (!settings.careersPageEnabled) {
     notFound();
   }
@@ -79,39 +50,47 @@ export default async function CareersPage() {
   const jobs = await getPublishedJobs();
 
   return (
-    <div className="min-h-screen bg-[#0B0D10] text-[#F3F5F7]">
+    <div
+      className="min-h-screen bg-[#F6F3EC] text-[#181715]"
+      style={
+        {
+          "--home-bg": "#FFFFFF",
+          "--home-surface": "#FFFFFF",
+          "--home-surface-hover": "#FAF8F4",
+          "--home-band": "#EFECE4",
+          "--home-ink": "#181715",
+          "--home-body": "#33302B",
+          "--home-muted": "#525754",
+          "--home-line": "#DFDDD6",
+          "--home-line-strong": "#C8C0B2",
+          "--home-accent": "#2F4F46",
+          "--home-accent-hover": "#243E37",
+          "--home-accent-ink": "#F7F6F2",
+          "--home-accent-soft": "#EBF1EE",
+          "--home-accent-border": "#C3D3CD",
+        } as React.CSSProperties
+      }
+    >
+      <ReadingProgressHairline />
       <BreadcrumbSchema
         items={[
-          {
-            name: "Home",
-            url: "https://axivontech.in",
-          },
-          {
-            name: "Careers",
-            url: "https://axivontech.in/careers",
-          },
+          { name: "Home", url: "/" },
+          { name: "Careers", url: "/careers" },
         ]}
       />
 
-      {/* 1. Careers Hero with Dynamic Content & Live Openings Count */}
-      <CareersHero settings={settings} openingsCount={jobs.length} />
+      {/* 1. Masthead, Filters, Listing Rows, Why Axivon Rail & Application Steps */}
+      <CareersWorkbenchClient initialJobs={jobs} />
 
-      {/* 2. Why Work With Axivon */}
-      <WhyWorkWithUs />
+      {/* 2. Candidate FAQs */}
+      <CareersFAQ
+        faqs={Array.isArray(settings.faqs) ? (settings.faqs as { question: string; answer: string }[]) : undefined}
+      />
 
-      {/* 3. Open Positions with Dynamic Jobs strictly from Database */}
-      <OpenPositions initialJobs={jobs} />
-
-      {/* 4. Transparent 4-Stage Hiring Process */}
-      <HiringProcess />
-
-      {/* 5. Frequently Asked Questions with Dynamic FAQs */}
-      <CareersFAQ faqs={Array.isArray(settings.faqs) ? (settings.faqs as any) : undefined} />
-
-      {/* 6. Career Application Submission Form connected to DB */}
+      {/* 3. Mandatory postId Application Form (with live retry state) */}
       <CareerApplication initialJobs={jobs} />
 
-      {/* 7. Speculative Application & Contact CTA */}
+      {/* 4. Speculative / Contact CTA */}
       <CareersCTA settings={settings} />
     </div>
   );

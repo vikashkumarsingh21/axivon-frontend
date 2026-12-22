@@ -27,7 +27,7 @@ export default function ServicesCTA() {
 
           {/* Content */}
           <div className="relative z-10 p-10 sm:p-16 lg:p-24 max-w-3xl">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#161817] leading-tight">
               Not sure what you need yet?
             </h2>
 
@@ -39,7 +39,7 @@ export default function ServicesCTA() {
               <Link
                 href="/contact"
                 onClick={() => trackConsultationClick("services_page_cta")}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-8 py-4 text-sm font-semibold text-[#0f0f0f] transition-colors hover:bg-[#d4915c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2F4F46] px-8 py-4 text-sm font-semibold text-[#0f0f0f] transition-colors hover:bg-[#d4915c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414]"
               >
                 Start a Conversation
                 <ArrowRight className="h-4 w-4" aria-hidden />
@@ -52,7 +52,7 @@ export default function ServicesCTA() {
               </Link>
               <Link
                 href="/portfolio"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-transparent px-6 py-4 text-sm font-medium text-studio-muted transition-colors hover:text-white hover:border-white/20"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#DFDDD6] bg-transparent px-6 py-4 text-sm font-medium text-studio-muted transition-colors hover:text-white hover:border-[#C5C1B7]"
               >
                 View Our Work
               </Link>

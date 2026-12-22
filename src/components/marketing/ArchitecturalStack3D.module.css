@@ -1,0 +1,305 @@
+/* Pure-CSS 3D Isometric Matte Architectural Stack (GPU transform + opacity only) */
+
+.wrapper {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 170px;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 410px;
+  padding: 0.5rem 0;
+}
+
+@media (max-width: 1279px) {
+  .wrapper {
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 390px;
+  }
+  .specRail {
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .wrapper {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    min-height: auto;
+  }
+  .tabRail {
+    flex-direction: row !important;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.4rem !important;
+  }
+  .tabConnector {
+    display: none !important;
+  }
+  .stage {
+    height: 300px !important;
+  }
+  .scene {
+    transform: translate3d(0, 26px, 0) scale(0.76) rotateX(56deg) rotateZ(-42deg) !important;
+  }
+  .specRail {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Left Interactive Layer Tabs */
+.tabRail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  z-index: 4;
+}
+
+.tabItem {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tabBtn {
+  min-width: 66px;
+  padding: 0.42rem 0.72rem;
+  border: 1px solid #d5cfc2;
+  border-radius: 6px;
+  background: #fbf9f4;
+  color: #4b4741;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.tabBtn:hover {
+  border-color: #9a5b3a;
+  color: #181715;
+  transform: translateX(2px);
+}
+
+.tabBtnActive {
+  background: #2f4f46;
+  border-color: #2f4f46;
+  color: #fbf9f4;
+}
+
+.tabBtnActive:hover {
+  background: #233c35;
+  border-color: #233c35;
+  color: #fbf9f4;
+}
+
+.tabConnector {
+  width: 18px;
+  height: 1px;
+  background: #c9c1b3;
+  transition: width 220ms ease, background-color 220ms ease;
+}
+
+.tabConnectorActive {
+  width: 26px;
+  background: #9a5b3a;
+}
+
+/* 3D Isometric Stage */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 365px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+  overflow: visible;
+}
+
+.scene {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 26px, 0) scale(0.95) rotateX(56deg) rotateZ(-42deg);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Architectural Blueprint Base Grid */
+.blueprintBase {
+  position: absolute;
+  inset: -26px;
+  transform: translateZ(-84px);
+  border: 1px solid rgba(154, 91, 58, 0.22);
+  background-image:
+    linear-gradient(to right, rgba(24, 23, 21, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 23, 21, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.blueprintCaption {
+  position: absolute;
+  left: 6px;
+  bottom: 4px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.42rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(24, 23, 21, 0.45);
+  white-space: nowrap;
+}
+
+/* Generic Extruded Isometric Slab */
+.slab {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+}
+
+.slabFace {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(24, 23, 21, 0.14);
+}
+
+/* Extruded Front & Right Sides (matte solid tone stepping) */
+.slabFront {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -11px;
+  height: 12px;
+  border-radius: 0 0 6px 6px;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+}
+
+.slabRight {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: -11px;
+  width: 12px;
+  border-radius: 0 6px 6px 0;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+.slabShadow {
+  position: absolute;
+  inset: 14px -8px -14px 14px;
+  border-radius: 10px;
+  background: rgba(24, 23, 21, 0.08);
+  transform: translateZ(-22px);
+  pointer-events: none;
+}
+
+/* Layer 01: Web Platform (Ivory matte) */
+.slabWeb .slabFace {
+  background: #f5f2ea;
+  border-color: #cfc7b9;
+}
+.slabWeb .slabFront { background: #dad3c6; }
+.slabWeb .slabRight { background: #c6beb0; }
+
+/* Layer 02: ERP System (Warm sand/linen matte) */
+.slabErp .slabFace {
+  background: #e9e1d5;
+  border-color: #c7bba9;
+}
+.slabErp .slabFront { background: #cfc4b3; }
+.slabErp .slabRight { background: #bfb29e; }
+
+/* Layer 03: Mobile Apps (Charcoal-umber matte) */
+.slabMobile .slabFace {
+  background: #6a6359;
+  border-color: #544e46;
+}
+.slabMobile .slabFront { background: #524c44; }
+.slabMobile .slabRight { background: #413c36; }
+
+/* Layer 04: AI Engine (Deep forest-slate matte) */
+.slabAi .slabFace {
+  background: #2f4f46;
+  border-color: #213932;
+}
+.slabAi .slabFront { background: #223b34; }
+.slabAi .slabRight { background: #192c27; }
+
+/* Right Floating Spec Cards */
+.specRail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  z-index: 4;
+}
+
+.specCard {
+  background: #ffffff;
+  border: 1px solid #ddd6c8;
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  transition: border-color 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.specCardActive {
+  border-color: #9a5b3a;
+}
+
+.specEyebrow {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7d4a2f;
+}
+
+.specValue {
+  margin-top: 0.22rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #181715;
+}
+
+.specNote {
+  margin-top: 0.15rem;
+  font-size: 0.64rem;
+  color: #57534e;
+}
+
+/* Raised matte micro-architecture chips on slabs */
+.uiTile {
+  position: absolute;
+  border-radius: 4px;
+  border: 1px solid rgba(24, 23, 21, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .slab,
+  .tabBtn,
+  .tabConnector,
+  .specCard {
+    transition: none !important;
+  }
+}

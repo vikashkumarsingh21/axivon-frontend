@@ -18,7 +18,7 @@ export default function RelatedWork() {
         <div>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-16">
             <div className="max-w-2xl">
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817] mb-4">
                 Selected Work
               </h2>
               <p className="text-studio-muted text-lg">
@@ -61,7 +61,7 @@ export default function RelatedWork() {
                     <div className="mb-2 flex items-center gap-2">
                       <span className="text-xs font-semibold uppercase tracking-wider text-studio-accent">{project.category}</span>
                     </div>
-                    <h3 className="text-xl font-semibold text-white mb-3">
+                    <h3 className="text-xl font-semibold text-[#161817] mb-3">
                       <Link href={`/portfolio/${project.slug}`} className="hover:text-studio-accent transition-colors">
                         {project.title}
                       </Link>

@@ -7,195 +7,261 @@ import {
   Building2,
   UtensilsCrossed,
   Armchair,
-  MapPin,
-  ExternalLink,
+  ArrowUpRight,
+  Layers,
   type LucideIcon,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { SectionHeader } from "@/components/ui";
 import type { PortfolioProject } from "@/data/portfolio/types";
 import { normalizeExternalUrl } from "@/lib/utils/url";
-import StickyProjectDeck from "./StickyProjectDeck";
+import { SITE_FACTS } from "@/config/siteFacts";
+import { DEMO_PROJECTS } from "@/data/demo-projects";
+import StickyProjectDeck, { type DeckProject } from "./StickyProjectDeck";
 
-interface Project {
-  id: string;
-  title: string;
-  category: string;
-  classification?: "Client Project" | "Internal Platform" | "Academic / IoT Prototype";
-  industry?: string;
-  location?: string;
-  description: string;
-  status: "Completed" | "Live" | "In Development";
-  technologies: string[];
-  liveUrl: string;
-  githubUrl: string;
-  icon: LucideIcon;
-  image: string;
-  imageAlt: string;
-}
+export type PortfolioSummaryItem = Pick<
+  PortfolioProject,
+  | "id"
+  | "slug"
+  | "title"
+  | "category"
+  | "classification"
+  | "industry"
+  | "shortDescription"
+  | "status"
+  | "technologies"
+  | "liveUrl"
+  | "githubUrl"
+  | "thumbnail"
+>;
 
 interface PortfolioProps {
-  projects?: PortfolioProject[];
+  projects?: PortfolioSummaryItem[];
 }
 
-const PROJECTS: Project[] = [
+const ICON_BY_SLUG: Record<string, LucideIcon> = {
+  "axivon-technologies": Building2,
+  "purvarang-family-restaurant": UtensilsCrossed,
+  "udaan-furniture": Armchair,
+  "krishi-drishti": Sprout,
+  jalmitra: Waves,
+  "nani-tathagat": Globe,
+};
+
+const FALLBACK_PROJECTS: DeckProject[] = [
   {
     id: "axivon-technologies",
     title: "Axivon Technologies Platform",
     category: "Agency Digital Platform",
     classification: "Internal Platform",
-    industry: "Digital Engineering & Architecture",
+    industry: "Digital Engineering",
     description:
-      "Modern technology agency digital architecture with integrated service exploration, real-time consultation intake, and responsive cross-platform interfaces.",
+      "Public web platform with structured service catalogs, SEO architecture, and consultation intake built with Next.js and TypeScript.",
     status: "Live",
-    technologies: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Prisma"],
+    technologies: ["Next.js 16", "React 19", "TypeScript"],
     liveUrl: "https://axivontech.in/",
     githubUrl: "https://github.com/vikashkumarsingh21/Axivontech",
     icon: Building2,
     image: "/assets/images/portfolio/axivon-studio.jpg",
-    imageAlt: "Axivon Technologies modern agency platform and workspace",
+    imageAlt: "Axivon Technologies web platform",
   },
   {
     id: "purvarang-family-restaurant",
     title: "Purvarang Family Restaurant",
     category: "Website Development",
     classification: "Client Project",
-    industry: "Restaurant / Food & Hospitality",
-    location: "Lalganj, Vaishali, Bihar, India",
+    industry: "Hospitality & Dining",
     description:
-      "Dedicated restaurant website showcasing authentic North Indian, Tandoori, and Chinese culinary offerings with a digital menu, ambiance showcase, and direct customer contact in Lalganj, Vaishali.",
+      "Dedicated hospitality website with a structured digital menu, ambiance gallery, and direct inquiry actions.",
     status: "Live",
-    technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "Digital Menu"],
+    technologies: ["React", "TypeScript", "Tailwind CSS"],
     liveUrl: "https://purvarang-family-restaurant.onrender.com/",
     githubUrl: "https://github.com/vikashkumarsingh21/Axivontech",
     icon: UtensilsCrossed,
     image: "/assets/images/portfolio/purvarang-family-restaurant.jpg",
-    imageAlt: "Purvarang Family Restaurant official website and digital menu in Lalganj, Vaishali",
+    imageAlt: "Purvarang Family Restaurant digital menu and website",
   },
   {
     id: "udaan-furniture",
     title: "Udaan Furniture",
     category: "Website Development",
     classification: "Client Project",
-    industry: "Furniture / Retail / Home Interiors",
-    location: "Rajkot, Gujarat, India",
+    industry: "Furniture & Retail",
     description:
-      "Showroom website presenting residential and office furniture collections across living, bedroom, dining, and workspace interiors for customers in Rajkot, Gujarat.",
+      "Showroom catalog website organizing living, bedroom, dining, and workspace furniture collections for fast mobile browsing.",
     status: "Live",
-    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Showroom Catalog"],
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
     liveUrl: "https://udaan-furniture.onrender.com/",
     githubUrl: "https://github.com/vikashkumarsingh21/Axivontech",
     icon: Armchair,
     image: "/assets/images/portfolio/udaan-furniture.jpg",
-    imageAlt: "Udaan Furniture premium showroom website and collection catalog in Rajkot, Gujarat",
+    imageAlt: "Udaan Furniture showroom website and catalog",
   },
   {
     id: "krishi-drishti",
     title: "Krishi Drishti",
     category: "Smart Agriculture & IoT",
     classification: "Academic / IoT Prototype",
-    industry: "Agriculture Technology (AgriTech)",
+    industry: "AgriTech",
     description:
-      "AI-driven smart irrigation and telemetry platform featuring real-time soil moisture sensor monitoring, agricultural weather analytics, and automated water management.",
+      "Sensor telemetry and smart irrigation prototype combining soil moisture monitoring, weather context, and automated scheduling.",
     status: "Completed",
-    technologies: ["IoT Telemetry", "JavaScript", "Firebase", "Node.js", "Sensors"],
+    technologies: ["IoT Telemetry", "Node.js", "Firebase"],
     liveUrl: "https://krishi-drishti.onrender.com/",
     githubUrl: "https://github.com/vikashkumarsingh21/KRISHI-DRISHTI",
     icon: Sprout,
     image: "/assets/images/portfolio/krishi-drishti.jpg",
-    imageAlt: "Krishi Drishti smart agriculture sensor telemetry and irrigation system",
+    imageAlt: "Krishi Drishti smart agriculture IoT prototype",
   },
   {
     id: "jalmitra",
     title: "JalMitra",
     category: "Environmental Technology",
     classification: "Academic / IoT Prototype",
-    industry: "Environmental IoT & Water Systems",
+    industry: "Environmental IoT",
     description:
-      "Automated solar-powered water purification and environmental telemetry system designed to harvest surface debris and monitor municipal water body quality.",
+      "Solar-powered water quality monitoring and surface debris harvesting prototype built with embedded IoT sensors.",
     status: "Completed",
-    technologies: ["Solar Automation", "Embedded IoT", "Node.js", "Firebase"],
+    technologies: ["Embedded IoT", "Node.js", "Firebase"],
     liveUrl: "https://jal-mitraafrontend.onrender.com/",
     githubUrl: "https://github.com/vikashkumarsingh21/jalmitra",
     icon: Waves,
     image: "/assets/images/portfolio/jalmitra.jpg",
-    imageAlt: "JalMitra environmental solar aquatic filtration and water monitoring system",
+    imageAlt: "JalMitra solar water quality monitoring prototype",
   },
   {
     id: "nani-tathagat",
     title: "Nani Tathagat",
     category: "Business Automation & CRM",
     classification: "Client Project",
-    industry: "Business Consulting & Digital Services",
+    industry: "Business Consulting",
     description:
-      "Operational workflow automation and lead capture system that streamlines client communication, automated reporting, and customer pipeline management.",
+      "Workflow automation and lead capture setup streamlining client communication, reporting, and pipeline tracking.",
     status: "Completed",
-    technologies: ["Automation Engine", "Node.js", "SQL", "Google Cloud", "REST APIs"],
+    technologies: ["Automation", "Node.js", "SQL"],
     liveUrl: "https://nanitathagat.in/",
     githubUrl: "https://github.com/vikashkumarsingh21/nanitathagat",
     icon: Globe,
     image: "/assets/images/portfolio/nani-tathagat.jpg",
-    imageAlt: "Nani Tathagat enterprise automation and sales intelligence dashboard",
+    imageAlt: "Nani Tathagat workflow automation project",
   },
 ];
 
+const liveDemoCount = DEMO_PROJECTS.filter((d) => d.status === "Live Demo").length;
+
 export default function Portfolio({ projects }: PortfolioProps = {}) {
-  const displayedProjects: Project[] =
+  const displayedProjects: DeckProject[] =
     projects && projects.length > 0
       ? projects.slice(0, 6).map((p) => {
-          const staticMatch = PROJECTS.find((sp) => sp.id === p.id || sp.id === p.slug);
+          const slug = p.slug || p.id;
+          const fallback = FALLBACK_PROJECTS.find((fp) => fp.id === slug);
           return {
-            id: p.slug || p.id,
+            id: slug,
             title: p.title,
             category: p.category,
-            classification: p.classification || staticMatch?.classification,
-            industry: p.industry || staticMatch?.industry,
-            location: p.location || staticMatch?.location,
-            description: p.shortDescription || staticMatch?.description || "",
-            status: (p.status === "Live" ? "Live" : p.status === "In Development" ? "In Development" : "Completed") as any,
-            technologies: p.technologies && p.technologies.length > 0 ? p.technologies : staticMatch?.technologies || [],
-            liveUrl: normalizeExternalUrl(p.liveUrl) || staticMatch?.liveUrl || "",
-            githubUrl: normalizeExternalUrl(p.githubUrl) || staticMatch?.githubUrl || "https://github.com/vikashkumarsingh21/Axivontech",
-            icon: staticMatch?.icon || Building2,
+            classification: p.classification || fallback?.classification,
+            industry: p.industry || fallback?.industry,
+            description: p.shortDescription || fallback?.description || "",
+            status:
+              p.status === "Live"
+                ? "Live"
+                : p.status === "In Development"
+                ? "In Development"
+                : "Completed",
+            technologies:
+              p.technologies && p.technologies.length > 0
+                ? p.technologies
+                : fallback?.technologies || [],
+            liveUrl: normalizeExternalUrl(p.liveUrl) || fallback?.liveUrl || "",
+            githubUrl:
+              normalizeExternalUrl(p.githubUrl) ||
+              fallback?.githubUrl ||
+              "https://github.com/vikashkumarsingh21/Axivontech",
+            icon: ICON_BY_SLUG[slug] || Building2,
             image:
               p.thumbnail && !p.thumbnail.includes("placeholder")
                 ? p.thumbnail
-                : staticMatch?.image || "/assets/images/portfolio/axivon-studio.jpg",
-            imageAlt: `${p.title} - ${p.category}`,
+                : fallback?.image || "/assets/images/portfolio/axivon-studio.jpg",
+            imageAlt: `${p.title} — ${p.category}`,
           };
         })
-      : PROJECTS;
+      : FALLBACK_PROJECTS;
 
   return (
-    <section id="portfolio" className="relative py-14 sm:py-20 lg:py-28 border-t border-studio-line">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        {/* Section header */}
-        <div className="mx-auto mb-10 sm:mb-16 max-w-2xl text-center">
-          <SectionHeader
-            overline="Case Studies & Work"
-            heading={
-              <>
-                Featured <span className="text-studio-accent">Engineered Projects</span>
-              </>
-            }
-            body="Explore verified digital products designed, built, and shipped by Axivon Technologies. Each solution addresses specific business and technical challenges."
-          />
-        </div>
-
-        {/* Featured project cards */}
-        <div className="relative">
-          <StickyProjectDeck projects={displayedProjects} />
-        </div>
-
-        {/* View All Projects CTA */}
-        <div className="mt-14 text-center">
+    <section
+      id="portfolio"
+      aria-labelledby="portfolio-heading"
+      className="border-t border-[var(--home-line)] py-16 sm:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {/* Editorial Header */}
+        <div className="mb-10 flex flex-col gap-6 border-b border-[var(--home-line)] pb-8 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--home-accent)]">
+              Selected Case Studies &amp; Proof
+            </p>
+            <h2
+              id="portfolio-heading"
+              className="mt-2 font-heading text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.035em] leading-[1.1] text-[var(--home-ink)]"
+            >
+              Verified work,{" "}
+              <em className="font-serif font-normal text-[var(--home-accent)]">honestly labeled.</em>
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[var(--home-muted)] max-w-[62ch]">
+              Every entry below carries its true origin label — commissioned{" "}
+              <strong className="font-semibold text-[var(--home-body)]">Client</strong> builds,{" "}
+              <strong className="font-semibold text-[var(--home-body)]">Internal</strong> platforms,{" "}
+              <strong className="font-semibold text-[var(--home-body)]">Academic/Hackathon</strong> prototypes, and{" "}
+              <strong className="font-semibold text-[var(--home-body)]">Demo</strong> concepts. No fabricated metrics or logos.
+            </p>
+          </div>
           <Link
             href="/portfolio"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#2e2e2e] bg-studio-panel px-7 py-3.5 text-sm font-semibold text-[#d4d4d4] transition-all hover:border-[#e8a064]/50 hover:bg-[#1c1c1e] hover:text-studio-accent"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start md:self-end text-sm font-semibold text-[var(--home-accent)] underline underline-offset-4 decoration-[var(--home-accent-border)] hover:text-[var(--home-accent-hover)] transition-colors"
           >
-            <span>Explore all projects</span>
-            <ExternalLink className="h-4 w-4" />
+            <span>Explore full archive ({SITE_FACTS.projects.count})</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {/* Badge Legend */}
+        <div
+          className="mb-8 flex flex-wrap items-center gap-2.5 text-xs text-[var(--home-muted)]"
+          aria-label="Project origin classification legend"
+        >
+          <span className="font-medium mr-1">Origin labels:</span>
+          <span className="editorial-badge editorial-badge--client">Client ({SITE_FACTS.projects.clientCount})</span>
+          <span className="editorial-badge editorial-badge--internal">Internal (1)</span>
+          <span className="editorial-badge editorial-badge--academic">Academic/Hackathon (2)</span>
+          <span className="editorial-badge editorial-badge--demo">Demo ({liveDemoCount} live concepts)</span>
+        </div>
+
+        {/* Verified Case Study Grid */}
+        <StickyProjectDeck projects={displayedProjects} />
+
+        {/* Honest Interactive Concept Demos Strip */}
+        <div className="mt-8 rounded-2xl border border-[var(--home-line)] bg-[var(--home-surface)] p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3.5">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--home-accent-border)] bg-[var(--home-accent-soft)] text-[var(--home-accent)]">
+              <Layers className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="editorial-badge editorial-badge--demo">Demo</span>
+                <h3 className="font-heading text-base font-bold text-[var(--home-ink)]">
+                  Interactive Concept Demos ({liveDemoCount} live previews)
+                </h3>
+              </div>
+              <p className="mt-1 text-sm text-[var(--home-muted)] max-w-[62ch]">
+                Walk through clickable interface concepts across education, healthcare, retail, real estate, dining, and SaaS — clearly separated from client deliverables.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/demo-projects"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--home-line-strong)] bg-[var(--home-band)] px-5 py-2.5 text-sm font-semibold text-[var(--home-ink)] hover:border-[var(--home-accent)] hover:text-[var(--home-accent)] transition-colors"
+          >
+            <span>Open Demo Lab</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

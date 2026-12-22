@@ -40,7 +40,7 @@ export default function TechCapabilities() {
     <section
       ref={sectionRef}
       id="tech-capabilities"
-      className="bg-[#0f0f0f] py-20 sm:py-14 sm:py-20 lg:py-32"
+      className="bg-[#F7F6F2] py-20 sm:py-14 sm:py-20 lg:py-32"
       aria-labelledby="tech-capabilities-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -57,11 +57,11 @@ export default function TechCapabilities() {
           <m.h2
             id="tech-capabilities-heading"
             variants={fadeUp}
-            className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#f4f4f5]"
+            className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817]"
           >
             Technology Capabilities
           </m.h2>
-          <m.p variants={fadeUp} className="mt-4 text-[#a1a1aa] text-lg max-w-xl">
+          <m.p variants={fadeUp} className="mt-4 text-[#525754] text-lg max-w-xl">
             Technologies we use across client projects.
           </m.p>
         </m.div>
@@ -77,14 +77,14 @@ export default function TechCapabilities() {
                 animate={isInView || shouldReduceMotion ? "visible" : "hidden"}
                 variants={fadeUp}
                 transition={{ delay: shouldReduceMotion ? 0 : delay }}
-                className="reveal-on-scroll bg-[#141414] border border-[#1e1e1e] rounded-xl p-6"
+                className="reveal-on-scroll bg-[#FFFFFF] border border-[#DFDDD6] rounded-xl p-6"
               >
-                <h3 className="text-sm font-medium uppercase tracking-widest text-[#e8a064] mb-4">
+                <h3 className="text-sm font-medium uppercase tracking-widest text-[#2F4F46] mb-4">
                   {group.label}
                 </h3>
                 <ul className="space-y-2">
                   {group.items.map((item) => (
-                    <li key={item} className="text-[#a1a1aa] text-sm">
+                    <li key={item} className="text-[#525754] text-sm">
                       {item}
                     </li>
                   ))}

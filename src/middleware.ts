@@ -25,7 +25,7 @@ const INTERN_SHORT_SECTIONS = new Set([
   "/portfolio",
   "/tasks",
   "/online-presence",
-  "/leaderboard",
+  "/project-documents",
   "/badges",
   "/launchpad",
   "/gold",

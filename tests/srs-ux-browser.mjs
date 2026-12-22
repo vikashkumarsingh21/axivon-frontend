@@ -18,7 +18,7 @@ export async function checkSrsInteractions(browser, baseURL) {
       const path = new URL(route.request().url()).pathname;
       const json = (body, status = 200) => route.fulfill({ status, json: body });
       if (path.endsWith("/intern/dashboard")) {
-        if (stage.startsWith("S3")) return json({ profile, tasks: [] });
+        if (stage.startsWith("S3")) return json({ profile: { ...profile, onboardingState: stage, paid: true, paidAt: "2026-04-10T09:00:00Z", onboardingFeePaymentId: "pay_fixture" }, tasks: [] });
         return json({ code: stage.startsWith("S1") ? "PROFILE_INCOMPLETE" : "FEE_PAYMENT_REQUIRED", onboardingState: stage }, 403);
       }
       if (path.endsWith("/admin/careers/posts")) return json({ posts: [{

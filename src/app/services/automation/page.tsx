@@ -41,7 +41,7 @@ export default async function AutomationPage() {
   if (!service) notFound();
 
   return (
-    <main className="overflow-hidden bg-[#0f0f0f]">
+    <main className="overflow-hidden bg-[#F6F3EC] text-[#181715]">
       <ServiceSchema
         name={service.title}
         description={service.metaDescription}

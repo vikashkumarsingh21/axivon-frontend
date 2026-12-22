@@ -150,7 +150,7 @@ function TestimonialCard({ entry, index }: { entry: TestimonialEntry; index: num
         rotateY: reduceMotion ? 0 : springRotateY,
         transformPerspective: 1000,
       }}
-      className="group relative rounded-[32px] border border-white/10 bg-[#141414]/[0.03] p-[1px] shadow-[0_0_50px_-20px_rgba(232,160,100,0.5)] outline-none transition-shadow duration-500 hover:shadow-[0_0_90px_-15px_rgba(212,145,92,0.5)] focus-visible:shadow-[0_0_90px_-15px_rgba(212,145,92,0.5)] focus-visible:ring-2 focus-visible:ring-[#d4915c]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f]"
+      className="group relative rounded-[32px] border border-[#DFDDD6] bg-[#FFFFFF]/[0.03] p-[1px]  outline-none transition-shadow duration-500 hover: focus-visible: focus-visible:ring-2 focus-visible:ring-[#d4915c]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f]"
     >
       {/* dual-speed gradient border beam */}
       <div aria-hidden={true} className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px]">
@@ -165,7 +165,7 @@ function TestimonialCard({ entry, index }: { entry: TestimonialEntry; index: num
         className="pointer-events-none absolute inset-0 rounded-[32px] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
 
-      <div className="relative z-10 flex h-full flex-col gap-5 overflow-hidden rounded-[31px] bg-[#070b1c]/90 p-6 backdrop-blur-xl sm:p-7">
+      <div className="relative z-10 flex h-full flex-col gap-5 overflow-hidden rounded-[31px] bg-[#070b1c]/90 p-6  sm:p-7">
         {/* light reflection sheen */}
         <div
           aria-hidden={true}
@@ -179,17 +179,17 @@ function TestimonialCard({ entry, index }: { entry: TestimonialEntry; index: num
             transition={{ duration: 4 + index * 0.3, repeat: Infinity, ease: "easeInOut" as any }}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#e8a064] via-[#c9922a] to-[#d4915c] p-[2px]"
           >
-            <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0a1024] text-sm font-semibold text-white">
+            <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0a1024] text-sm font-semibold text-[#161817]">
               {entry.initials}
             </div>
           </m.div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">{entry.name}</p>
+            <p className="truncate text-sm font-semibold text-[#161817]">{entry.name}</p>
             <p className="truncate text-xs text-white/45">{entry.role}</p>
           </div>
         </div>
 
-        <span className="inline-flex w-fit items-center gap-1 rounded-full border border-white/10 bg-[#141414]/[0.03] px-2.5 py-1 text-[10px] font-medium tracking-wide text-white/70">
+        <span className="inline-flex w-fit items-center gap-1 rounded-full border border-[#DFDDD6] bg-[#FFFFFF]/[0.03] px-2.5 py-1 text-[10px] font-medium tracking-wide text-white/70">
           <BadgeCheck className="h-3 w-3 text-[#d4915c]" strokeWidth={2} aria-hidden={true} />
           Verified Feedback
         </span>
@@ -211,7 +211,7 @@ function TestimonialCard({ entry, index }: { entry: TestimonialEntry; index: num
 function AuroraBackground() {
   return (
     <div aria-hidden={true} className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute left-[-6%] top-[-10%] h-[560px] w-[560px] rounded-full bg-[#e8a064]/20 blur-[120px] [animation:aurora-drift_19s_ease-in-out_infinite]" />
+      <div className="absolute left-[-6%] top-[-10%] h-[560px] w-[560px] rounded-full bg-[#E7ECE9] blur-[120px] [animation:aurora-drift_19s_ease-in-out_infinite]" />
       <div className="absolute right-[-6%] top-[18%] h-[480px] w-[480px] rounded-full bg-[#c9922a]/20 blur-[120px] [animation:aurora-drift_24s_ease-in-out_infinite_reverse]" />
       <div className="absolute bottom-[-14%] left-[28%] h-[500px] w-[500px] rounded-full bg-[#d4915c]/14 blur-[130px] [animation:aurora-drift_28s_ease-in-out_infinite]" />
     </div>
@@ -307,7 +307,7 @@ export default function ClientTestimonials() {
     <section
       id="client-testimonials"
       aria-labelledby="testimonials-heading"
-      className="relative isolate overflow-hidden bg-[#0f0f0f] py-14 sm:py-20 lg:py-32 2xl:py-36"
+      className="relative isolate overflow-hidden bg-[#F7F6F2] py-14 sm:py-20 lg:py-32 2xl:py-36"
     >
       <div aria-hidden={true} className="absolute inset-0">
         <AuroraBackground />
@@ -325,14 +325,14 @@ export default function ClientTestimonials() {
           transition={{ duration: 0.7, ease: EASE_PREMIUM }}
           className="mx-auto max-w-3xl text-center"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#141414]/[0.03] px-4 py-1.5 text-xs font-medium tracking-[0.2em] text-[#d4915c] backdrop-blur-md">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#DFDDD6] bg-[#FFFFFF]/[0.03] px-4 py-1.5 text-xs font-medium tracking-[0.2em] text-[#d4915c] ">
             <span aria-hidden={true} className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#d4915c]" />
             TESTIMONIALS
           </span>
 
           <h2
             id="testimonials-heading"
-            className="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl"
+            className="mt-6 text-4xl font-semibold tracking-tight text-[#161817] sm:text-5xl lg:text-6xl"
           >
             <GradientText>Trusted</GradientText> By People Who
             <br className="hidden sm:block" />

@@ -1,59 +1,67 @@
 import { CONTACT_CONFIG } from "@/config/contact";
-import Link from "next/link";
-import { ArrowRight, Mail, Sparkles } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 
 interface CareersCTAProps {
-  settings?: any;
+  settings?: {
+    ctaHeading?: string;
+    ctaDescription?: string;
+    ctaButtonText?: string;
+  };
 }
 
 export default function CareersCTA({ settings }: CareersCTAProps = {}) {
-  const heading = settings?.ctaHeading || "We're Always Looking for Exceptional Builders";
+  const heading = settings?.ctaHeading || "We're Always Looking for Thoughtful Builders";
   const description =
     settings?.ctaDescription ||
-    "If you're passionate about engineering modern software, designing intuitive products, or developing intelligent systems, we want to hear from you even if a specific vacancy isn't open.";
+    "If you care about engineering quality, clear systems, and shipping dependable software, we'd love to hear from you even if a specific vacancy isn't open.";
   const buttonText = settings?.ctaButtonText || "Submit an Application";
   const email = CONTACT_CONFIG.email;
 
   return (
-    <section className="py-16 sm:py-20 bg-[#0B0D10] border-b border-[#1E2530]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="reveal-on-scroll rounded-3xl bg-[#20201e] border border-[#29313B] p-8 sm:p-14 text-center relative overflow-hidden">
-
-          <div className="relative max-w-2xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10B981]/10 text-[#10B981] text-xs font-semibold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Don&apos;t See Your Role?</span>
-            </div>
-
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#F3F5F7] tracking-tight">
+    <section className="border-t border-[#DFDDD6] bg-[#EFECE4] py-16 sm:py-20">
+      <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-10">
+        <div className="rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-8 text-center sm:p-14">
+          <div className="mx-auto max-w-2xl space-y-4">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+              Don&apos;t See Your Role?
+            </p>
+            <h2
+              className="text-2xl font-semibold tracking-[-0.025em] text-[#181715] sm:text-4xl"
+              style={{
+                fontFamily:
+                  'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+              }}
+            >
               {heading}
             </h2>
-
-            <p className="text-sm sm:text-base text-[#A7B0BC] leading-relaxed font-light">
+            <p className="text-sm leading-relaxed text-[#33302B] sm:text-base">
               {description}
             </p>
 
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <div className="flex flex-col items-center justify-center gap-3 pt-4 sm:flex-row">
               <a
                 href="#apply-form"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-[#04130E] font-semibold text-sm transition-colors shadow-lg shadow-[#10B981]/15"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#2F4F46] bg-[#2F4F46] px-6 py-2.5 text-sm font-semibold text-[#F7F6F2] transition-colors hover:bg-[#243E37] sm:w-auto"
               >
                 <span>{buttonText}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
 
               <a
                 href={`mailto:${email}?subject=Speculative%20Application%20-%20Axivon%20Careers`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#151A21] hover:bg-[#1B222B] text-[#F3F5F7] font-medium text-sm border border-[#29313B] transition-colors"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#DDD6C8] bg-[#EFECE4] px-6 py-2.5 text-sm font-semibold text-[#181715] transition-colors hover:border-[#2F4F46] sm:w-auto"
               >
-                <Mail className="w-4 h-4 text-[#D6B779]" />
+                <Mail className="h-4 w-4 text-[#7D4A2F]" aria-hidden="true" />
                 <span>Email Your Resume Directly</span>
               </a>
             </div>
 
-            <p className="text-xs text-[#7E8997] pt-2">
+            <p className="pt-2 text-xs text-[#525754]">
               Reach our recruitment desk directly at{" "}
-              <a href={`mailto:${email}`} className="font-medium text-stone-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2">
+              <a
+                href={`mailto:${email}`}
+                className="font-semibold text-[#181715] underline underline-offset-4 hover:text-[#2F4F46]"
+              >
                 {email}
               </a>
             </p>

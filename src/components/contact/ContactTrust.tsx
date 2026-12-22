@@ -42,7 +42,7 @@ export default function ContactTrust() {
   };
 
   return (
-    <section ref={sectionRef} className="bg-[#111111] py-20 sm:py-14 sm:py-20 lg:py-32">
+    <section ref={sectionRef} className="bg-[#FFFFFF] py-20 sm:py-14 sm:py-20 lg:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <m.div
           initial="hidden"
@@ -53,10 +53,10 @@ export default function ContactTrust() {
           }}
         >
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <m.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#f4f4f5]">
+            <m.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817]">
               Why Work With Axivon
             </m.h2>
-            <m.p variants={fadeUp} className="mt-4 text-[#a1a1aa] text-lg">
+            <m.p variants={fadeUp} className="mt-4 text-[#525754] text-lg">
               Our process is built on clarity, technical excellence, and genuine partnership.
             </m.p>
           </div>
@@ -67,10 +67,10 @@ export default function ContactTrust() {
               return (
                 <m.div key={point.title} variants={fadeUp} className="flex flex-col items-center text-center">
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1a1a1a] border border-[#2a2a2a] mb-6">
-                    <Icon className="h-6 w-6 text-[#e8a064]" strokeWidth={1.5} aria-hidden />
+                    <Icon className="h-6 w-6 text-[#2F4F46]" strokeWidth={1.5} aria-hidden />
                   </div>
-                  <h3 className="text-lg font-semibold text-[#f4f4f5] mb-3">{point.title}</h3>
-                  <p className="text-sm text-[#a1a1aa] leading-relaxed">{point.description}</p>
+                  <h3 className="text-lg font-semibold text-[#161817] mb-3">{point.title}</h3>
+                  <p className="text-sm text-[#525754] leading-relaxed">{point.description}</p>
                 </m.div>
               );
             })}

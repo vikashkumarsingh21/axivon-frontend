@@ -40,7 +40,7 @@ export default function SolutionAreas() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
           {/* Header Column */}
           <div className="lg:col-span-4 flex flex-col justify-start">
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-6">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817] mb-6">
               What We Help Businesses Build
             </h2>
             <p className="text-studio-muted text-lg leading-relaxed max-w-md">
@@ -59,10 +59,10 @@ export default function SolutionAreas() {
                     idx === SOLUTION_AREAS.length - 1 && SOLUTION_AREAS.length % 2 !== 0 ? "sm:col-span-2" : ""
                   }`}
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0f0f0f] border border-studio-line mb-6">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F7F6F2] border border-studio-line mb-6">
                     <Icon className="h-5 w-5 text-studio-accent" aria-hidden />
                   </div>
-                  <h3 className="text-xl font-semibold text-white mb-3">{area.title}</h3>
+                  <h3 className="text-xl font-semibold text-[#161817] mb-3">{area.title}</h3>
                   <p className="text-studio-muted leading-relaxed">{area.description}</p>
                 </div>
               );

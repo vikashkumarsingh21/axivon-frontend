@@ -169,7 +169,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: `default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; media-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; font-src 'self' data: https:; connect-src 'self' ${backendUrl} https://api.axivontech.in ${mediaUrl} https://media.axivontech.in http://localhost:5000 https:; frame-src 'self' ${mediaUrl} https://media.axivontech.in https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors 'none';`,
+            value: `default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; media-src 'self' data: blob: ${mediaUrl} https://media.axivontech.in https:; font-src 'self' data: https:; connect-src 'self' ${backendUrl} https://api.axivontech.in ${mediaUrl} https://media.axivontech.in${process.env.NODE_ENV === "development" ? " http://localhost:5000 http://127.0.0.1:8787" : ""} https:; frame-src 'self' ${mediaUrl} https://media.axivontech.in https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors 'none';`,
           },
           {
             key: "X-Content-Type-Options",

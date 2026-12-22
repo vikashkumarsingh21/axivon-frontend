@@ -31,10 +31,10 @@ export default function ProjectFilters({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => onOriginChange(opt.key)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] ${
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] ${
                   isActive
-                    ? 'border-[#e8a064] bg-[#241e18] text-[#e8a064]'
-                    : 'border-[#292929] bg-[#141414] text-[#a1a1aa] hover:border-[#3d3d3d] hover:text-white'
+                    ? 'border-[#2F4F46] bg-[#2F4F46] text-white'
+                    : 'border-[#DFDDD6] bg-[#FFFFFF] text-[#525754] hover:border-[#2F4F46] hover:text-[#2F4F46]'
                 }`}
               >
                 {opt.label}
@@ -43,7 +43,7 @@ export default function ProjectFilters({
           })}
           <Link
             href="/demo-projects"
-            className="rounded-full border border-[#292929] bg-[#141414] px-3.5 py-1.5 text-xs font-medium text-[#d4d4d8] transition-colors hover:border-[#e8a064]/50 hover:text-[#e8a064]"
+            className="rounded-full border border-[#DFDDD6] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#161817] transition-colors hover:border-[#2F4F46] hover:text-[#2F4F46]"
           >
             Interactive Concept Demos →
           </Link>
@@ -60,10 +60,10 @@ export default function ProjectFilters({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => onCategoryChange(category)}
-                className={`rounded-full px-4 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] ${
+                className={`rounded-full border px-4 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F6F2] ${
                   isActive
-                    ? 'bg-[#e8a064] text-[#0f0f0f] font-semibold'
-                    : 'bg-[#1a1a1a] text-[#a1a1aa] hover:bg-[#222] hover:text-white'
+                    ? 'border-[#2F4F46] bg-[#2F4F46] text-white font-semibold'
+                    : 'border-[#DFDDD6] bg-[#FFFFFF] text-[#525754] hover:border-[#2F4F46] hover:text-[#2F4F46]'
                 }`}
               >
                 {category}

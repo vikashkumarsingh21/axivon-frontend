@@ -5,16 +5,17 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Calendar,
   Clock,
-  Sparkles,
   ExternalLink,
-  ShieldCheck,
   Eye,
+  ShieldCheck,
 } from "lucide-react";
 import DirectShareBar from "@/components/blog/DirectShareBar";
 import ArticleMarkdownRenderer from "@/components/blog/ArticleMarkdownRenderer";
-import { ReadingProgressBar, ScrollRevealBlock } from "@/components/blog/BlogScrollExperience";
+import { ReadingProgressHairline } from "@/components/marketing/EditorialMotion";
+import { SafeEditorialImage } from "@/components/marketing/SafeEditorialImage";
 import { BLOG_POSTS } from "@/data/blog-posts";
 import { getBackendBaseUrl } from "@/lib/api-url";
 import { COMPANY, resolvePublicAuthorProfile, type EditorialAuthorProfile } from "@/lib/company";
@@ -73,10 +74,16 @@ interface ArticleData {
   featuredAffiliates?: AffiliateTool[];
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "AT";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 const getArticle = cache(async function getArticle(slug: string): Promise<ArticleData | null> {
   const backendUrl = getBackendBaseUrl();
 
-  // 1. Try Backend Database
   try {
     const res = await fetch(`${backendUrl}/api/v1/public/blog/${slug}`, {
       next: { revalidate: 60 },
@@ -93,7 +100,9 @@ const getArticle = cache(async function getArticle(slug: string): Promise<Articl
           slug: data.post.slug,
           excerpt: data.post.excerpt,
           content: data.post.content,
-          structuredSections: Array.isArray(data.post.structuredSections) ? data.post.structuredSections : null,
+          structuredSections: Array.isArray(data.post.structuredSections)
+            ? data.post.structuredSections
+            : null,
           faqs: Array.isArray(data.post.faqs) ? data.post.faqs : null,
           ctaLabel: data.post.ctaLabel || null,
           ctaHref: data.post.ctaHref || null,
@@ -114,21 +123,17 @@ const getArticle = cache(async function getArticle(slug: string): Promise<Articl
       }
     }
   } catch {
-    // Continue to static fallback
+    // Fall back to static seed post
   }
 
-  // 2. Static Fallback Articles
   const staticPost = BLOG_POSTS.find((p) => p.slug === slug);
   if (staticPost) {
-    // Generate readable markdown from static post content/sections
     const markdownContent = [
       `## Overview\n\n${staticPost.excerpt}`,
-      `## Key Engineering Takeaways\n\n${staticPost.excerpt}\n\nOur engineering team deployed this architecture pattern to achieve reliable uptime, predictable latency, and low operational overhead.`,
+      `## Key Engineering Takeaways\n\nOur engineering team applies these architecture principles to maintain reliable uptime, predictable latency, and clear operational ownership.`,
       staticPost.faqs && staticPost.faqs.length > 0
         ? `## Frequently Asked Questions\n\n` +
-          staticPost.faqs
-            .map((f) => `### ${f.question}\n\n${f.answer}`)
-            .join("\n\n")
+          staticPost.faqs.map((f) => `### ${f.question}\n\n${f.answer}`).join("\n\n")
         : "",
     ]
       .filter(Boolean)
@@ -144,15 +149,16 @@ const getArticle = cache(async function getArticle(slug: string): Promise<Articl
       slug: staticPost.slug,
       excerpt: staticPost.excerpt,
       content: markdownContent,
+      faqs: staticPost.faqs || null,
       coverImage: staticPost.featuredImage,
       category: normalizedCategory,
       tags: staticPost.keywords || [],
       metaTitle: staticPost.metaTitle,
       metaDescription: staticPost.metaDescription,
-      readingTimeMin: parseInt(staticPost.readingTime) || 5,
+      readingTimeMin: parseInt(staticPost.readingTime, 10) || 5,
       publishedAt: staticPost.publishedDate,
       updatedAt: staticPost.updatedDate || staticPost.publishedDate,
-      views: 120,
+      views: 0,
       authorName: authorProfile.name,
       authorProfile,
       featuredAffiliates: [],
@@ -173,7 +179,7 @@ export async function generateStaticParams() {
     if (res && res.ok) {
       const data = await res.json();
       if (Array.isArray(data.slugs) && data.slugs.length > 0) {
-        return data.slugs.map((s: any) => ({ slug: s.slug }));
+        return data.slugs.map((s: { slug: string }) => ({ slug: s.slug }));
       }
     }
   } catch {
@@ -194,14 +200,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     });
   }
 
-  const isDraft = article.status === "DRAFT";
-
   return createPageMetadata({
     title: article.metaTitle || article.title,
     description: article.metaDescription || article.excerpt,
     path: `/blog/${article.slug}`,
     keywords: article.tags,
-    noindex: isDraft,
+    noindex: article.status === "DRAFT",
     type: "article",
     publishedTime: article.publishedAt || undefined,
     modifiedTime: article.updatedAt || article.publishedAt || undefined,
@@ -234,7 +238,6 @@ export default async function PublicArticlePage({ params }: PageProps) {
 
   const canonicalArticleUrl = buildCanonicalUrl(`/blog/${article.slug}`);
 
-  // Structured Data Schema (JSON-LD)
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -283,9 +286,11 @@ export default async function PublicArticlePage({ params }: PageProps) {
     ],
   };
 
+  const relatedPosts = BLOG_POSTS.filter((p) => p.slug !== article.slug).slice(0, 2);
+
   return (
-    <article className="min-h-screen bg-[#09090B] text-neutral-200">
-      <ReadingProgressBar />
+    <article className="min-h-screen bg-[#F6F3EC] text-[#181715]">
+      <ReadingProgressHairline />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
@@ -295,91 +300,118 @@ export default async function PublicArticlePage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-12 pb-24 space-y-8">
-        {/* Navigation Breadcrumb */}
-        <div className="flex items-center justify-between text-xs text-neutral-400">
+      {/* Top Return Bar */}
+      <div className="border-b border-[#DFDDD6] bg-[#F6F3EC]">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-3.5 text-xs sm:px-8">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            className="group inline-flex items-center gap-2 font-medium text-[#525754] transition-colors hover:text-[#181715]"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to all articles
+            <ArrowLeft
+              className="h-3.5 w-3.5 text-[#7D4A2F] transition-transform motion-safe:group-hover:-translate-x-0.5"
+              aria-hidden="true"
+            />
+            <span>Back to Engineering Journal</span>
           </Link>
-          <span className="font-mono text-[11px] text-neutral-500">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7D4A2F]">
             {article.category}
           </span>
         </div>
+      </div>
 
-        {/* Article Header */}
-        <header className="space-y-4 pt-2">
-          <div className="flex items-center gap-3 text-xs text-neutral-400 font-mono flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full bg-white/[0.04] text-neutral-300 border border-white/[0.08]">
+      <div className="mx-auto max-w-3xl space-y-8 px-5 pt-10 pb-20 sm:px-8 sm:pt-14">
+        {/* Header */}
+        <header className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-[#525754]">
+            <span className="rounded-md border border-[#DEC7B7] bg-[#F6ECE5] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7D4A2F]">
               {article.category}
             </span>
-            <span>·</span>
+            <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-neutral-500" />
-              {formatDate(article.publishedAt)}
+              <Calendar className="h-3.5 w-3.5 text-[#7D4A2F]" aria-hidden="true" />
+              <span>{formatDate(article.publishedAt)}</span>
             </span>
-            <span>·</span>
+            <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-neutral-500" />
-              {article.readingTimeMin} min read
+              <Clock className="h-3.5 w-3.5 text-[#7D4A2F]" aria-hidden="true" />
+              <span>{article.readingTimeMin} min read</span>
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#F4F4F5] leading-tight">
+          <h1
+            className="text-3xl font-semibold leading-[1.1] tracking-[-0.025em] text-[#181715] sm:text-4xl lg:text-[2.75rem]"
+            style={{
+              fontFamily:
+                'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+            }}
+          >
             {article.title}
           </h1>
 
-          <p className="text-base text-neutral-400 leading-relaxed font-normal">
+          <p className="max-w-[66ch] text-base leading-[1.7] text-[#33302B] sm:text-lg">
             {article.excerpt}
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400 border-t border-white/[0.06]">
-            <span>
-              By <strong className="font-medium text-neutral-200">{article.authorProfile.name}</strong>
-              <span className="text-neutral-500"> · {article.authorProfile.role}</span>
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DFDDD6] pt-4 text-xs">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#C3D3CD] bg-[#EBF1EE] font-mono text-[11px] font-semibold text-[#2F4F46]"
+              >
+                {getInitials(article.authorProfile.name)}
+              </span>
+              <div>
+                <p className="font-semibold text-[#181715]">{article.authorProfile.name}</p>
+                <p className="text-[#525754]">{article.authorProfile.role}</p>
+              </div>
+            </div>
+
             {article.views !== undefined && article.views > 0 && (
-              <span className="inline-flex items-center gap-1 font-mono text-neutral-500">
-                <Eye className="w-3.5 h-3.5" /> {article.views.toLocaleString()} views
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#525754]">
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{article.views.toLocaleString()} views</span>
               </span>
             )}
           </div>
         </header>
 
-        {/* Cover Image */}
+        {/* Framed Hero Cover */}
         {article.coverImage && (
-          <div className="rounded-2xl overflow-hidden border border-white/[0.08] aspect-video bg-[#0B0C0F]">
-            <img
-              src={article.coverImage}
-              alt={article.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <figure className="rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-2.5">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-[#EFECE4]">
+              <SafeEditorialImage
+                src={article.coverImage}
+                alt={article.title}
+                width={960}
+                height={540}
+                priority
+                sizes="(max-width: 768px) 100vw, 768px"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          </figure>
         )}
 
-        {/* Direct Social Share Bar (Client Component) */}
         <DirectShareBar title={article.title} slug={article.slug} />
 
-        {/* Main Article Content (Structured Sections or Markdown) */}
-        <div className="pt-4 border-t border-white/[0.07]">
+        {/* Body Content */}
+        <div className="border-t border-[#DFDDD6] pt-6">
           {article.structuredSections && article.structuredSections.length > 0 ? (
             <div className="space-y-8">
               {article.structuredSections.length >= 2 && (
                 <nav
                   aria-label="Article sections"
-                  className="p-4 rounded-xl bg-[#111215] border border-white/[0.07] space-y-2"
+                  className="rounded-xl border border-[#DDD6C8] bg-[#EFECE4] p-4"
                 >
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-neutral-400">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7D4A2F]">
                     In This Article
-                  </div>
-                  <div className="flex flex-wrap gap-2">
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {article.structuredSections.map((sec, idx) => (
                       <a
                         key={idx}
                         href={`#section-${idx}`}
-                        className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] hover:border-white/20 text-xs text-neutral-300 hover:text-white transition-colors"
+                        className="rounded-md border border-[#DDD6C8] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#33302B] transition-colors hover:border-[#2F4F46] hover:text-[#181715]"
                       >
                         {sec.heading}
                       </a>
@@ -389,30 +421,34 @@ export default async function PublicArticlePage({ params }: PageProps) {
               )}
 
               {article.structuredSections.map((sec, idx) => (
-                <ScrollRevealBlock key={idx} delayMs={40}>
-                  <section id={`section-${idx}`} className="space-y-3 scroll-mt-20">
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#F4F4F5] tracking-tight">
-                      {sec.heading}
-                    </h2>
-                    {sec.body && (
-                      <p className="text-sm sm:text-base text-neutral-300 leading-relaxed whitespace-pre-line">
-                        {sec.body}
-                      </p>
-                    )}
-                    {sec.bullets && sec.bullets.length > 0 && (
-                      <ul className="space-y-1.5 pl-5 list-disc text-sm sm:text-base text-neutral-300">
-                        {sec.bullets.map((b, bIdx) => (
-                          <li key={bIdx}>{b}</li>
-                        ))}
-                      </ul>
-                    )}
-                    {sec.note && (
-                      <div className="p-4 rounded-xl bg-[#111215] border-l-2 border-[#e8a064] text-xs sm:text-sm text-neutral-300">
-                        {sec.note}
-                      </div>
-                    )}
-                  </section>
-                </ScrollRevealBlock>
+                <section key={idx} id={`section-${idx}`} className="scroll-mt-24 space-y-3">
+                  <h2
+                    className="text-2xl font-semibold tracking-[-0.02em] text-[#181715]"
+                    style={{
+                      fontFamily:
+                        'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+                    }}
+                  >
+                    {sec.heading}
+                  </h2>
+                  {sec.body && (
+                    <p className="max-w-[68ch] whitespace-pre-line text-sm leading-[1.78] text-[#33302B] sm:text-base">
+                      {sec.body}
+                    </p>
+                  )}
+                  {sec.bullets && sec.bullets.length > 0 && (
+                    <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#33302B] sm:text-base">
+                      {sec.bullets.map((b, bIdx) => (
+                        <li key={bIdx}>{b}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {sec.note && (
+                    <div className="rounded-r-lg border-l-2 border-[#7D4A2F] bg-[#EFECE4] p-4 text-xs leading-relaxed text-[#33302B] sm:text-sm">
+                      {sec.note}
+                    </div>
+                  )}
+                </section>
               ))}
             </div>
           ) : (
@@ -420,9 +456,9 @@ export default async function PublicArticlePage({ params }: PageProps) {
           )}
         </div>
 
-        {/* Structured FAQs (AEO) */}
+        {/* Structured FAQs */}
         {article.faqs && article.faqs.length > 0 && (
-          <section className="pt-8 border-t border-white/[0.07] space-y-4">
+          <section className="space-y-4 border-t border-[#DFDDD6] pt-8">
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{
@@ -437,102 +473,111 @@ export default async function PublicArticlePage({ params }: PageProps) {
                 }),
               }}
             />
-            <h2 className="text-xl font-bold text-[#F4F4F5]">Frequently Asked Questions</h2>
+            <h2
+              className="text-2xl font-semibold text-[#181715]"
+              style={{
+                fontFamily:
+                  'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+              }}
+            >
+              Frequently Asked Questions
+            </h2>
             <div className="space-y-3">
               {article.faqs.map((f, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-[#111215] border border-white/[0.07] space-y-1.5">
-                  <h3 className="text-sm font-semibold text-white">{f.question}</h3>
-                  <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">{f.answer}</p>
+                <div
+                  key={idx}
+                  className="space-y-1.5 rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-5"
+                >
+                  <h3 className="font-heading text-sm font-semibold text-[#181715]">
+                    {f.question}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[#33302B] sm:text-sm">
+                    {f.answer}
+                  </p>
                 </div>
               ))}
             </div>
           </section>
         )}
 
-        {/* Contextual Services & Marketing / Inquiry CTA */}
-        <section className="p-6 rounded-2xl bg-[#111215] border border-white/[0.08] space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Contextual CTA */}
+        <section className="space-y-5 rounded-xl border border-[#DDD6C8] bg-[#EFECE4] p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <h3 className="text-base font-bold text-white">Ready to build with Axivon Technologies?</h3>
-              <p className="text-xs text-neutral-400 mt-1">
-                Discuss your architecture, timeline, and custom software requirements with our engineering team.
+              <h2 className="font-heading text-lg font-semibold text-[#181715]">
+                Ready to build with Axivon Technologies?
+              </h2>
+              <p className="mt-1 text-xs text-[#33302B] sm:text-sm">
+                Discuss your architecture, timeline, and custom software requirements with our team.
               </p>
             </div>
             <Link
               href={article.ctaHref || "/contact"}
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#e8a064] hover:bg-[#d69055] text-[#0B0C0F] font-semibold text-xs whitespace-nowrap transition-colors"
+              className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2F4F46] bg-[#2F4F46] px-5 py-2.5 text-xs font-semibold text-[#F7F6F2] transition-colors hover:bg-[#243E37]"
             >
-              {article.ctaLabel || "Request a Project Proposal"}
+              <span>{article.ctaLabel || "Request a Proposal"}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-neutral-500 mr-1">Explore Services:</span>
-            <Link href="/services/web-development" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
-              Website Development
-            </Link>
-            <Link href="/services/mobile-app-development" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
-              Mobile Apps
-            </Link>
-            <Link href="/services/ai-solutions" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
-              AI &amp; ML Solutions
-            </Link>
-            <Link href="/services/custom-software-development" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
-              Custom Software
-            </Link>
-            <Link href="/services/cloud-solutions" className="px-2.5 py-1 rounded-lg bg-[#0B0C0F] border border-white/[0.06] text-neutral-300 hover:text-white hover:border-white/20 transition-colors">
-              Cloud &amp; Automation
-            </Link>
+          <div className="flex flex-wrap items-center gap-2 border-t border-[#DDD6C8] pt-4 text-xs">
+            <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#525754]">
+              Explore Services:
+            </span>
+            {[
+              { href: "/services/web-development", label: "Web Development" },
+              { href: "/services/mobile-app-development", label: "Mobile Apps" },
+              { href: "/services/ai-solutions", label: "AI Solutions" },
+              { href: "/services/custom-software-development", label: "Custom Software" },
+              { href: "/services/cloud-solutions", label: "Cloud" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-md border border-[#DDD6C8] bg-[#FFFFFF] px-2.5 py-1 text-[#33302B] transition-colors hover:border-[#2F4F46] hover:text-[#181715]"
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
         </section>
 
-        {/* Embedded Recommended Tools Box (if featured affiliates attached) */}
+        {/* Featured Affiliates (if present) */}
         {article.featuredAffiliates && article.featuredAffiliates.length > 0 && (
-          <section className="my-12 p-6 rounded-2xl bg-[#111215] border border-white/[0.08] space-y-4">
+          <section className="space-y-4 rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-6">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                  Recommended Infrastructure & Tools
-                </h3>
-              </div>
-              <span className="text-[11px] font-mono text-neutral-500">
-                Axivon Verified Stack
-              </span>
+              <h2 className="font-heading text-sm font-semibold uppercase tracking-[0.08em] text-[#181715]">
+                Recommended Infrastructure &amp; Tools
+              </h2>
+              <span className="font-mono text-[10px] text-[#525754]">Verified Stack</span>
             </div>
-
-            <p className="text-xs text-neutral-400 leading-relaxed">
-              Production-grade infrastructure, cloud providers, and SaaS tools curated by our engineering
-              team for this architectural workload.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {article.featuredAffiliates.map((tool) => (
                 <div
                   key={tool.id}
-                  className="p-4 rounded-xl bg-[#0B0C0F] border border-white/[0.06] flex flex-col justify-between space-y-3"
+                  className="flex flex-col justify-between space-y-3 rounded-lg border border-[#EAE5DA] bg-[#FAF8F4] p-4"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-sm text-white">{tool.name}</span>
+                      <span className="text-sm font-semibold text-[#181715]">{tool.name}</span>
                       {tool.badgeText && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-white/[0.06] text-neutral-300 border border-white/[0.08]">
+                        <span className="rounded border border-[#DDD6C8] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] text-[#525754]">
                           {tool.badgeText}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-neutral-400 mt-1 line-clamp-2">
+                    <p className="mt-1 line-clamp-2 text-xs text-[#525754]">
                       {tool.tagline || tool.description}
                     </p>
                   </div>
-
                   <a
                     href={`/api/v1/public/go/${tool.slug}`}
                     target="_blank"
                     rel="nofollow sponsored noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#F4F4F5] hover:bg-white text-[#09090B] font-medium text-xs transition-colors shadow-sm"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#2F4F46] bg-[#2F4F46] px-3 py-2 text-xs font-semibold text-[#F7F6F2] transition-colors hover:bg-[#243E37]"
                   >
-                    Explore Tool <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Explore Tool</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
               ))}
@@ -540,22 +585,46 @@ export default async function PublicArticlePage({ params }: PageProps) {
           </section>
         )}
 
-        {/* Second Direct Share Bar at Bottom */}
-        <div className="pt-6">
-          <DirectShareBar title={article.title} slug={article.slug} />
-        </div>
-
-        {/* Affiliate Disclosure & Legal Compliance Box */}
-        <footer className="pt-6 border-t border-white/[0.06]">
-          <div className="p-4 rounded-xl bg-white/[0.015] border border-white/[0.05] text-[11px] text-neutral-400 leading-relaxed flex items-start gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-neutral-400 shrink-0 mt-0.5" />
-            <div>
-              <span className="font-medium text-neutral-300">Affiliate Disclosure:</span>{" "}
-              Some links in this article are partner or affiliate links. If you register or purchase
-              through them, Axivon may earn a small referral commission at no additional cost to you.
-              We strictly recommend infrastructure, tools, and platforms we actively test, deploy, or
-              trust in production environments.
+        {/* Related Articles */}
+        {relatedPosts.length > 0 && (
+          <section className="border-t border-[#DFDDD6] pt-8">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+              Continue Reading
+            </p>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {relatedPosts.map((rp) => (
+                <Link
+                  key={rp.slug}
+                  href={`/blog/${rp.slug}`}
+                  className="group rounded-xl border border-[#DDD6C8] bg-[#FFFFFF] p-4 transition-colors hover:border-[#B8AF9F]"
+                >
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7D4A2F]">
+                    {rp.category}
+                  </p>
+                  <h3 className="mt-1.5 font-heading text-sm font-semibold leading-snug text-[#181715] transition-colors group-hover:text-[#2F4F46]">
+                    {rp.title}
+                  </h3>
+                  <p className="mt-2 font-mono text-[10px] text-[#525754]">
+                    {resolvePublicAuthorProfile(rp.author.name, rp.category).name} · {rp.readingTime}
+                  </p>
+                </Link>
+              ))}
             </div>
+          </section>
+        )}
+
+        <DirectShareBar title={article.title} slug={article.slug} />
+
+        {/* Affiliate Disclosure */}
+        <footer className="border-t border-[#DFDDD6] pt-6">
+          <div className="flex items-start gap-2.5 rounded-lg border border-[#DDD6C8] bg-[#EFECE4] p-4 text-[11px] leading-relaxed text-[#525754]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2F4F46]" aria-hidden="true" />
+            <p>
+              <strong className="font-semibold text-[#181715]">Affiliate Disclosure:</strong>{" "}
+              Some links in this article may be partner or affiliate links. If you register
+              through them, Axivon may earn a referral commission at no additional cost to you.
+              We only recommend tools we actively evaluate or trust in production.
+            </p>
           </div>
         </footer>
       </div>

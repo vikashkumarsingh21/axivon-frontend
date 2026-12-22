@@ -13,14 +13,14 @@ function CodeBlock({ code, language }: { code: string; language?: string }) {
   };
 
   return (
-    <div className="my-6 rounded-2xl bg-[#0B0C0F] border border-white/[0.08] overflow-hidden text-xs">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-white/[0.06] bg-white/[0.01]">
-        <span className="font-mono text-[11px] text-neutral-400">
+    <div className="my-6 rounded-2xl bg-[#0B0C0F] border border-[#DFDDD6] overflow-hidden text-xs">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-[#DFDDD6] bg-white/[0.01]">
+        <span className="font-mono text-[11px] text-[#525754]">
           {language || "code"}
         </span>
         <button
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 text-[11px] text-neutral-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1 text-[11px] text-[#525754] hover:text-[#2F4F46] transition-colors"
         >
           {copied ? (
             <>
@@ -82,7 +82,7 @@ export default function ArticleMarkdownRenderer({ content }: { content: string }
       nodes.push(
         <h1
           key={i}
-          className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F4F5] mt-10 mb-4 pt-4 border-t border-white/[0.07]"
+          className="text-2xl sm:text-3xl font-bold tracking-tight text-[#161817] mt-10 mb-4 pt-4 border-t border-[#DFDDD6]"
         >
           {line.replace("# ", "")}
         </h1>
@@ -91,7 +91,7 @@ export default function ArticleMarkdownRenderer({ content }: { content: string }
       nodes.push(
         <h2
           key={i}
-          className="text-xl sm:text-2xl font-bold tracking-tight text-[#F4F4F5] mt-8 mb-3.5 pt-3 border-t border-white/[0.06]"
+          className="text-xl sm:text-2xl font-bold tracking-tight text-[#161817] mt-8 mb-3.5 pt-3 border-t border-[#DFDDD6]"
         >
           {line.replace("## ", "")}
         </h2>
@@ -100,7 +100,7 @@ export default function ArticleMarkdownRenderer({ content }: { content: string }
       nodes.push(
         <h3
           key={i}
-          className="text-lg font-semibold tracking-tight text-[#E4E4E7] mt-6 mb-2"
+          className="text-lg font-semibold tracking-tight text-[#181715] mt-6 mb-2"
         >
           {line.replace("### ", "")}
         </h3>
@@ -109,14 +109,14 @@ export default function ArticleMarkdownRenderer({ content }: { content: string }
       nodes.push(
         <blockquote
           key={i}
-          className="my-5 pl-4 py-1 border-l-2 border-white/20 text-neutral-400 italic text-sm leading-relaxed"
+          className="my-5 pl-4 py-1 border-l-2 border-[#C5C1B7] text-[#525754] italic text-sm leading-relaxed"
         >
           {line.replace("> ", "")}
         </blockquote>
       );
     } else if (line.startsWith("- ") || line.startsWith("* ")) {
       nodes.push(
-        <li key={i} className="ml-5 list-disc text-sm text-neutral-300 my-1 leading-relaxed">
+        <li key={i} className="ml-5 list-disc text-sm text-[#2E3230] my-1 leading-relaxed">
           {line.replace(/^[-*]\s+/, "")}
         </li>
       );
@@ -124,7 +124,7 @@ export default function ArticleMarkdownRenderer({ content }: { content: string }
       nodes.push(<div key={i} className="h-3" />);
     } else {
       nodes.push(
-        <p key={i} className="text-sm sm:text-base text-neutral-300 leading-relaxed my-2">
+        <p key={i} className="text-sm sm:text-base text-[#2E3230] leading-relaxed my-2">
           {line}
         </p>
       );
@@ -132,7 +132,7 @@ export default function ArticleMarkdownRenderer({ content }: { content: string }
   });
 
   return (
-    <div className="article-body prose-neutral max-w-none text-neutral-300 space-y-1">
+    <div className="article-body prose-neutral max-w-none text-[#2E3230] space-y-1">
       {nodes}
     </div>
   );

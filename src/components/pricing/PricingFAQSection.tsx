@@ -1,71 +1,104 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { Plus, Minus } from "lucide-react";
 import { PRICING_FAQS } from "@/config/pricing";
 
 export default function PricingFAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggle = (idx: number) => {
-    setOpenIndex(openIndex === idx ? null : idx);
+    setOpenIndex((prev) => (prev === idx ? null : idx));
   };
 
   return (
-    <section id="pricing-faq" className="py-16 sm:py-20 border-t border-[#1e1e1e]">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="reveal-on-scroll text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-mono font-medium text-[#A7B0BC] mb-3">
-            <HelpCircle className="h-3.5 w-3.5 text-[#e8a064]" />
-            <span>Clear Engagement Terms</span>
+    <section
+      id="pricing-faq"
+      aria-labelledby="pricing-faq-heading"
+      className="border-t border-[#DFDDD6] bg-[#F6F3EC] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-10">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Left Sticky Header */}
+          <div className="lg:sticky lg:top-28 lg:col-span-4">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F]">
+              05 // Pricing FAQs
+            </p>
+            <h2
+              id="pricing-faq-heading"
+              className="mt-2 text-3xl font-semibold leading-[1.1] tracking-[-0.025em] text-[#181715] sm:text-4xl"
+              style={{
+                fontFamily:
+                  'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+              }}
+            >
+              Straightforward terms,{" "}
+              <em className="italic font-normal text-[#2F4F46]">no fine print.</em>
+            </h2>
+            <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-[#33302B] sm:text-base">
+              How fixed, starting-from, and quote-based scopes work — plus exclusions,
+              milestones, support windows, and IP ownership.
+            </p>
           </div>
-          <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F5F7]">
-            Frequently Asked Questions
-          </h2>
-          <p className="mt-3 text-xs sm:text-sm text-[#A7B0BC] leading-relaxed">
-            Straightforward answers about our deliverables, intellectual property ownership, and technical processes.
-          </p>
-        </div>
 
-        {/* FAQ Accordion List */}
-        <div className="space-y-3.5">
-          {PRICING_FAQS.map((faq, idx) => {
-            const isOpen = openIndex === idx;
+          {/* Right Accessible Accordion */}
+          <div className="divide-y divide-[#DFDDD6] border-y border-[#DFDDD6] lg:col-span-8">
+            {PRICING_FAQS.map((faq, idx) => {
+              const isOpen = openIndex === idx;
+              const questionId = `pricing-faq-q-${idx}`;
+              const panelId = `pricing-faq-panel-${idx}`;
 
-            return (
-              <div
-                key={idx}
-                style={{ transitionDelay: `${Math.min(idx * 30, 180)}ms` }}
-                className="reveal-on-scroll rounded-2xl border border-[#2a2825] bg-[#161513] overflow-hidden transition-colors hover:border-[#3a3630]"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggle(idx)}
-                  className="w-full flex items-center justify-between p-5 sm:p-6 text-left focus:outline-none"
-                  aria-expanded={isOpen}
-                >
-                  <span className="font-heading text-sm sm:text-base font-semibold text-[#F3F5F7] pr-4">
-                    {faq.question}
-                  </span>
-                  <ChevronDown
-                    className={`h-4 w-4 text-[#e8a064] shrink-0 transition-transform duration-200 ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
+              return (
+                <div key={faq.question}>
+                  <h3>
+                    <button
+                      type="button"
+                      id={questionId}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => toggle(idx)}
+                      className="flex w-full items-center justify-between gap-4 rounded-sm py-5 text-left transition-colors hover:text-[#2F4F46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F3EC]"
+                    >
+                      <span
+                        className={`font-heading text-base font-semibold tracking-[-0.015em] sm:text-lg ${
+                          isOpen ? "text-[#2F4F46]" : "text-[#181715]"
+                        }`}
+                      >
+                        {faq.question}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                          isOpen
+                            ? "border-[#2F4F46] bg-[#2F4F46] text-[#F7F6F2]"
+                            : "border-[#DDD6C8] bg-[#FFFFFF] text-[#525754]"
+                        }`}
+                      >
+                        {isOpen ? (
+                          <Minus className="h-4 w-4" strokeWidth={1.85} />
+                        ) : (
+                          <Plus className="h-4 w-4" strokeWidth={1.85} />
+                        )}
+                      </span>
+                    </button>
+                  </h3>
 
-                {isOpen && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm text-[#A7B0BC] leading-relaxed border-t border-white/5 pt-4">
-                    <p>{faq.answer}</p>
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={questionId}
+                    hidden={!isOpen}
+                    className="pb-6 pr-10"
+                  >
+                    <p className="max-w-[66ch] text-sm leading-relaxed text-[#33302B] sm:text-base">
+                      {faq.answer}
+                    </p>
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
-
       </div>
     </section>
   );

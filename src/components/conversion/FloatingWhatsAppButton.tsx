@@ -55,20 +55,20 @@ export default function FloatingWhatsAppButton() {
         whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
         whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
         aria-label="Chat with Axivon Technologies on WhatsApp"
-        className="group relative flex h-12 w-12 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-studio-line bg-studio-panel text-studio-ink shadow-sm transition-colors duration-200 hover:bg-studio-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0D10]"
+        className="group relative flex h-12 w-12 items-center justify-center rounded-full border border-[#233C35] bg-[#2F4F46] text-[#FFFFFF] transition-colors duration-200 hover:bg-[#233C35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F6F2]"
       >
         {/* WhatsApp Icon */}
-        <FaWhatsapp className="h-6 w-6 text-white transition-transform duration-200 group-hover:scale-110" />
+        <FaWhatsapp className="h-5 w-5 text-white" />
 
         {/* Desktop Tooltip (Visible on hover) */}
         <span
           role="tooltip"
-          className={`pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-lg border border-[#262626] bg-[#141414] px-3 py-1.5 text-xs font-semibold text-[#F3F5F7] shadow-sm transition-all duration-200 hidden sm:inline-block ${
+          className={`pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-lg border border-[#DFDDD6] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#161817] transition-all duration-200 hidden sm:inline-block ${
             isHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-2"
           }`}
         >
           Chat on WhatsApp
-          <span className="ml-1 text-studio-accent font-mono">• Direct</span>
+          <span className="ml-1 text-[#2F4F46] font-mono">• Direct</span>
         </span>
       </m.a>
     </aside>

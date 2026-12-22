@@ -201,10 +201,8 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        scrolled
-          ? "border-b border-[#262626] bg-[#1c1b19] shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
-          : "border-b border-transparent bg-[#1c1b19]"
+      className={`sticky top-0 z-50 w-full bg-[#F7F6F2] transition-colors duration-200 ${
+        scrolled ? "border-b border-[#DFDDD6]" : "border-b border-[#DFDDD6]/70"
       }`}
     >
       <div className="scroll-progress-bar" aria-hidden="true" />
@@ -221,7 +219,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
             width={220}
             height={60}
             priority
-            className="h-10 w-auto sm:h-12 lg:h-14 brightness-0 invert"
+            className="h-10 w-auto sm:h-11 lg:h-12 object-contain"
           />
         </Link>
 
@@ -247,10 +245,10 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                     <Link
                       href={link.href}
                       onClick={() => setPortfolioOpen(false)}
-                      className={`relative z-10 flex items-center rounded-l-full pl-4 pr-1 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 ${
+                      className={`relative z-10 flex items-center rounded-l-full pl-4 pr-1 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] ${
                         isActive(link.href)
-                          ? "text-[#F3F5F7] font-semibold"
-                          : "text-[#A7B0BC] hover:text-[#F3F5F7]"
+                          ? "text-[#161817] font-semibold"
+                          : "text-[#525754] hover:text-[#161817]"
                       }`}
                     >
                       <span>{link.label}</span>
@@ -261,11 +259,11 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                       aria-expanded={portfolioOpen}
                       aria-haspopup="true"
                       aria-label="Portfolio menu options"
-                      className="relative z-10 flex items-center rounded-r-full pr-3 pl-1 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 text-[#7E8997] hover:text-[#F3F5F7]"
+                      className="relative z-10 flex items-center rounded-r-full pr-3 pl-1 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] text-[#525754] hover:text-[#161817]"
                     >
                       <ChevronDown
                         className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                          portfolioOpen ? "rotate-180 text-[#e8a064]" : "text-[#7E8997]"
+                          portfolioOpen ? "rotate-180 text-[#2F4F46]" : "text-[#525754]"
                         }`}
                       />
                     </button>
@@ -274,11 +272,11 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                   {hovered === link.href && !portfolioOpen && (
                     <m.span
                       layoutId="nav-hover-pill"
-                      className="absolute inset-0 rounded-full bg-[#1c1c1e]"
+                      className="absolute inset-0 rounded-full bg-[#EFECE6]"
                       transition={
                         shouldReduceMotion
                           ? { duration: 0 }
-                          : { type: "spring", stiffness: 380, damping: 30 }
+                          : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
                       }
                     />
                   )}
@@ -287,11 +285,11 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                   <AnimatePresence>
                     {portfolioOpen && (
                       <m.div
-                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute left-0 top-full mt-2 w-80 rounded-2xl border border-[#262626] bg-[#141414] p-2.5 shadow-[0_16px_36px_rgba(0,0,0,0.6)] z-50"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 4 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute left-0 top-full mt-2 w-80 rounded-xl border border-[#DFDDD6] bg-[#FFFFFF] p-2.5 z-50"
                         role="menu"
                         aria-orientation="vertical"
                         aria-label="Portfolio submenu"
@@ -302,24 +300,24 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                             href="/portfolio"
                             role="menuitem"
                             onClick={() => setPortfolioOpen(false)}
-                            className={`group flex items-start gap-3 rounded-xl p-3 transition-colors ${
+                            className={`group flex items-start gap-3 rounded-lg p-3 transition-colors ${
                               pathname === "/portfolio"
-                                ? "bg-[#1c1c1e] text-[#f4f4f5]"
-                                : "hover:bg-[#1a1a1c] text-[#d4d4d8]"
+                                ? "bg-[#EFECE6] text-[#161817]"
+                                : "hover:bg-[#EFECE6] text-[#161817]"
                             }`}
                           >
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#0f0f0f] text-[#e8a064] group-hover:border-[#e8a064]/40 group-hover:bg-[#2a1f14] transition-colors">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DFDDD6] bg-[#F7F6F2] text-[#2F4F46] group-hover:border-[#2F4F46]/40 transition-colors">
                               <Briefcase className="h-4 w-4" />
                             </div>
                             <div className="flex-1">
                               <div className="flex items-center justify-between">
-                                <span className="text-sm font-semibold text-[#f4f4f5] group-hover:text-[#e8a064] transition-colors">
+                                <span className="text-sm font-semibold text-[#161817] group-hover:text-[#2F4F46] transition-colors">
                                   Selected Work
                                 </span>
-                                <ArrowRight className="h-3 w-3 text-[#52525b] group-hover:text-[#e8a064] group-hover:translate-x-0.5 transition-all opacity-0 group-hover:opacity-100" />
+                                <ArrowRight className="h-3 w-3 text-[#525754] group-hover:text-[#2F4F46] transition-colors" />
                               </div>
-                              <p className="mt-0.5 text-xs text-[#71717a] leading-relaxed">
-                                Explore our selected projects and work.
+                              <p className="mt-0.5 text-xs text-[#525754] leading-relaxed">
+                                Explore verified projects and case studies.
                               </p>
                             </div>
                           </Link>
@@ -329,27 +327,27 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                             href="/demo-projects"
                             role="menuitem"
                             onClick={() => setPortfolioOpen(false)}
-                            className={`group flex items-start gap-3 rounded-xl p-3 transition-colors ${
+                            className={`group flex items-start gap-3 rounded-lg p-3 transition-colors ${
                               pathname === "/demo-projects"
-                                ? "bg-[#1c1c1e] text-[#f4f4f5]"
-                                : "hover:bg-[#1a1a1c] text-[#d4d4d8]"
+                                ? "bg-[#EFECE6] text-[#161817]"
+                                : "hover:bg-[#EFECE6] text-[#161817]"
                             }`}
                           >
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#0f0f0f] text-[#e8a064] group-hover:border-[#e8a064]/40 group-hover:bg-[#2a1f14] transition-colors">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DFDDD6] bg-[#F7F6F2] text-[#2F4F46] group-hover:border-[#2F4F46]/40 transition-colors">
                               <Sparkles className="h-4 w-4" />
                             </div>
                             <div className="flex-1">
                               <div className="flex items-center justify-between">
-                                <span className="text-sm font-semibold text-[#f4f4f5] group-hover:text-[#e8a064] transition-colors flex items-center gap-1.5">
+                                <span className="text-sm font-semibold text-[#161817] group-hover:text-[#2F4F46] transition-colors flex items-center gap-1.5">
                                   Demo Projects
-                                  <span className="rounded-full bg-[#e8a064]/10 border border-[#e8a064]/30 px-1.5 py-0.2 text-[9px] font-semibold text-[#e8a064]">
-                                    New
+                                  <span className="rounded-full bg-[#EFECE6] border border-[#D4CEC4] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#5C5346]">
+                                    Demo
                                   </span>
                                 </span>
-                                <ArrowRight className="h-3 w-3 text-[#52525b] group-hover:text-[#e8a064] group-hover:translate-x-0.5 transition-all opacity-0 group-hover:opacity-100" />
+                                <ArrowRight className="h-3 w-3 text-[#525754] group-hover:text-[#2F4F46] transition-colors" />
                               </div>
-                              <p className="mt-0.5 text-xs text-[#71717a] leading-relaxed">
-                                Explore interactive website and software demonstrations.
+                              <p className="mt-0.5 text-xs text-[#525754] leading-relaxed">
+                                Explore interactive concept demonstrations.
                               </p>
                             </div>
                           </Link>
@@ -369,10 +367,10 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
               >
                 <Link
                   href={link.href}
-                  className={`relative z-10 block whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 ${
+                  className={`relative z-10 block whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] ${
                     isActive(link.href)
-                      ? "text-[#F3F5F7] font-semibold"
-                      : "text-[#A7B0BC] hover:text-[#F3F5F7]"
+                      ? "text-[#161817] font-semibold"
+                      : "text-[#525754] hover:text-[#161817]"
                   }`}
                 >
                   {link.label}
@@ -380,11 +378,11 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                 {hovered === link.href && (
                   <m.span
                     layoutId="nav-hover-pill"
-                    className="absolute inset-0 rounded-full bg-[#1c1c1e]"
+                    className="absolute inset-0 rounded-full bg-[#EFECE6]"
                     transition={
                       shouldReduceMotion
                         ? { duration: 0 }
-                        : { type: "spring", stiffness: 380, damping: 30 }
+                        : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
                     }
                   />
                 )}
@@ -393,39 +391,30 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
           })}
         </ul>
 
-        {/* ── Desktop Actions ────────────────────────────────────── */}
-        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+        {/* ── Desktop Actions (Customer-Focused — Portals moved to Footer) ── */}
+        <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
           <Link
-            href="/download"
-            className="hidden items-center gap-1.5 rounded-full border border-[#262626] bg-[#141414] px-3.5 py-2 text-xs font-medium text-[#D4D4D8] transition-colors hover:border-[#e8a064]/50 hover:text-[#F3F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:inline-flex"
+            href="/pricing"
+            className="hidden items-center rounded-full border border-[#DFDDD6] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#161817] transition-colors hover:border-[#2F4F46] hover:text-[#2F4F46] xl:inline-flex"
           >
-            Download App
+            Pricing
           </Link>
 
           <Link
-            href="/login"
-            className="hidden items-center gap-1.5 rounded-full border border-transparent px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B0BC] transition-all hover:border-[#262626] hover:bg-[#141414] hover:text-[#F3F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:inline-flex"
-          >
-            Login
-          </Link>
-
-          <m.a
             href="/contact#contact-form"
-            onClick={() => trackCtaClick("Get Free Quote", "header_desktop")}
-            whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-            className="hidden rounded-full bg-[#e8a064] px-5 py-2.5 text-sm font-semibold tracking-tight text-[#0f0f0f] shadow-[0_2px_0_#6b4633] transition-colors hover:bg-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:inline-flex"
+            onClick={() => trackCtaClick("Start a Project", "header_desktop")}
+            className="hidden rounded-full bg-[#2F4F46] px-5 py-2.5 text-sm font-semibold tracking-tight text-[#FFFFFF] transition-colors hover:bg-[#233C35] xl:inline-flex"
           >
-            Get Free Quote
-          </m.a>
+            Start a Project
+          </Link>
 
           {/* ── Quick Header CTA (mobile / tablet) ─────────────── */}
           <Link
             href="/contact#contact-form"
-            onClick={() => trackCtaClick("Get Quote", "header_mobile")}
-            className="inline-flex xl:hidden items-center justify-center rounded-full bg-[#e8a064] px-3.5 py-2 text-xs font-bold tracking-tight text-[#0f0f0f] shadow-[0_2px_0_#6b4633] hover:bg-[#f0b07a] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/50 whitespace-nowrap min-h-[40px] sm:min-h-[44px]"
+            onClick={() => trackCtaClick("Start a Project", "header_mobile")}
+            className="inline-flex xl:hidden items-center justify-center rounded-full bg-[#2F4F46] px-4 py-2 text-xs font-semibold tracking-tight text-[#FFFFFF] hover:bg-[#233C35] transition-colors whitespace-nowrap min-h-[40px] sm:min-h-[44px]"
           >
-            Get Quote
+            Start a Project
           </Link>
 
           {/* ── Hamburger Button (mobile / tablet) ───────────────── */}
@@ -436,7 +425,7 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
             ref={menuButton}
             aria-controls="mobile-menu"
             onClick={() => setIsOpen((v) => !v)}
-            className="relative z-[60] flex h-11 w-11 items-center justify-center rounded-full border border-[#262626] bg-[#141414] text-[#a1a1aa] shadow-sm hover:bg-[#1c1c1e] hover:text-[#f4f4f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 xl:hidden"
+            className="relative z-[60] flex h-11 w-11 items-center justify-center rounded-full border border-[#DFDDD6] bg-[#FFFFFF] text-[#161817] hover:bg-[#EFECE6] xl:hidden"
           >
             <span className="relative flex h-3.5 w-4 flex-col justify-between">
               <m.span
@@ -475,11 +464,11 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
             animate="open"
             exit="closed"
             variants={overlayVariants}
-            className="fixed inset-0 top-0 z-[70] overscroll-contain flex flex-col bg-[#0f0f0f] xl:hidden overflow-y-auto"
+            className="fixed inset-0 top-0 z-[70] overscroll-contain flex flex-col bg-[#F7F6F2] text-[#161817] xl:hidden overflow-y-auto"
             style={{ height: "100dvh" }}
           >
             {/* Top bar inside overlay (matches header) */}
-            <div className="flex items-center justify-between px-4 py-3 sm:px-6 shrink-0">
+            <div className="flex items-center justify-between border-b border-[#DFDDD6] px-4 py-3 sm:px-6 shrink-0">
               <Link
                 href="/"
                 onClick={() => setIsOpen(false)}
@@ -491,14 +480,14 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                   alt="Axivon Technologies Logo"
                   width={180}
                   height={48}
-                  className="h-10 w-auto sm:h-12 brightness-0 invert"
+                  className="h-10 w-auto sm:h-11 object-contain"
                 />
               </Link>
               <button
                 type="button"
                 aria-label="Close menu"
                 onClick={() => setIsOpen(false)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#262626] bg-[#141414] text-[#a1a1aa] hover:bg-[#1c1c1e] hover:text-[#f4f4f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DFDDD6] bg-[#FFFFFF] text-[#161817] hover:bg-[#EFECE6]"
               >
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <line x1="4" y1="4" x2="14" y2="14" />
@@ -520,14 +509,14 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                 if (link.hasDropdown) {
                   return (
                     <m.li key={link.href} variants={mobileLinkItemVariants} className="flex flex-col">
-                      <div className="flex items-center justify-between rounded-2xl px-2">
+                      <div className="flex items-center justify-between rounded-xl px-2">
                         <Link
                           href={link.href}
                           onClick={() => setIsOpen(false)}
                           className={`flex-1 px-2 py-3 text-2xl font-medium transition-colors sm:text-3xl ${
                             isActive(link.href)
-                              ? "text-[#e8a064]"
-                              : "text-[#d4d4d8] hover:text-[#f4f4f5]"
+                              ? "text-[#2F4F46] font-semibold"
+                              : "text-[#161817] hover:text-[#2F4F46]"
                           }`}
                         >
                           {link.label}
@@ -537,49 +526,48 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                           onClick={() => setMobilePortfolioOpen((prev) => !prev)}
                           aria-expanded={mobilePortfolioOpen}
                           aria-label="Toggle portfolio submenu"
-                          className="p-3 text-[#71717a] hover:text-[#f4f4f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40 rounded-xl"
+                          className="p-3 text-[#525754] hover:text-[#161817] rounded-xl"
                         >
                           <ChevronDown
-                            className={`h-6 w-6 text-[#71717a] transition-transform duration-200 ${
-                              mobilePortfolioOpen ? "rotate-180 text-[#e8a064]" : ""
+                            className={`h-6 w-6 transition-transform duration-200 ${
+                              mobilePortfolioOpen ? "rotate-180 text-[#2F4F46]" : "text-[#525754]"
                             }`}
                           />
                         </button>
                       </div>
 
-                      {/* Collapsible Mobile Submenu */}
                       <AnimatePresence>
                         {mobilePortfolioOpen && (
                           <m.div
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
                             exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="overflow-hidden pl-4 pr-2 pt-1 pb-3 space-y-2 border-l border-[#262626] ml-4 mt-1"
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden pl-4 pr-2 pt-1 pb-3 space-y-2 border-l border-[#DFDDD6] ml-4 mt-1"
                           >
                             <Link
                               href="/portfolio"
                               onClick={() => setIsOpen(false)}
-                              className="block rounded-xl bg-[#141414] p-3 text-base text-[#f4f4f5] hover:bg-[#1c1c1e] border border-[#262626]"
+                              className="block rounded-xl bg-[#FFFFFF] p-3 text-base text-[#161817] hover:bg-[#EFECE6] border border-[#DFDDD6]"
                             >
-                              <div className="font-semibold text-[#f4f4f5]">Selected Work</div>
-                              <p className="text-xs text-[#71717a] mt-0.5">
-                                Explore our selected projects and work.
+                              <div className="font-semibold text-[#161817]">Selected Work</div>
+                              <p className="text-xs text-[#525754] mt-0.5">
+                                Explore verified projects and case studies.
                               </p>
                             </Link>
                             <Link
                               href="/demo-projects"
                               onClick={() => setIsOpen(false)}
-                              className="block rounded-xl bg-[#141414] p-3 text-base text-[#f4f4f5] hover:bg-[#1c1c1e] border border-[#262626]"
+                              className="block rounded-xl bg-[#FFFFFF] p-3 text-base text-[#161817] hover:bg-[#EFECE6] border border-[#DFDDD6]"
                             >
-                              <div className="flex items-center gap-2 font-semibold text-[#f4f4f5]">
+                              <div className="flex items-center gap-2 font-semibold text-[#161817]">
                                 <span>Demo Projects</span>
-                                <span className="rounded-full bg-[#e8a064]/10 border border-[#e8a064]/30 px-1.5 py-0.2 text-[9px] text-[#e8a064]">
-                                  New
+                                <span className="rounded-full bg-[#EFECE6] border border-[#D4CEC4] px-1.5 py-0.5 text-[9px] text-[#5C5346]">
+                                  Demo
                                 </span>
                               </div>
-                              <p className="text-xs text-[#71717a] mt-0.5">
-                                Explore interactive website and software demonstrations.
+                              <p className="text-xs text-[#525754] mt-0.5">
+                                Explore interactive concept demonstrations.
                               </p>
                             </Link>
                           </m.div>
@@ -594,15 +582,15 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
                     <Link
                       href={link.href}
                       onClick={() => setIsOpen(false)}
-                      className={`group flex items-center justify-between rounded-2xl px-4 py-3 text-2xl font-medium transition-colors sm:text-3xl ${
+                      className={`group flex items-center justify-between rounded-xl px-4 py-3 text-2xl font-medium transition-colors sm:text-3xl ${
                         isActive(link.href)
-                          ? "text-[#e8a064]"
-                          : "text-[#d4d4d8] hover:text-[#f4f4f5] hover:bg-[#1c1c1e]/40"
+                          ? "text-[#2F4F46] font-semibold"
+                          : "text-[#161817] hover:text-[#2F4F46] hover:bg-[#EFECE6]"
                       }`}
                     >
                       <span>{link.label}</span>
                       {isActive(link.href) && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#e8a064]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#2F4F46]" />
                       )}
                     </Link>
                   </m.li>
@@ -616,33 +604,28 @@ export default function Navbar({ careersEnabled = false }: { careersEnabled?: bo
               initial="closed"
               animate="open"
               exit="closed"
-              className="border-t border-[#262626] px-6 py-6 sm:px-10 shrink-0"
+              className="border-t border-[#DFDDD6] bg-[#EFECE6] px-6 py-6 sm:px-10 shrink-0"
             >
               <div className="flex flex-col gap-3">
                 <Link
                   href="/contact#contact-form"
                   onClick={() => {
-                    trackCtaClick("Get Free Quote", "header_mobile_drawer");
+                    trackCtaClick("Start a Project", "header_mobile_drawer");
                     setIsOpen(false);
                   }}
-                  className="flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-6 py-4 text-base font-semibold text-[#0f0f0f] shadow-[0_2px_0_#6b4633] transition-colors hover:bg-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
+                  className="flex items-center justify-center gap-2 rounded-full bg-[#2F4F46] px-6 py-4 text-base font-semibold text-[#FFFFFF] transition-colors hover:bg-[#233C35]"
                 >
-                  Get Free Quote
+                  Start a Project
                 </Link>
-                <Link
-                  href="/download"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center rounded-full border border-[#262626] bg-[#141414] px-6 py-3.5 text-sm font-medium text-[#e8a064] transition-colors hover:bg-[#1c1c1e] hover:text-[#f0b07a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
-                >
-                  Download Application (APK)
-                </Link>
-                <Link
-                  href="/login"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center rounded-full border border-[#262626] bg-[#141414] px-6 py-3.5 text-sm font-medium text-[#a1a1aa] transition-colors hover:bg-[#1c1c1e] hover:text-[#f4f4f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064]/40"
-                >
-                  Portal Login
-                </Link>
+                <div className="flex items-center justify-center gap-6 pt-1 text-xs font-medium text-[#525754]">
+                  <a href="https://employee.axivontech.in" className="hover:text-[#2F4F46]">
+                    Employee Portal
+                  </a>
+                  <span aria-hidden="true" className="text-[#C5C1B7]">·</span>
+                  <a href="https://intern.axivontech.in" className="hover:text-[#2F4F46]">
+                    Intern Portal
+                  </a>
+                </div>
               </div>
             </m.div>
           </m.div>

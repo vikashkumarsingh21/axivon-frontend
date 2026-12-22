@@ -1,0 +1,329 @@
+/* Pure-CSS 3D Isometric Matte Studio Operations Diorama */
+
+.frame {
+  position: relative;
+  border: 1px solid #ddd6c8;
+  background-color: #f9f7f2;
+  background-image:
+    linear-gradient(to right, rgba(24, 23, 21, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 23, 21, 0.045) 1px, transparent 1px);
+  background-size: 26px 26px;
+  padding: 1.15rem 1.15rem 1rem;
+  overflow: hidden;
+  min-height: 410px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 5;
+}
+
+.blueprintTag {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  line-height: 1.35;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #5c5346;
+}
+
+/* Overhead Pipeline Step Tabs: Design -> Code -> Verify -> Deploy */
+.pipelineTabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.pipeStepWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pipeBtn {
+  padding: 0.34rem 0.62rem;
+  border: 1px solid #d5cfc2;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #4b4741;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.pipeBtn:hover {
+  border-color: #9a5b3a;
+  color: #181715;
+}
+
+.pipeBtnActive {
+  background: #2f4f46;
+  border-color: #2f4f46;
+  color: #ffffff;
+}
+
+.pipeBtnActive:hover {
+  background: #233c35;
+  border-color: #233c35;
+  color: #ffffff;
+}
+
+.pipeArrow {
+  width: 10px;
+  height: 1px;
+  background: #c5beb1;
+}
+
+/* Isometric Studio Cutaway Stage */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 295px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+  margin-top: -0.25rem;
+}
+
+.room {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  transform-style: preserve-3d;
+  transform: translate3d(-18px, 34px, 0) scale(0.92) rotateX(55deg) rotateZ(-42deg);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Floor slab */
+.floor {
+  position: absolute;
+  inset: 0;
+  background: #ebe5d9;
+  border: 1px solid #cfc7b8;
+  border-radius: 4px;
+  transform-style: preserve-3d;
+}
+
+.floorEdgeFront {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 10px;
+  background: #d2c9b8;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+}
+
+.floorEdgeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -10px;
+  width: 10px;
+  background: #bfb5a2;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+/* Two warm plaster cutaway walls standing UPRIGHT (+Z) */
+.wallBack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 112px;
+  background: #f3efe7;
+  border: 1px solid #d5cdc0;
+  transform-origin: top center;
+  transform: rotateX(90deg);
+  transform-style: preserve-3d;
+}
+
+.wallLeft {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 112px;
+  height: 240px;
+  background: #eae4d8;
+  border: 1px solid #d0c7b8;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  transform-style: preserve-3d;
+}
+
+/* Floor rolled blueprint sheet */
+.blueprintSheet {
+  position: absolute;
+  left: 62px;
+  top: 104px;
+  width: 122px;
+  height: 76px;
+  background: #fcfaf5;
+  border: 1px solid #c9c1b3;
+  border-radius: 2px;
+  padding: 6px;
+}
+
+.blueprintRoll {
+  position: absolute;
+  left: 56px;
+  top: 104px;
+  width: 12px;
+  height: 76px;
+  border-radius: 6px;
+  background: #ece6da;
+  border: 1px solid #c9c1b3;
+  transform: translateZ(4px);
+}
+
+/* Oak drafting desk */
+.deskTop {
+  position: absolute;
+  left: 20px;
+  top: 24px;
+  width: 148px;
+  height: 58px;
+  background: #d2b48c;
+  border: 1px solid #b5966e;
+  border-radius: 3px;
+  transform: translateZ(34px);
+  transform-style: preserve-3d;
+}
+
+.deskLeg {
+  position: absolute;
+  width: 6px;
+  height: 34px;
+  background: #b5966e;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+}
+
+/* Matte laptop sitting on desk */
+.laptopBase {
+  position: absolute;
+  left: 44px;
+  top: 16px;
+  width: 48px;
+  height: 30px;
+  background: #3d3934;
+  border-radius: 2px;
+  transform: translateZ(2px);
+}
+
+.laptopScreen {
+  position: absolute;
+  left: 44px;
+  top: -12px;
+  width: 48px;
+  height: 28px;
+  background: #181715;
+  border: 2px solid #2f4f46;
+  border-radius: 2px;
+  transform-origin: bottom center;
+  transform: translateZ(2px) rotateX(-78deg);
+}
+
+.deskBook {
+  position: absolute;
+  left: 104px;
+  top: 20px;
+  width: 24px;
+  height: 18px;
+  background: #2f4f46;
+  border-radius: 2px;
+  transform: translateZ(2px);
+}
+
+.deskMug {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  background: #9a5b3a;
+  transform: translateZ(4px);
+}
+
+/* Bottom Meta Row: Caption + Floating Spec Card */
+.bottomRow {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.caption {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.64rem;
+  line-height: 1.4;
+  color: #57534e;
+  max-width: 210px;
+}
+
+.specCard {
+  background: #ffffff;
+  border: 1px solid #d5cfc2;
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  min-width: 215px;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.specLabel {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7d4a2f;
+}
+
+.specVal {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #181715;
+  line-height: 1.25;
+}
+
+@media (max-width: 639px) {
+  .frame {
+    min-height: auto;
+  }
+  .stage {
+    height: 250px;
+  }
+  .room {
+    transform: translate3d(-12px, 28px, 0) scale(0.72) rotateX(55deg) rotateZ(-42deg);
+  }
+  .specCard {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room,
+  .pipeBtn {
+    transition: none !important;
+  }
+}

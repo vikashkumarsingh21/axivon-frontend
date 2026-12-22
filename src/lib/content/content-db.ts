@@ -165,20 +165,19 @@ export interface IndustryItem {
 
 export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
   hero: {
-    eyebrow: "Technology & Digital Agency — India",
-    headline: "We build digital products that",
-    highlight: "move businesses forward.",
-    subcopy:
-      "Axivon Technologies designs and engineers high-performance websites, mobile apps, AI systems, and custom software for startups, healthcare teams, educational platforms, and ambitious businesses.",
+    eyebrow: COMPANY.operatingModel.serviceAreaHeadline,
+    headline: "Production software built for",
+    highlight: "startups & growing businesses.",
+    subcopy: `${COMPANY.brandName} engineers high-performance websites, custom software and ERP systems, mobile apps, and practical AI automation — with direct engineer collaboration and full source ownership.`,
     primaryCtaText: "Start a Project",
     primaryCtaLink: "/contact#contact-form",
     secondaryCtaText: "View Selected Work",
     secondaryCtaLink: "/portfolio",
     capabilityBadges: [
-      "Web Architecture",
-      "Mobile Systems",
+      "Web Platforms",
+      "Custom Software & ERP",
+      "Mobile Apps",
       "AI Automation",
-      "UI/UX Design",
       "Technical SEO",
     ],
   },
@@ -196,28 +195,26 @@ export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
   stats: {
     projectsCompleted: `${portfolioProjects.length}`,
     livePrototypes: `${DEMO_PROJECTS.filter((p) => p.status === "Live Demo").length} Live Demos`,
-    supportedSectors: "8 Sectors",
+    supportedSectors: `${8} Sectors`,
     productionQuality: "100% Ownership",
   },
   closingCta: {
-    heading: "Ready to Build Something Remarkable?",
-    subheading:
-      "Schedule a consultation with our core engineering team. We translate business objectives into reliable digital software.",
-    primaryButtonText: "Schedule Consultation",
-    primaryButtonLink: "/contact",
-    secondaryButtonText: "Explore Demos",
-    secondaryButtonLink: "/demo-projects",
+    heading: "Let's scope your next digital product.",
+    subheading: `Share your goals with our engineering team and receive a written technical evaluation within ${COMPANY.contact.responseSla.toLowerCase()}.`,
+    primaryButtonText: "Start a Project",
+    primaryButtonLink: "/contact#contact-form",
+    secondaryButtonText: "Chat on WhatsApp",
+    secondaryButtonLink: `https://wa.me/${COMPANY.contact.whatsappNumber}?text=${encodeURIComponent(COMPANY.contact.whatsappMessage)}`,
   },
   seo: {
-    title: "Axivon Technologies — We Build Digital Products That Move Businesses Forward",
-    description:
-      "Axivon Technologies designs and engineers websites, mobile apps, AI systems, and custom software for startups, schools, healthcare teams, and growing businesses.",
+    title: `${COMPANY.brandName} | Web, Custom Software, Mobile & AI Automation`,
+    description: COMPANY.shortMetaDescription,
     keywords: [
-      "Software Development Agency",
-      "Web Development India",
-      "App Developers India",
-      "Custom AI Integration",
-      "Full-Stack Development",
+      "Software Development Company India",
+      "Web Development Services",
+      "Custom Software and ERP",
+      "Mobile App Development",
+      "AI Business Automation",
     ],
   },
 };

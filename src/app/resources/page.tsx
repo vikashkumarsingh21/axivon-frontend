@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { ReadingProgressHairline } from "@/components/marketing/EditorialMotion";
+import { ScopeEstimatorWorkbench } from "@/components/resources/ScopeEstimatorWorkbench";
 import ResourcesClientView, { AffiliateToolItem } from "@/components/resources/ResourcesClientView";
 import { getBackendBaseUrl } from "@/lib/api-url";
 import { createPageMetadata } from "@/lib/seo/metadata";
@@ -124,14 +126,16 @@ export default async function ResourcesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#09090B] text-white">
+    <div className="min-h-screen bg-[#F6F3EC] text-[#181715]">
+      <ReadingProgressHairline />
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
           { name: "Resources", url: "/resources" },
         ]}
       />
-      <ResourcesClientView initialAffiliates={affiliates} />
-    </main>
+      <ScopeEstimatorWorkbench />
+      <ResourcesClientView initialAffiliates={affiliates} embedded />
+    </div>
   );
 }

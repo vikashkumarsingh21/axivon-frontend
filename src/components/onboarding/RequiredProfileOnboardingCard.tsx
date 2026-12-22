@@ -303,7 +303,7 @@ export function RequiredProfileOnboardingCard({
 
   if (loading) {
     return (
-      <div className="bg-[#111215] border border-white/[0.08] rounded-2xl p-6 flex items-center gap-3 text-xs text-[#A7B0BC]">
+      <div data-intern-profile={roleHint === "INTERN" ? true : undefined} className="bg-[#111215] border border-white/[0.08] rounded-2xl p-6 flex items-center gap-3 text-xs text-[#A7B0BC]">
         <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
         Loading required onboarding profile…
       </div>
@@ -313,7 +313,7 @@ export function RequiredProfileOnboardingCard({
   const isS1Pending = onboardingState === "S1_PROFILE_PENDING" || !profileComplete;
 
   return (
-    <div className="bg-[#111215] border border-white/[0.08] rounded-2xl p-6 space-y-5 text-xs">
+    <div data-intern-profile={roleHint === "INTERN" ? true : undefined} className="bg-[#111215] border border-white/[0.08] rounded-2xl p-6 space-y-5 text-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
@@ -361,18 +361,18 @@ export function RequiredProfileOnboardingCard({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
+            <label htmlFor={emailId+"-name"} className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
               Full Name <span className="text-rose-400">*</span>
             </label>
             <div className="relative">
               <User className="w-3.5 h-3.5 text-[#566171] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+              <input id={emailId+"-name"}
                 type="text"
                 name="fullName"
                 value={form.fullName}
                 onChange={(e) => updateField("fullName", e.target.value)}
                 placeholder="Your full legal name"
-                className="w-full pl-9 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
+                data-icon-field className="w-full pl-10 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
               />
             </div>
             {fieldErrors.fullName && (
@@ -394,7 +394,7 @@ export function RequiredProfileOnboardingCard({
                 name="email"
                 value={form.email}
                 placeholder="you@example.com"
-                className="w-full pl-9 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
+                data-icon-field className="w-full pl-10 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
               />
             </div>
             <button type="button" className="mt-2 text-xs underline" onClick={() => { setChangeEmail(!changeEmail); setCurrentPassword(""); }}>
@@ -413,18 +413,18 @@ export function RequiredProfileOnboardingCard({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
+            <label htmlFor={emailId+"-phone"} className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
               Phone Number <span className="text-rose-400">*</span>
             </label>
             <div className="relative">
               <Phone className="w-3.5 h-3.5 text-[#566171] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+              <input id={emailId+"-phone"}
                 type="tel"
                 name="phone"
                 value={form.phone}
                 onChange={(e) => updateField("phone", e.target.value)}
                 placeholder="+91 98765 43210"
-                className="w-full pl-9 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
+                data-icon-field className="w-full pl-10 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
               />
             </div>
             {fieldErrors.phone && (
@@ -433,18 +433,18 @@ export function RequiredProfileOnboardingCard({
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
+            <label htmlFor={emailId+"-github"} className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
               GitHub Profile URL <span className="text-rose-400">*</span>
             </label>
             <div className="relative">
               <Link2 className="w-3.5 h-3.5 text-[#566171] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+              <input id={emailId+"-github"}
                 type="url"
                 name="githubUrl"
                 value={form.githubUrl}
                 onChange={(e) => updateField("githubUrl", e.target.value)}
                 placeholder="https://github.com/username"
-                className="w-full pl-9 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
+                data-icon-field className="w-full pl-10 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
               />
             </div>
             {fieldErrors.githubUrl && (
@@ -455,18 +455,18 @@ export function RequiredProfileOnboardingCard({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
+            <label htmlFor={emailId+"-linkedin"} className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
               LinkedIn Profile URL <span className="text-rose-400">*</span>
             </label>
             <div className="relative">
               <Briefcase className="w-3.5 h-3.5 text-[#566171] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+              <input id={emailId+"-linkedin"}
                 type="url"
                 name="linkedinUrl"
                 value={form.linkedinUrl}
                 onChange={(e) => updateField("linkedinUrl", e.target.value)}
                 placeholder="https://linkedin.com/in/username"
-                className="w-full pl-9 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
+                data-icon-field className="w-full pl-10 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
               />
             </div>
             {fieldErrors.linkedinUrl && (
@@ -475,18 +475,18 @@ export function RequiredProfileOnboardingCard({
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
+            <label htmlFor={emailId+"-portfolio"} className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
               Portfolio Website URL <span className="text-rose-400">*</span>
             </label>
             <div className="relative">
               <Globe className="w-3.5 h-3.5 text-[#566171] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+              <input id={emailId+"-portfolio"}
                 type="url"
                 name="portfolioUrl"
                 value={form.portfolioUrl}
                 onChange={(e) => updateField("portfolioUrl", e.target.value)}
                 placeholder="https://yourportfolio.dev"
-                className="w-full pl-9 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
+                data-icon-field className="w-full pl-10 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
               />
             </div>
             {fieldErrors.portfolioUrl && (
@@ -496,19 +496,19 @@ export function RequiredProfileOnboardingCard({
         </div>
 
         <div>
-          <label className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
+          <label htmlFor={emailId+"-resume"} className="block text-[11px] font-medium text-[#A7B0BC] mb-1.5">
             Resume (HTTPS Link or PDF Upload) <span className="text-rose-400">*</span>
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
               <FileText className="w-3.5 h-3.5 text-[#566171] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+              <input id={emailId+"-resume"}
                 type="text"
                 name="resumeUrl"
                 value={form.resumeUrl}
                 onChange={(e) => updateField("resumeUrl", e.target.value)}
                 placeholder="https://drive.google.com/... or upload PDF"
-                className="w-full pl-9 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
+                data-icon-field className="w-full pl-10 pr-3 py-2 bg-[#0B0C0F] border border-white/[0.08] rounded-xl text-white placeholder:text-[#566171] focus:outline-none focus:border-white/25"
               />
             </div>
 

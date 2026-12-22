@@ -246,7 +246,7 @@ function FAQCard({ item, index, isOpen, onToggle }: FAQCardProps) {
       <BorderBeam active={hovered || isOpen} />
 
       {/* static hairline border */}
-      <div className="absolute inset-0 rounded-2xl border border-white/10" />
+      <div className="absolute inset-0 rounded-2xl border border-[#DFDDD6]" />
 
       {/* mouse-follow glow */}
       <m.div
@@ -263,8 +263,8 @@ function FAQCard({ item, index, isOpen, onToggle }: FAQCardProps) {
       {/* glass card body */}
       <div
         className={[
-          "relative overflow-hidden rounded-2xl backdrop-blur-xl transition-all duration-300",
-          "bg-[#141414]/[0.035] shadow-[0_8px_30px_rgba(0,0,0,0.35)]",
+          "relative overflow-hidden rounded-2xl  transition-all duration-300",
+          "bg-[#FFFFFF]/[0.035] shadow-[0_8px_30px_rgba(0,0,0,0.35)]",
           isOpen
             ? "shadow-[0_0_0_1px_rgba(212,145,92,0.25),0_20px_60px_-15px_rgba(232,160,100,0.45)]"
             : "group-hover:shadow-[0_20px_50px_-20px_rgba(201,146,42,0.35)]",
@@ -287,7 +287,7 @@ function FAQCard({ item, index, isOpen, onToggle }: FAQCardProps) {
             >
               {String(index + 1).padStart(2, "0")}
             </span>
-            <span className="text-[15px] font-heading font-semibold leading-relaxed text-[#F3F5F7] sm:text-base tracking-tight">
+            <span className="text-[15px] font-heading font-semibold leading-relaxed text-[#161817] sm:text-base tracking-tight">
               {item.question}
             </span>
           </span>
@@ -300,7 +300,7 @@ function FAQCard({ item, index, isOpen, onToggle }: FAQCardProps) {
                 : "rgba(255,255,255,0.06)",
             }}
             transition={{ duration: 0.35, ease: EASE_FAQ  }}
-            className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-white/10"
+            className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-[#DFDDD6]"
           >
             <Plus
               className={[
@@ -330,7 +330,7 @@ function FAQCard({ item, index, isOpen, onToggle }: FAQCardProps) {
                   transition={{ duration: 0.3, delay: 0.05 }}
                   className="h-px w-full bg-gradient-to-r from-white/15 via-white/5 to-transparent"
                 />
-                <p className="mt-4 text-sm leading-relaxed text-[#A7B0BC] sm:text-[15px] text-pretty">
+                <p className="mt-4 text-sm leading-relaxed text-[#525754] sm:text-[15px] text-pretty">
                   {item.answer}
                 </p>
               </div>
@@ -369,10 +369,10 @@ function CTAStrip({
           Let&apos;s talk
         </span>
 
-        <h3 className="mt-4 font-heading text-2xl font-bold tracking-tight text-[#F3F5F7] sm:text-3xl text-balance">
+        <h3 className="mt-4 font-heading text-2xl font-bold tracking-tight text-[#161817] sm:text-3xl text-balance">
           Still Have Questions?
         </h3>
-        <p className="mt-2 text-sm text-[#A7B0BC] sm:text-base text-pretty">
+        <p className="mt-2 text-sm text-[#525754] sm:text-base text-pretty">
           Talk with our experts.
         </p>
 
@@ -382,7 +382,7 @@ function CTAStrip({
             onClick={() => trackConsultationClick("service_faq_cta", serviceSlug)}
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e8a064] px-7 py-3.5 text-sm font-semibold text-[#11100e] transition-colors hover:bg-[#f0b07a] sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2F4F46] px-7 py-3.5 text-sm font-semibold text-[#11100e] transition-colors hover:bg-[#233C35] sm:w-auto"
           >
             <CalendarCheck className="h-4 w-4" />
             Book Consultation
@@ -395,7 +395,7 @@ function CTAStrip({
             onClick={() => trackWhatsAppClick("service_faq_cta", serviceSlug)}
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#353028] bg-[#1e1c18] px-7 py-3.5 text-sm font-semibold text-[#f3f2ef] transition-colors hover:border-[#d4915c]/60 hover:text-[#e8a064] sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#353028] bg-[#1e1c18] px-7 py-3.5 text-sm font-semibold text-[#f3f2ef] transition-colors hover:border-[#d4915c]/60 hover:text-[#2F4F46] sm:w-auto"
           >
             <MessageCircle className="h-4 w-4 text-[#d4915c]" />
             WhatsApp Chat
@@ -458,7 +458,7 @@ export default function ServiceFAQ({ service }: ServiceFAQProps) {
           variants={headerVariants}
           className="mx-auto max-w-2xl text-center"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414]/[0.04] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d4915c] backdrop-blur-md">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFDDD6] bg-[#FFFFFF]/[0.04] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d4915c] ">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d4915c] opacity-60" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#d4915c]" />
@@ -466,7 +466,7 @@ export default function ServiceFAQ({ service }: ServiceFAQProps) {
             FAQ
           </span>
 
-          <h2 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-[#F3F5F7] sm:text-4xl lg:text-[2.75rem] text-balance">
+          <h2 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-[#161817] sm:text-4xl lg:text-[2.75rem] text-balance">
             Frequently Asked{" "}
             <span
               className="bg-clip-text text-transparent"
@@ -479,7 +479,7 @@ export default function ServiceFAQ({ service }: ServiceFAQProps) {
             </span>
           </h2>
 
-          <p className="mt-4 text-sm leading-relaxed text-[#A7B0BC] sm:text-base text-pretty">
+          <p className="mt-4 text-sm leading-relaxed text-[#525754] sm:text-base text-pretty">
             Everything you need to know about our {service.title} services.
           </p>
         </m.div>

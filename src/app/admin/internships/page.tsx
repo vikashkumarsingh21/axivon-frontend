@@ -1,5 +1,6 @@
 "use client";
 
+import { InternCurriculumAdmin } from "@/components/admin/InternCurriculumAdmin";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
@@ -66,6 +67,13 @@ function sequentialState(tasks: Assignment[], task: Assignment): string {
   return task.startedAt ? "IN_PROGRESS" : "AVAILABLE";
 }
 
+function GitHubRuleFields() {
+  return <>
+    <label>Required GitHub repository<input name="requiredRepoName" maxLength={100} required placeholder="intern-project" /></label>
+    <label>Task path<input name="taskId" maxLength={80} required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="task-01" /></label>
+  </>;
+}
+
 export default function Internships() {
   const [people, setPeople] = useState<AdminInternRow[]>([]);
   const [id, setId] = useState("");
@@ -73,7 +81,7 @@ export default function Internships() {
   const [attendance, setAttendance] = useState<AdminShift[]>([]);
   const [reports, setReports] = useState<AdminWorkReport[]>([]);
   const [section, setSection] = useState<
-    "overview" | "tasks" | "verify" | "offers"
+    "overview" | "curriculum" | "tasks" | "verify" | "offers"
   >("overview");
   const [verifySub, setVerifySub] = useState<
     "submissions" | "milestones" | "attendance" | "reports" | "completion"
@@ -232,6 +240,7 @@ export default function Internships() {
               `3. Verify Work & Proofs (${pendingSubmissionsCount + pendingMilestonesCount})`,
             ],
             ["offers", "4. Offer Letters"],
+            ["curriculum", "Curriculum & documents"],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -245,6 +254,7 @@ export default function Internships() {
         ))}
       </div>
 
+      {section === "curriculum" && <InternCurriculumAdmin people={people} onRefresh={refresh} />}
       {showEnroll && (
         <section>
           <h2>Enroll a Workforce Account as Intern</h2>
@@ -476,11 +486,8 @@ export default function Internships() {
           <section>
             <h2>Sequential Curriculum &amp; Gate Rules</h2>
             <p className={styles.metaText}>
-              Tasks unlock strictly in order (Task N+1 remains LOCKED until Task
-              N is VERIFIED). Task 3 enforces a mandatory Presence/Marketing
-              Proof Gate (<code>LINKEDIN</code>, <code>BLOG_POST</code>,{" "}
-              <code>BACKLINK</code>, <code>MAPS_AUDIT</code>,{" "}
-              <code>OUTREACH</code>) before GitHub submission opens.
+              Each verified task opens the next assignment. Enter a GitHub repository
+              and task path for individual assignments, or import a sequence in Curriculum &amp; documents.
             </p>
             {!curriculumTasks.length && <p>No tasks assigned yet.</p>}
             {curriculumTasks.map((t) => {
@@ -495,7 +502,7 @@ export default function Internships() {
                       <small>
                         Task {t.position} ·{" "}
                         {t.dueDate ? `Due ${dayLabel(t.dueDate)}` : "No due date"}
-                        {t.position === 3
+                        {!t.template && t.position === 3
                           ? ` · Presence Gate: ${statusLabel(proofStatus)}`
                           : ""}
                       </small>
@@ -504,6 +511,12 @@ export default function Internships() {
                     </div>
                     <span className={styles.badgePill}>{statusLabel(seq)}</span>
                   </div>
+                  {t.template ? <small>GitHub verification · {t.template.requiredRepoName}/{t.template.taskId}</small> :
+                    person.user.status === "ACTIVE" && seq !== "VERIFIED" && <form onSubmit={e=>void submitForm(e,base+"/"+id+"/tasks/"+t.id+"/verification","GitHub verification enabled.","PATCH")}>
+                      <GitHubRuleFields />
+                      <button disabled={busy}>Enable GitHub verification</button>
+                    </form>}
+
                 </div>
               );
             })}
@@ -529,6 +542,7 @@ export default function Internships() {
                   Brief, deliverables, requirements &amp; reference links
                   <textarea required name="brief" maxLength={8000} />
                 </label>
+                <GitHubRuleFields />
                 <label>
                   Due date (optional)
                   <input type="date" name="dueDate" />

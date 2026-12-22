@@ -75,7 +75,7 @@ export default function CoreServices({ services }: CoreServicesProps = {}) {
                       {service.badge}
                     </span>
                     {isWebDev && (
-                      <span className="rounded-full border border-[#e8a064]/35 bg-[#241c14] px-3 py-0.5 text-[11px] font-mono font-semibold text-[#e8a064]">
+                      <span className="rounded-full border border-[#2F4F46]/35 bg-[#241c14] px-3 py-0.5 text-[11px] font-mono font-semibold text-[#2F4F46]">
                         Packages from ₹7,999
                       </span>
                     )}
@@ -93,7 +93,7 @@ export default function CoreServices({ services }: CoreServicesProps = {}) {
                     {service.benefits.slice(0, 4).map((benefit: any) => (
                       <li key={benefit.title || benefit} className="flex items-start gap-2.5">
                         <span
-                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#e8a064]"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2F4F46]"
                           aria-hidden
                         />
                         <span className="text-xs sm:text-sm font-medium text-studio-muted">
@@ -123,7 +123,7 @@ export default function CoreServices({ services }: CoreServicesProps = {}) {
                       <Link
                         prefetch={false}
                         href="#web-packages"
-                        className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#e8a064] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#2F4F46] hover:underline"
                       >
                         View Tier 1–4 Packages ↓
                       </Link>

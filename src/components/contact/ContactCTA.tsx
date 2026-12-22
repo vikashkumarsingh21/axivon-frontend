@@ -21,7 +21,7 @@ export default function ContactCTA() {
   };
 
   return (
-    <section ref={sectionRef} className="bg-[#0f0f0f] py-20 sm:py-14 sm:py-20 lg:py-32">
+    <section ref={sectionRef} className="bg-[#F7F6F2] py-20 sm:py-14 sm:py-20 lg:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <m.div
           initial="hidden"
@@ -30,7 +30,7 @@ export default function ContactCTA() {
             hidden: {},
             visible: { transition: { staggerChildren: 0.08 } },
           }}
-          className="relative rounded-3xl overflow-hidden border border-[#2a2a2a] bg-[#141414]"
+          className="relative rounded-3xl overflow-hidden border border-[#2a2a2a] bg-[#FFFFFF]"
         >
           {/* Background Image */}
           <div className="absolute inset-0 z-0">
@@ -46,19 +46,19 @@ export default function ContactCTA() {
 
           {/* Content */}
           <div className="relative z-10 p-10 sm:p-16 lg:p-20 max-w-2xl">
-            <m.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#f4f4f5]">
+            <m.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#161817]">
               Have an idea?<br />
-              <span className="text-[#e8a064]">Let's talk.</span>
+              <span className="text-[#2F4F46]">Let's talk.</span>
             </m.h2>
             
-            <m.p variants={fadeUp} className="mt-6 text-lg text-[#a1a1aa] leading-relaxed">
+            <m.p variants={fadeUp} className="mt-6 text-lg text-[#525754] leading-relaxed">
               Tell us what you're trying to build, improve, or automate. Our engineering team is ready to help you turn your vision into a reality.
             </m.p>
             
             <m.div variants={fadeUp} className="mt-10">
               <Link 
                 href="#contact-form"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e8a064] px-8 py-4 text-sm font-semibold text-[#0f0f0f] transition-colors hover:bg-[#f0b07a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2F4F46] px-8 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#233C35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414]"
               >
                 Start a Conversation
                 <ArrowRight className="h-4 w-4" aria-hidden />

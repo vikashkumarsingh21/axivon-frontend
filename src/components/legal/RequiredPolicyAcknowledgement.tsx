@@ -49,14 +49,14 @@ export const RequiredPolicyAcknowledgement: React.FC<RequiredPolicyAcknowledgeme
             onChange={(e) => onChange(e.target.checked)}
             disabled={disabled}
             aria-required="true"
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? errorId : undefined}
-            className="w-4 h-4 rounded border-[#29313B] bg-[#10151B] text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0 focus:ring-1 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed accent-emerald-500"
+            aria-invalid={Boolean(activeError)}
+            aria-describedby={activeError ? errorId : undefined}
+            className="w-4 h-4 rounded border-[var(--home-line-strong,#29313B)] bg-[var(--home-bg,#10151B)] text-[var(--home-accent,#10B981)] accent-[var(--home-accent,#10B981)] cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
         <label
           htmlFor={inputId}
-          className="text-xs sm:text-sm text-[#A7B0BC] leading-relaxed cursor-pointer"
+          className="text-xs sm:text-sm text-[var(--home-muted,#A7B0BC)] leading-relaxed cursor-pointer"
         >
           <span>I have read and acknowledge the </span>
           <Link
@@ -64,13 +64,13 @@ export const RequiredPolicyAcknowledgement: React.FC<RequiredPolicyAcknowledgeme
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 font-medium transition-colors inline-flex items-center gap-1"
+            className="text-[var(--home-accent,#34D399)] hover:underline underline-offset-2 font-medium transition-colors inline-flex items-center gap-1"
           >
             {policyTitle}
           </Link>
-          <span className="text-red-400 font-semibold ml-0.5">*</span>
+          <span className="text-[var(--home-accent,#F87171)] font-semibold ml-0.5">*</span>
           {showVersionBadge && policyVersion && (
-            <span className="ml-2 inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="ml-2 inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-mono bg-[var(--home-accent-soft,rgba(16,185,129,0.1))] text-[var(--home-accent,#34D399)] border border-[var(--home-accent-border,rgba(16,185,129,0.2))]">
               <ShieldCheck className="w-2.5 h-2.5" />
               v{policyVersion}
             </span>
@@ -82,9 +82,9 @@ export const RequiredPolicyAcknowledgement: React.FC<RequiredPolicyAcknowledgeme
         <div
           id={errorId}
           role="alert"
-          className="flex items-center gap-1.5 text-xs text-red-400 font-medium pl-7 animate-in fade-in duration-150"
+          className="flex items-center gap-1.5 text-xs text-red-700 dark:text-red-400 font-medium pl-7"
         >
-          <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-400" />
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{activeError}</span>
         </div>
       )}

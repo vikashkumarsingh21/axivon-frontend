@@ -86,12 +86,15 @@ export default function ClientReviews() {
 
   const renderStars = (rating: number) => {
     return (
-      <div className="flex gap-1" aria-label={`${rating} out of 5 stars`}>
+      <div role="img" className="flex gap-1" aria-label={`${rating} out of 5 stars`}>
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
+            aria-hidden="true"
             className={`h-4 w-4 ${
-              star <= rating ? 'fill-[#e8a064] text-studio-accent' : 'text-[#303030]'
+              star <= rating
+                ? 'fill-[var(--home-accent)] text-[var(--home-accent)]'
+                : 'text-[var(--home-line-strong)]'
             }`}
           />
         ))}
@@ -106,14 +109,21 @@ export default function ClientReviews() {
   }
 
   return (
-    <section className="py-12 sm:py-16 lg:py-20 overflow-hidden">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+    <section
+      aria-label="Verified client reviews"
+      className="border-t border-[var(--home-line)] py-14 sm:py-20 overflow-hidden"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
           <div className="flex-1">
             <SectionHeader
-              overline="Client Reviews"
-              heading={<>What Our <span className="text-studio-accent">Clients</span> Say</>}
-              body="Real experiences from people and businesses who have worked with AXIVON."
+              overline="Verified Reviews"
+              heading={
+                <>
+                  What our <em className="font-serif font-normal text-[var(--home-accent)]">clients</em> say
+                </>
+              }
+              body="Moderated feedback submitted by businesses that worked with Axivon Technologies."
               align="left"
             />
           </div>
@@ -121,18 +131,18 @@ export default function ClientReviews() {
           {stats && stats.totalReviews >= 5 && (
             <div className="flex flex-col items-start md:items-end">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-3xl font-bold text-studio-ink">{Number(stats.averageRating || 0).toFixed(1)}</span>
+                <span className="text-3xl font-bold text-[var(--home-ink)]">{Number(stats.averageRating || 0).toFixed(1)}</span>
                 {renderStars(Math.round(Number(stats.averageRating || 0)))}
               </div>
-              <p className="text-studio-muted text-sm">Based on {stats.totalReviews} reviews</p>
+              <p className="text-[var(--home-muted)] text-sm">Based on {stats.totalReviews} reviews</p>
             </div>
           )}
         </div>
 
         {reviews.length <= 2 ? (
-          <div className="flex flex-col md:flex-row justify-center gap-6">
+          <div className={reviews.length === 1 ? "max-w-xl" : "grid grid-cols-1 md:grid-cols-2 gap-6"}>
             {reviews.map((review) => (
-              <div key={review.id} className="w-full md:w-[calc(50%-12px)] mx-auto max-w-md">
+              <div key={review.id}>
                 <ReviewCard review={review} />
               </div>
             ))}
@@ -149,32 +159,34 @@ export default function ClientReviews() {
             </div>
 
             <div className="mt-8 flex items-center justify-between">
-              <div className="flex gap-4">
+              <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={() => moveReview(-1)}
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-[#e8a064] text-studio-accent transition-colors hover:bg-[rgba(232,160,100,0.1)] focus:outline-none"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--home-line-strong)] bg-[var(--home-surface)] text-[var(--home-ink)] transition-colors hover:border-[var(--home-accent)] hover:text-[var(--home-accent)]"
                   aria-label="Previous review"
                 >
-                  <ChevronLeft className="h-6 w-6" />
+                  <ChevronLeft className="h-5 w-5" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => moveReview(1)}
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-[#e8a064] text-studio-accent transition-colors hover:bg-[rgba(232,160,100,0.1)] focus:outline-none"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--home-line-strong)] bg-[var(--home-surface)] text-[var(--home-ink)] transition-colors hover:border-[var(--home-accent)] hover:text-[var(--home-accent)]"
                   aria-label="Next review"
                 >
-                  <ChevronRight className="h-6 w-6" />
+                  <ChevronRight className="h-5 w-5" />
                 </button>
               </div>
 
               <div className="hidden sm:block">
-                <Link href="/reviews#submit-review" className="inline-flex items-center justify-center rounded-full border border-[#e8a064] text-studio-accent px-6 py-2.5 text-sm font-medium transition-colors hover:bg-[rgba(232,160,100,0.1)]">
+                <Link href="/reviews#submit-review" className="inline-flex items-center justify-center rounded-full border border-[var(--home-line-strong)] px-6 py-2.5 text-sm font-medium text-[var(--home-ink)] transition-colors hover:border-[var(--home-accent)] hover:text-[var(--home-accent)]">
                   Share Your Experience
                 </Link>
               </div>
             </div>
 
             <div className="mt-6 sm:hidden flex justify-center">
-              <Link href="/reviews#submit-review" className="inline-flex items-center justify-center rounded-full border border-[#e8a064] text-studio-accent px-6 py-2.5 text-sm font-medium transition-colors hover:bg-[rgba(232,160,100,0.1)]">
+              <Link href="/reviews#submit-review" className="inline-flex items-center justify-center rounded-full border border-[var(--home-line-strong)] px-6 py-2.5 text-sm font-medium text-[var(--home-ink)] transition-colors hover:border-[var(--home-accent)] hover:text-[var(--home-accent)]">
                 Share Your Experience
               </Link>
             </div>
@@ -183,7 +195,7 @@ export default function ClientReviews() {
 
         {reviews.length <= 2 && reviews.length > 0 && (
            <div className="mt-8 flex justify-center">
-              <Link href="/reviews#submit-review" className="inline-flex items-center justify-center rounded-full border border-[#e8a064] text-studio-accent px-6 py-2.5 text-sm font-medium transition-colors hover:bg-[rgba(232,160,100,0.1)]">
+              <Link href="/reviews#submit-review" className="inline-flex items-center justify-center rounded-full border border-[var(--home-line-strong)] px-6 py-2.5 text-sm font-medium text-[var(--home-ink)] transition-colors hover:border-[var(--home-accent)] hover:text-[var(--home-accent)]">
                 Share Your Experience
               </Link>
            </div>
@@ -199,23 +211,26 @@ function ReviewCard({ review }: { review: Review }) {
     : review.reviewText;
 
   return (
-    <div className="reveal-on-scroll flex h-full flex-col rounded-2xl border border-studio-line bg-studio-panel p-6 transition-colors hover:border-[rgba(232,160,100,0.25)] hover:bg-[#1c1c1e]">
-      <div className="mb-4 flex gap-1">
+    <div className="editorial-card flex h-full flex-col rounded-2xl p-6">
+      <div role="img" className="mb-4 flex gap-1" aria-label={`${review.rating} out of 5 stars`}>
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
+            aria-hidden="true"
             className={`h-4 w-4 ${
-              star <= review.rating ? 'fill-[#e8a064] text-studio-accent' : 'text-[#303030]'
+              star <= review.rating
+                ? 'fill-[var(--home-accent)] text-[var(--home-accent)]'
+                : 'text-[var(--home-line-strong)]'
             }`}
           />
         ))}
       </div>
 
-      <p className="mb-6 flex-1 text-studio-muted leading-relaxed">
+      <p className="mb-6 flex-1 text-[var(--home-body)] leading-relaxed">
         &ldquo;{truncatedText}&rdquo;
       </p>
 
-      <div className="mt-auto border-t border-studio-line pt-4">
+      <div className="mt-auto border-t border-[var(--home-line)] pt-4">
         <div className="flex items-center gap-3">
           {review.photoUrl ? (
             <img
@@ -225,19 +240,19 @@ function ReviewCard({ review }: { review: Review }) {
               height={40}
               loading="lazy"
               decoding="async"
-              className="h-10 w-10 rounded-full object-cover border border-studio-line"
+              className="h-10 w-10 rounded-full object-cover border border-[var(--home-line)]"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.display = "none";
               }}
             />
           ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#262626] text-studio-muted">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--home-line)] bg-[var(--home-band)] text-[var(--home-muted)]">
               <User className="h-5 w-5" />
             </div>
           )}
           <div className="overflow-hidden">
-            <h4 className="text-sm font-medium text-studio-ink truncate">{review.reviewerName}</h4>
-            <div className="text-xs text-studio-muted truncate">
+            <h4 className="text-sm font-semibold text-[var(--home-ink)] truncate">{review.reviewerName}</h4>
+            <div className="text-xs text-[var(--home-muted)] truncate">
               {review.designation && <span>{review.designation}</span>}
               {review.designation && review.companyName && <span> at </span>}
               {review.companyName && <span>{review.companyName}</span>}
@@ -245,7 +260,7 @@ function ReviewCard({ review }: { review: Review }) {
           </div>
         </div>
         {review.service && (
-          <div className="mt-3 inline-block rounded bg-[#262626] px-2 py-1 text-xs text-studio-muted">
+          <div className="mt-3 inline-block rounded border border-[var(--home-line)] bg-[var(--home-band)] px-2 py-1 text-xs text-[var(--home-muted)]">
             {review.service}
           </div>
         )}

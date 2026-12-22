@@ -46,7 +46,7 @@ export default function HowWeBuild() {
     <section
       ref={sectionRef}
       id="how-we-build"
-      className="bg-[#111111] py-20 sm:py-14 sm:py-20 lg:py-32"
+      className="bg-[#FFFFFF] py-20 sm:py-14 sm:py-20 lg:py-32"
       aria-labelledby="how-we-build-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -63,11 +63,11 @@ export default function HowWeBuild() {
           <m.h2
             id="how-we-build-heading"
             variants={fadeUp}
-            className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#f4f4f5]"
+            className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817]"
           >
             How We Build
           </m.h2>
-          <m.p variants={fadeUp} className="mt-4 text-[#a1a1aa] text-lg max-w-xl">
+          <m.p variants={fadeUp} className="mt-4 text-[#525754] text-lg max-w-xl">
             Our approach to turning ideas into production-ready products.
           </m.p>
         </m.div>
@@ -93,16 +93,16 @@ export default function HowWeBuild() {
 
                 {/* Icon */}
                 <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[#1a1a1a] border border-[#2a2a2a]">
-                  <Icon className="h-5 w-5 text-[#e8a064]" strokeWidth={1.8} aria-hidden />
+                  <Icon className="h-5 w-5 text-[#2F4F46]" strokeWidth={1.8} aria-hidden />
                 </div>
 
                 {/* Title */}
-                <h3 className="mt-4 text-lg font-semibold text-[#f4f4f5]">
+                <h3 className="mt-4 text-lg font-semibold text-[#161817]">
                   {step.title}
                 </h3>
 
                 {/* Description */}
-                <p className="mt-2 text-[#a1a1aa] text-sm leading-relaxed">
+                <p className="mt-2 text-[#525754] text-sm leading-relaxed">
                   {step.description}
                 </p>
               </m.div>

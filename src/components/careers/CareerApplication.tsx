@@ -276,37 +276,37 @@ export default function CareerApplication({
   };
 
   return (
-    <section id="apply-form" className="py-16 sm:py-24 bg-[#0B0D10] border-b border-[#1E2530]">
+    <section id="apply-form" className="py-16 sm:py-24 bg-[#F6F3EC] border-t border-[#DFDDD6]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10B981]/10 text-[#10B981] text-xs font-semibold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF1EE] border border-[#C3D3CD] text-[#2F4F46] font-mono text-[10px] font-semibold uppercase tracking-[0.1em] mb-3">
             <Send className="w-3.5 h-3.5" />
             <span>Apply Now</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-bold text-[#F3F5F7] tracking-tight mb-3">
+          <h2 className="text-2xl sm:text-4xl font-bold text-[#181715] tracking-tight mb-3">
             Submit Your Application
           </h2>
-          <p className="text-sm sm:text-base text-[#A7B0BC] leading-relaxed font-light max-w-xl mx-auto">
+          <p className="text-sm sm:text-base text-[#33302B] leading-relaxed font-light max-w-xl mx-auto">
             Take the first step toward building your technical career with Axivon. Fill out the application form below.
           </p>
         </div>
 
         {/* Success Message Card */}
         {success ? (
-          <div className="p-8 sm:p-12 rounded-2xl bg-[#151A21] border border-[#10B981]/30 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/20 flex items-center justify-center mx-auto">
+          <div className="p-8 sm:p-12 rounded-2xl bg-[#FFFFFF] border border-[#C3D3CD] text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-[#EBF1EE] text-[#2F4F46] border border-[#C3D3CD] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-7 h-7" />
             </div>
-            <h3 className="text-2xl font-bold text-[#F3F5F7]">Application Received!</h3>
-            <p className="text-sm sm:text-base text-[#A7B0BC] leading-relaxed max-w-lg mx-auto font-light">
+            <h3 className="text-2xl font-bold text-[#181715]">Application Received!</h3>
+            <p className="text-sm sm:text-base text-[#33302B] leading-relaxed max-w-lg mx-auto font-light">
               Thank you for applying to Axivon Technologies. Our engineering team reviews applications on a rolling basis. If your profile matches our requirements, we will contact you within 3–7 business days.
             </p>
             <div className="pt-4">
               <button
                 type="button"
                 onClick={() => setSuccess(false)}
-                className="px-6 py-2.5 rounded-xl bg-[#10B981] text-[#04130E] font-semibold text-xs transition-colors hover:bg-[#059669]"
+                className="px-6 py-2.5 rounded-xl bg-[#2F4F46] text-[#F7F6F2] font-semibold text-xs transition-colors hover:bg-[#243E37]"
               >
                 Submit Another Application
               </button>
@@ -315,12 +315,12 @@ export default function CareerApplication({
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="p-6 sm:p-10 rounded-2xl bg-[#151A21] border border-[#29313B] shadow-sm space-y-6"
+            className="p-6 sm:p-10 rounded-2xl bg-[#FFFFFF] border border-[#DDD6C8] space-y-6"
             noValidate
           >
             {/* Global Error Banner */}
             {errorMessage && (
-              <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-start gap-2.5">
+              <div className="p-4 rounded-xl bg-[#F6ECE5] border border-[#DEC7B7] text-[#7D4A2F] text-xs flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{errorMessage}</span>
               </div>
@@ -329,46 +329,46 @@ export default function CareerApplication({
             {/* Row 1: Full Name & Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
-                  Full Name <span className="text-red-400">*</span>
+                <label className="block text-xs font-medium text-[#33302B] mb-1.5">
+                  Full Name <span className="text-[#9A3412]">*</span>
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <User className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
                     value={form.fullName}
                     onChange={(e) => handleInputChange("fullName", e.target.value)}
                     placeholder="e.g. Rahul Sharma"
-                    className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border ${
-                      fieldErrors.fullName ? "border-red-500" : "border-[#29313B]"
-                    } text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors`}
+                    className={`w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border ${
+                      fieldErrors.fullName ? "border-[#9A3412]" : "border-[#DDD6C8]"
+                    } text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors`}
                   />
                 </div>
                 {fieldErrors.fullName && (
-                  <p className="text-[11px] text-red-400 mt-1">{fieldErrors.fullName}</p>
+                  <p className="text-[11px] text-[#9A3412] mt-1">{fieldErrors.fullName}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
-                  Email Address <span className="text-red-400">*</span>
+                <label className="block text-xs font-medium text-[#33302B] mb-1.5">
+                  Email Address <span className="text-[#9A3412]">*</span>
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     required
                     value={form.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     placeholder="you@domain.com"
-                    className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border ${
-                      fieldErrors.email ? "border-red-500" : "border-[#29313B]"
-                    } text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors`}
+                    className={`w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border ${
+                      fieldErrors.email ? "border-[#9A3412]" : "border-[#DDD6C8]"
+                    } text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors`}
                   />
                 </div>
                 {fieldErrors.email && (
-                  <p className="text-[11px] text-red-400 mt-1">{fieldErrors.email}</p>
+                  <p className="text-[11px] text-[#9A3412] mt-1">{fieldErrors.email}</p>
                 )}
               </div>
             </div>
@@ -376,40 +376,40 @@ export default function CareerApplication({
             {/* Row 2: Phone & Position */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
+                <label className="block text-xs font-medium text-[#33302B] mb-1.5">
                   Phone / WhatsApp Number
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Phone className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="tel"
                     value={form.phone}
                     onChange={(e) => handleInputChange("phone", e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border border-[#29313B] text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors"
+                    className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border border-[#DDD6C8] text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="position-select" className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
-                  Target Position <span className="text-red-400">*</span>
+                <label htmlFor="position-select" className="block text-xs font-medium text-[#33302B] mb-1.5">
+                  Target Position <span className="text-[#9A3412]">*</span>
                 </label>
                 <div className="relative">
-                  <Briefcase className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Briefcase className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <select
                     id="position-select"
                     value={form.jobId || ""}
                     onChange={handlePositionChange}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border border-[#29313B] text-xs text-[#F3F5F7] focus:outline-none focus:border-[#10B981] transition-colors"
+                    className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border border-[#DDD6C8] text-xs text-[#181715] focus:outline-none focus:border-[#2F4F46] transition-colors"
                   >
                     {availableJobs.length === 0 ? (
-                      <option value="" disabled className="bg-[#151A21] text-[#7E8997]">
+                      <option value="" disabled className="bg-[#151A21] text-[#525754]">
                         {jobsState === "loading" ? "Loading open positions…" : jobsState === "failed" ? "Positions unavailable" : "No open positions right now"}
                       </option>
                     ) : (
                       availableJobs.map((job) => (
-                        <option key={job.id} value={job.id} className="bg-[#151A21] text-white">
+                        <option key={job.id} value={job.id} className="bg-[#FFFFFF] text-[#181715]">
                           {job.title}
                         </option>
                       ))
@@ -417,13 +417,13 @@ export default function CareerApplication({
                   </select>
                 </div>
                 {jobsState === "failed" && (
-                  <div className="mt-2 text-sm text-stone-200" role="alert">
+                  <div className="mt-2 text-xs font-medium text-[#7D4A2F]" role="alert">
                     Open positions could not be loaded.{" "}
                     <button type="button" className="underline underline-offset-2" onClick={() => setJobsAttempt(n => n + 1)}>Retry loading positions</button>
                   </div>
                 )}
                 {fieldErrors.position && (
-                  <p className="text-[11px] text-red-400 mt-1">{fieldErrors.position}</p>
+                  <p className="text-[11px] text-[#9A3412] mt-1">{fieldErrors.position}</p>
                 )}
               </div>
             </div>
@@ -431,39 +431,39 @@ export default function CareerApplication({
             {/* Row 3: Location & Experience */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
-                  Current City / State <span className="text-red-400">*</span>
+                <label className="block text-xs font-medium text-[#33302B] mb-1.5">
+                  Current City / State <span className="text-[#9A3412]">*</span>
                 </label>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <MapPin className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
                     value={form.location}
                     onChange={(e) => handleInputChange("location", e.target.value)}
                     placeholder="e.g. Surat, Gujarat, India"
-                    className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border ${
-                      fieldErrors.location ? "border-red-500" : "border-[#29313B]"
-                    } text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors`}
+                    className={`w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border ${
+                      fieldErrors.location ? "border-[#9A3412]" : "border-[#DDD6C8]"
+                    } text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors`}
                   />
                 </div>
                 {fieldErrors.location && (
-                  <p className="text-[11px] text-red-400 mt-1">{fieldErrors.location}</p>
+                  <p className="text-[11px] text-[#9A3412] mt-1">{fieldErrors.location}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
+                <label className="block text-xs font-medium text-[#33302B] mb-1.5">
                   Years of Coding Experience
                 </label>
                 <div className="relative">
-                  <Code2 className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Code2 className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={form.experience}
                     onChange={(e) => handleInputChange("experience", e.target.value)}
                     placeholder="e.g. Student / 6 months / 1 year"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border border-[#29313B] text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors"
+                    className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border border-[#DDD6C8] text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors"
                   />
                 </div>
               </div>
@@ -471,69 +471,69 @@ export default function CareerApplication({
 
             {/* Row 4: Google Drive resume link */}
             <div className="space-y-2 pt-2">
-              <label className="block text-xs font-medium text-[#A7B0BC]">
-                Resume / CV (Google Drive Link) <span className="text-red-400">*</span>
+              <label className="block text-xs font-medium text-[#33302B]">
+                Resume / CV (Google Drive Link) <span className="text-[#9A3412]">*</span>
               </label>
               <div className="relative">
-                <Link2 className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Link2 className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="url"
                   required
                   value={form.resumeUrl}
                   onChange={(e) => handleInputChange("resumeUrl", e.target.value)}
                   placeholder="https://drive.google.com/file/d/..."
-                  className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border ${
-                    fieldErrors.resumeUrl ? "border-red-500" : "border-[#29313B]"
-                  } text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors`}
+                  className={`w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border ${
+                    fieldErrors.resumeUrl ? "border-[#9A3412]" : "border-[#DDD6C8]"
+                  } text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors`}
                 />
               </div>
-              <p className="text-[11px] text-[#7E8997] flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5 text-[#D6B779] shrink-0" />
+              <p className="text-[11px] text-[#525754] flex items-center gap-1.5">
+                <Info className="w-3.5 h-3.5 text-[#7D4A2F] shrink-0" />
                 <span>Upload your resume to Google Drive and set sharing to &quot;Anyone with the link can view&quot;.</span>
               </p>
-              {fieldErrors.resumeUrl && <p className="text-[11px] text-red-400 mt-1">{fieldErrors.resumeUrl}</p>}
+              {fieldErrors.resumeUrl && <p className="text-[11px] text-[#9A3412] mt-1">{fieldErrors.resumeUrl}</p>}
             </div>
 
             {/* Row 5: Profile Links */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">LinkedIn Profile</label>
+                <label className="block text-xs font-medium text-[#33302B] mb-1.5">LinkedIn Profile</label>
                 <div className="relative">
-                  <Globe className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Globe className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="url"
                     value={form.linkedin}
                     onChange={(e) => handleInputChange("linkedin", e.target.value)}
                     placeholder="https://linkedin.com/in/..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border border-[#29313B] text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors"
+                    className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border border-[#DDD6C8] text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">GitHub Profile</label>
+                <label className="block text-xs font-medium text-[#33302B] mb-1.5">GitHub Profile</label>
                 <div className="relative">
-                  <Code2 className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Code2 className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="url"
                     value={form.github}
                     onChange={(e) => handleInputChange("github", e.target.value)}
                     placeholder="https://github.com/..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border border-[#29313B] text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors"
+                    className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border border-[#DDD6C8] text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">Portfolio / Website</label>
+                <label className="block text-xs font-medium text-[#33302B] mb-1.5">Portfolio / Website</label>
                 <div className="relative">
-                  <Link2 className="w-4 h-4 text-[#566171] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Link2 className="w-4 h-4 text-[#525754] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="url"
                     value={form.portfolio}
                     onChange={(e) => handleInputChange("portfolio", e.target.value)}
                     placeholder="https://yourportfolio.dev"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#10151B] border border-[#29313B] text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors"
+                    className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#F6F3EC] border border-[#DDD6C8] text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors"
                   />
                 </div>
               </div>
@@ -541,7 +541,7 @@ export default function CareerApplication({
 
             {/* Row 6: Cover Letter */}
             <div>
-              <label className="block text-xs font-medium text-[#A7B0BC] mb-1.5">
+              <label className="block text-xs font-medium text-[#33302B] mb-1.5">
                 Brief Cover Note or Personal Projects Overview
               </label>
               <textarea
@@ -549,7 +549,7 @@ export default function CareerApplication({
                 value={form.coverLetter}
                 onChange={(e) => handleInputChange("coverLetter", e.target.value)}
                 placeholder="Tell us about what you have built, which tools you love using, and why you want to intern at Axivon Technologies..."
-                className="w-full px-4 py-3 rounded-xl bg-[#10151B] border border-[#29313B] text-xs text-[#F3F5F7] placeholder:text-[#566171] focus:outline-none focus:border-[#10B981] transition-colors resize-none leading-relaxed"
+                className="w-full px-4 py-3 rounded-xl bg-[#F6F3EC] border border-[#DDD6C8] text-xs text-[#181715] placeholder:text-[#525754] focus:outline-none focus:border-[#2F4F46] transition-colors resize-none leading-relaxed"
               />
             </div>
 
@@ -587,7 +587,7 @@ export default function CareerApplication({
               <button
                 type="submit"
                 disabled={loading || jobsState !== "ready" || availableJobs.length === 0}
-                className="w-full py-3.5 px-6 min-h-[44px] rounded-xl bg-[#10B981] hover:bg-[#059669] disabled:opacity-50 text-[#04130E] font-bold text-sm flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                className="w-full py-3.5 px-6 min-h-[44px] rounded-xl bg-[#2F4F46] hover:bg-[#243E37] disabled:opacity-50 text-[#F7F6F2] font-bold text-sm flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 {loading ? (
                   <>
@@ -607,7 +607,7 @@ export default function CareerApplication({
                   </>
                 )}
               </button>
-              <p className="text-[11px] text-[#7E8997] text-center mt-3 font-light">
+              <p className="text-[11px] text-[#525754] text-center mt-3 font-light">
                 Your candidate data is protected under the Digital Personal Data Protection (DPDP) Act 2023 and retained strictly for talent evaluation.
               </p>
             </div>

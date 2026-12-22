@@ -1,5 +1,7 @@
 "use client";
 
+import { InternOnboardingSteps } from "./InternOnboardingSteps";
+import { getClientApiUrl } from "@/lib/public-api-cache";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Lock } from "lucide-react";
@@ -14,7 +16,6 @@ import {
   type InternOnboardingFeeStatus,
   type InternProfile,
   type LaunchpadProject,
-  type LeaderboardEntry,
   type OnlinePresenceResponse,
   type PortfolioData,
   type ReferralData,
@@ -25,7 +26,6 @@ import {
   CertificateDocumentsSection,
   GoldReferralsSection,
   LaunchpadSection,
-  LeaderboardSection,
   OnlinePresenceSection,
 } from "./InternCommunitySections";
 import { RequiredProfileOnboardingCard } from "@/components/onboarding/RequiredProfileOnboardingCard";
@@ -61,9 +61,9 @@ const NAV_ITEMS: Array<[string, string]> = [
   ["portfolio", "Portfolio"],
   ["tasks", "Tasks"],
   ["online-presence", "Online Presence"],
-  ["leaderboard", "Leaderboard"],
+  ["project-documents", "Project Documents"],
   ["badges", "Badges"],
-  ["launchpad", "Launchpad"],
+  ["launchpad", "My Projects"],
   ["gold", "Gold / Referrals"],
   ["certificate", "Certificates"],
   ["offer-letter", "Offer Letter"],
@@ -101,12 +101,7 @@ export function InternWorkspace({
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
   const [presence, setPresence] = useState<OnlinePresenceResponse>();
-  const [leaderboard, setLeaderboard] = useState<{
-    ownRank: number | null;
-    ownPoints: number;
-    totalInterns: number;
-    entries: LeaderboardEntry[];
-  }>();
+  const [projectDocuments, setProjectDocuments] = useState<Array<{id:string; title:string}>>([]);
   const [portfolio, setPortfolio] = useState<PortfolioData>();
   const [launchpad, setLaunchpad] = useState<{
     items: LaunchpadProject[];
@@ -137,7 +132,7 @@ export function InternWorkspace({
         history,
         selected,
         presenceData,
-        leaderboardData,
+        projectFiles,
         portfolioData,
         launchpadData,
         referralData,
@@ -151,13 +146,13 @@ export function InternWorkspace({
           ? internApi<Report[]>("intern/work-reports?offset=" + offset)
           : undefined,
         taskId
-          ? internApi<Assignment>("intern/tasks/" + encodeURIComponent(taskId))
+          ? internApi<Assignment>("intern/tasks/" + encodeURIComponent(taskId)).catch(error => { if (error instanceof InternApiError && error.code === "TASK_LOCKED") return undefined; throw error; })
           : undefined,
         section === "online-presence"
           ? internApi<OnlinePresenceResponse>("intern/online-presence")
           : undefined,
-        section === "leaderboard"
-          ? internApi<typeof leaderboard>("intern/leaderboard")
+        section === "project-documents"
+          ? internApi<typeof projectDocuments>("intern/project-documents")
           : undefined,
         section === "portfolio"
           ? internApi<PortfolioData>("intern/portfolio")
@@ -179,7 +174,7 @@ export function InternWorkspace({
       if (attendance) setShifts(attendance);
       if (history) setReports(history);
       if (presenceData) setPresence(presenceData);
-      if (leaderboardData) setLeaderboard(leaderboardData);
+      if (projectFiles) setProjectDocuments(projectFiles);
       if (portfolioData) setPortfolio(portfolioData);
       if (launchpadData) setLaunchpad(launchpadData);
       if (referralData) setReferrals(referralData);
@@ -304,8 +299,8 @@ export function InternWorkspace({
         ),
       )
     : 0;
-  const next = tasks.find((t) => t.state !== "VERIFIED");
-  const task = detail;
+  const next = tasks.find((t) => t.state !== "VERIFIED" && t.state !== "LOCKED");
+  const task = detail ?? tasks.find(row => row.id === taskId && row.state === "LOCKED");
   const currentShift = shifts.find((s) => s.date.slice(0, 10) === today());
 
   function submitForm(
@@ -324,7 +319,9 @@ export function InternWorkspace({
   }
 
   const taskRowList = (rows: Assignment[]) =>
-    rows.map((t) => (
+    rows.map((t) => t.state === "LOCKED" ? (
+      <div key={t.id} className={styles.row}><span><small>Task {t.position}</small><strong>{t.title}</strong></span><span className={styles.badgePill}><Lock size={14} aria-hidden="true" /> Locked</span></div>
+    ) : (
       <Link className={styles.row} key={t.id} href={"/intern/tasks/" + t.id}>
         <span>
           <small>Task {t.position}</small>
@@ -456,8 +453,9 @@ export function InternWorkspace({
             </div>
           )}
 
-          {summary?.profile && !feeLocked && !profileLocked && (section === "dashboard" || section === "profile") && (
-            <InternSettlementCard key={summary.profile.userId} />
+          {(profileLocked || feeLocked || summary) && <InternOnboardingSteps current={profileLocked ? 2 : feeLocked ? 3 : 4} />}
+          {summary?.profile && !feeLocked && !profileLocked && (
+            <InternSettlementCard key={summary.profile.userId} profile={summary.profile} firstTaskId={tasks.find(t => t.position === 1)?.id} />
           )}
 
           {notice && (
@@ -596,9 +594,9 @@ export function InternWorkspace({
                         Task {next.position}: {next.title}
                       </h2>
                       <p>
-                        {next.state === "SUBMITTED"
+                        {next.state === "SUBMITTED" && !next.template
                           ? "Your work is currently awaiting reviewer verification."
-                          : next.position === 3 &&
+                          : !next.template && next.position === 3 &&
                               next.proofStatus !== "VERIFIED"
                             ? "Pre-submit gate: Complete and verify your community/online presence proof before GitHub submission unlocks."
                             : next.state === "CHANGES_REQUESTED"
@@ -612,7 +610,7 @@ export function InternWorkspace({
                         >
                           Open Task {next.position}
                         </Link>
-                        {next.position === 3 &&
+                        {!next.template && next.position === 3 &&
                           next.proofStatus !== "VERIFIED" && (
                             <Link href="/intern/online-presence">
                               Open Online Presence
@@ -741,6 +739,7 @@ export function InternWorkspace({
                         </small>
                         <h2>{task.title}</h2>
                         <p className={styles.brief}>{task.brief}</p>
+                        {task.template && <><p>Submit the path <code>{task.template.taskId}</code> in your <code>{task.template.requiredRepoName}</code> GitHub repository.</p>{task.template.expectedOutput && <p>Expected output: {task.template.expectedOutput}</p>}</>}
                         {task.dueDate && <p>Due {dayLabel(task.dueDate)}</p>}
                         {!readonly && task.state === "AVAILABLE" && (
                           <button
@@ -770,7 +769,7 @@ export function InternWorkspace({
                         </section>
                       ) : (
                         <>
-                          {task.position === 3 && (
+                          {!task.template && task.position === 3 && (
                             <section>
                               <h2>Pre-Submit Online Presence Gate</h2>
                               <p>
@@ -836,8 +835,8 @@ export function InternWorkspace({
                               "AVAILABLE",
                               "IN_PROGRESS",
                               "CHANGES_REQUESTED",
-                            ].includes(task.state) &&
-                            (task.position !== 3 ||
+                            ].concat(task.template ? ["SUBMITTED"] : []).includes(task.state) &&
+                            (task.template || task.position !== 3 ||
                               task.proofStatus === "VERIFIED") && (
                               <section>
                                 <h2>Submit your work</h2>
@@ -848,17 +847,17 @@ export function InternWorkspace({
                                       "intern/tasks/" +
                                         task.id +
                                         "/submissions",
-                                      "Work submitted for review.",
+                                      task.template ? "GitHub verified your task. Your progress is up to date." : "Work submitted for review.",
                                     )
                                   }
                                 >
                                   <label>
-                                    {task.position === 3
+                                    {task.template ? "GitHub task URL" : task.position === 3
                                       ? "GitHub repository URL"
                                       : "GitHub / Work URL"}
                                     <input type="url" name="url" required />
                                   </label>
-                                  <label>
+                                  {!task.template && <><label>
                                     Live URL (optional)
                                     <input type="url" name="liveUrl" />
                                   </label>
@@ -870,8 +869,9 @@ export function InternWorkspace({
                                     Submission notes
                                     <textarea name="notes" maxLength={2000} />
                                   </label>
+                                  </>}
                                   <button disabled={busy}>
-                                    Submit for review
+                                    {task.template ? "Verify on GitHub" : "Submit for review"}
                                   </button>
                                 </form>
                               </section>
@@ -943,12 +943,11 @@ export function InternWorkspace({
                 />
               )}
 
-              {section === "leaderboard" && (
-                <LeaderboardSection
-                  data={leaderboard}
-                  currentUserId={profile.userId}
-                />
-              )}
+              {section === "project-documents" && <section>
+                <h2>Project Documents</h2>
+                {projectDocuments.length === 0 && <p>Your project documents will appear here when assigned.</p>}
+                {projectDocuments.map(doc => <a className={styles.row} key={doc.id} href={getClientApiUrl("/api/v1/intern/project-documents/"+encodeURIComponent(doc.id))}>{doc.title} · Download PDF</a>)}
+              </section>}
 
               {section === "badges" && (
                 <BadgesSection
@@ -973,14 +972,8 @@ export function InternWorkspace({
                     act(
                       "intern/launchpad",
                       payload,
-                      "Project published to Launchpad!",
+                      "Project saved.",
                     )
-                  }
-                  onVote={(id) =>
-                    act(`intern/launchpad/${id}/vote`, {}, "Vote updated.")
-                  }
-                  onView={(id) =>
-                    internApi(`intern/launchpad/${id}/view`, {}).then(() => {})
                   }
                 />
               )}

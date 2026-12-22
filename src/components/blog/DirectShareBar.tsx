@@ -41,9 +41,9 @@ export default function DirectShareBar({ title, slug }: DirectShareBarProps) {
   };
 
   return (
-    <div className="relative py-4 px-4 sm:px-5 rounded-2xl bg-[#111215] border border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-2 text-xs font-medium text-neutral-400">
-        <Share2 className="w-4 h-4 text-neutral-400" />
+    <div className="relative py-4 px-4 sm:px-5 rounded-2xl bg-[#FFFFFF] border border-[#DFDDD6] flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-2 text-xs font-medium text-[#525754]">
+        <Share2 className="w-4 h-4 text-[#525754]" />
         <span>Share this guide:</span>
       </div>
 
@@ -53,10 +53,10 @@ export default function DirectShareBar({ title, slug }: DirectShareBarProps) {
           href={shareLinks.whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] text-neutral-300 hover:text-white border border-white/[0.06] text-xs font-medium transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EFECE6] hover:bg-white/[0.08] text-[#2E3230] hover:text-[#2F4F46] border border-[#DFDDD6] text-xs font-medium transition-colors"
           title="Share on WhatsApp"
         >
-          <FaWhatsapp className="w-3.5 h-3.5 text-emerald-400" />
+          <FaWhatsapp className="w-3.5 h-3.5 text-[#2F4F46]" />
           <span className="hidden xs:inline">WhatsApp</span>
         </a>
 
@@ -65,10 +65,10 @@ export default function DirectShareBar({ title, slug }: DirectShareBarProps) {
           href={shareLinks.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] text-neutral-300 hover:text-white border border-white/[0.06] text-xs font-medium transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EFECE6] hover:bg-white/[0.08] text-[#2E3230] hover:text-[#2F4F46] border border-[#DFDDD6] text-xs font-medium transition-colors"
           title="Share on LinkedIn"
         >
-          <FaLinkedin className="w-3.5 h-3.5 text-neutral-300" />
+          <FaLinkedin className="w-3.5 h-3.5 text-[#2E3230]" />
           <span className="hidden xs:inline">LinkedIn</span>
         </a>
 
@@ -77,20 +77,21 @@ export default function DirectShareBar({ title, slug }: DirectShareBarProps) {
           href={shareLinks.twitter}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] text-neutral-300 hover:text-white border border-white/[0.06] text-xs font-medium transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EFECE6] hover:bg-white/[0.08] text-[#2E3230] hover:text-[#2F4F46] border border-[#DFDDD6] text-xs font-medium transition-colors"
           title="Share on X"
         >
-          <FaTwitter className="w-3.5 h-3.5 text-neutral-300" />
+          <FaTwitter className="w-3.5 h-3.5 text-[#2E3230]" />
           <span className="hidden xs:inline">X (Twitter)</span>
         </a>
 
         {/* Copy Link */}
         <button
+          type="button"
           onClick={handleCopyLink}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all ${
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-colors border ${
             copied
-              ? "bg-white text-[#09090B] font-semibold"
-              : "bg-white/[0.05] hover:bg-white/[0.1] text-neutral-200 border border-white/[0.08]"
+              ? "bg-[#2F4F46] border-[#2F4F46] text-[#F7F6F2] font-semibold"
+              : "bg-[#EFECE6] hover:bg-[#E7E2D6] text-[#181715] border-[#DDD6C8]"
           }`}
           title="Copy Link to Clipboard"
         >

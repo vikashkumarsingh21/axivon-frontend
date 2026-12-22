@@ -6,7 +6,7 @@ const VALID_SECTIONS = [
   "portfolio",
   "tasks",
   "online-presence",
-  "leaderboard",
+  "project-documents",
   "badges",
   "launchpad",
   "gold",

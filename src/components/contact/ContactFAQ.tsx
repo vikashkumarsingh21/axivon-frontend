@@ -47,20 +47,29 @@ export default function ContactFAQ({ faqs }: ContactFAQProps = {}) {
       : FAQS;
 
   return (
-    <section ref={sectionRef} className="bg-[#111111] py-20 sm:py-14 sm:py-20 lg:py-32 border-b border-[#1e1e1e]">
+    <section ref={sectionRef} className="bg-[#F6F3EC] py-16 sm:py-20 border-t border-[#DFDDD6]">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <m.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
           transition={{ duration: 0.28, ease: "easeOut" }}
-          className="text-center mb-12"
+          className="text-center mb-10"
         >
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#f4f4f5]">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D4A2F] mb-2">
+            Common Questions
+          </p>
+          <h2
+            className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#181715]"
+            style={{
+              fontFamily:
+                'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif',
+            }}
+          >
             Frequently Asked Questions
           </h2>
         </m.div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {displayedFaqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
@@ -69,16 +78,17 @@ export default function ContactFAQ({ faqs }: ContactFAQProps = {}) {
                 initial={{ opacity: 0, y: 10 }}
                 animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
                 transition={{ duration: 0.24, delay: Math.min(index * 0.04, 0.24), ease: "easeOut" }}
-                className="border border-[#2a2a2a] bg-[#141414] rounded-xl overflow-hidden"
+                className="border border-[#DDD6C8] bg-[#FFFFFF] rounded-xl overflow-hidden"
               >
                 <button
+                  type="button"
                   onClick={() => setOpenIndex(isOpen ? null : index)}
-                  className="flex w-full items-center justify-between p-5 text-left focus:outline-none focus-visible:bg-[#1a1a1a]"
+                  className="flex w-full items-center justify-between p-5 text-left transition-colors hover:bg-[#FAF8F4] focus:outline-none focus-visible:bg-[#EFECE4]"
                   aria-expanded={isOpen}
                 >
-                  <span className="text-base font-medium text-[#f4f4f5] pr-8">{faq.question}</span>
+                  <span className="text-base font-medium text-[#161817] pr-8">{faq.question}</span>
                   <ChevronDown
-                    className={`h-5 w-5 text-[#a1a1aa] transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-[#e8a064]" : ""}`}
+                    className={`h-5 w-5 text-[#525754] transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-[#2F4F46]" : ""}`}
                     aria-hidden
                   />
                 </button>
@@ -90,7 +100,7 @@ export default function ContactFAQ({ faqs }: ContactFAQProps = {}) {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.22, ease: "easeOut" }}
                     >
-                      <div className="px-5 pb-5 text-sm text-[#a1a1aa] leading-relaxed border-t border-[#2a2a2a] pt-4">
+                      <div className="px-5 pb-5 text-sm text-[#525754] leading-relaxed border-t border-[#2a2a2a] pt-4">
                         {faq.answer}
                       </div>
                     </m.div>

@@ -71,6 +71,7 @@ export interface InternProfile {
   amountInr?: number;
   paid?: boolean;
   paidAt?: string | null;
+  onboardingFeePaymentId?: string | null;
   user: { name: string; email: string; status: string };
 }
 
@@ -102,6 +103,7 @@ export interface Attempt {
 }
 
 export interface Assignment {
+  template?: {taskId:string; requiredRepoName:string; expectedOutput:string | null; caseSensitive:boolean} | null;
   id: string;
   title: string;
   brief: string;
@@ -164,18 +166,7 @@ export interface OnlinePresenceResponse {
   }>;
 }
 
-export interface LeaderboardEntry {
-  userId: string;
-  name: string;
-  track: string;
-  durationMonths: number;
-  points: number;
-  verifiedTasks: number;
-  totalTasks: number;
-  badgesCount: number;
-  streak: number;
-  rank: number;
-}
+
 
 export interface PortfolioAddition {
   id: string;
@@ -225,18 +216,10 @@ export interface PortfolioData {
 
 export interface LaunchpadProject {
   id: string;
-  userId: string;
-  assignmentId: string;
   title: string;
   stack: string;
   liveUrl: string;
   createdAt: string;
-  authorName: string;
-  authorTrack: string;
-  viewsCount: number;
-  votesCount: number;
-  viewerVoted: boolean;
-  viewerViewed: boolean;
 }
 
 export interface ReferralData {

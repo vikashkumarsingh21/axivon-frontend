@@ -773,7 +773,7 @@ function SectionHeader({
           }}
         >
           <m.div
-            className="w-1.5 h-1.5 rounded-full bg-[#e8a064]"
+            className="w-1.5 h-1.5 rounded-full bg-[#2F4F46]"
             animate={{ opacity: [0.5, 1, 0.5] }}
             transition={{ duration: 2, repeat: Infinity }}
             aria-hidden

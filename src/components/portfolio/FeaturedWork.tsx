@@ -36,7 +36,7 @@ export default function FeaturedWork({ projects }: FeaturedWorkProps = {}) {
     <section
       ref={sectionRef}
       id="featured-work"
-      className="bg-[#0f0f0f] py-20 sm:py-14 sm:py-20 lg:py-32"
+      className="bg-[#F7F6F2] py-20 sm:py-14 sm:py-20 lg:py-32"
       aria-labelledby="featured-work-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -53,13 +53,13 @@ export default function FeaturedWork({ projects }: FeaturedWorkProps = {}) {
           <m.h2
             id="featured-work-heading"
             variants={fadeUp}
-            className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#f4f4f5]"
+            className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#161817]"
           >
             Featured Work
           </m.h2>
           <m.p
             variants={fadeUp}
-            className="mt-4 text-[#a1a1aa] text-lg max-w-xl"
+            className="mt-4 text-[#525754] text-lg max-w-xl"
           >
             Selected projects that demonstrate our capabilities.
           </m.p>
@@ -100,13 +100,13 @@ export default function FeaturedWork({ projects }: FeaturedWorkProps = {}) {
                 )}
 
                 {/* Category */}
-                <span className="uppercase text-[11px] font-medium tracking-widest text-[#e8a064]">
+                <span className="uppercase text-[11px] font-medium tracking-widest text-[#2F4F46]">
                   {project.category}
                 </span>
 
                 {/* Title */}
                 <h3
-                  className={`mt-2 font-semibold text-[#f4f4f5] ${
+                  className={`mt-2 font-semibold text-[#161817] ${
                     isLarge ? "text-2xl sm:text-3xl" : "text-xl"
                   }`}
                 >
@@ -114,7 +114,7 @@ export default function FeaturedWork({ projects }: FeaturedWorkProps = {}) {
                 </h3>
 
                 {/* Description */}
-                <p className="mt-3 text-[#a1a1aa] text-sm sm:text-base leading-relaxed max-w-lg">
+                <p className="mt-3 text-[#525754] text-sm sm:text-base leading-relaxed max-w-lg">
                   {project.shortDescription}
                 </p>
 
@@ -123,7 +123,7 @@ export default function FeaturedWork({ projects }: FeaturedWorkProps = {}) {
                   {project.technologies.slice(0, 5).map((tech) => (
                     <span
                       key={tech}
-                      className="bg-[#1a1a1a] border border-[#2a2a2a] text-[#a1a1aa] text-xs px-3 py-1 rounded-md"
+                      className="bg-[#1a1a1a] border border-[#2a2a2a] text-[#525754] text-xs px-3 py-1 rounded-md"
                     >
                       {tech}
                     </span>
@@ -133,7 +133,7 @@ export default function FeaturedWork({ projects }: FeaturedWorkProps = {}) {
                 {/* Link */}
                 <Link
                   href={`/portfolio/${project.slug}`}
-                  className="mt-5 inline-flex items-center gap-1.5 text-[#e8a064] hover:text-[#f0b07a] text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a064] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] rounded-sm"
+                  className="mt-5 inline-flex items-center gap-1.5 text-[#2F4F46] hover:text-[#233C35] text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F4F46] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] rounded-sm"
                 >
                   View Case Study
                   <ArrowRight className="h-4 w-4" aria-hidden />
